@@ -1,0 +1,32 @@
+# P5-A1: Leave types and policies
+
+| Item | Value |
+|---|---|
+| Status | Not Started |
+| Owner | - |
+| Depends on | Phase 4 |
+| Branch | `feature/hr-p5` |
+| Screens | ش19 |
+| Sources | SRS FR-LV-01; UI/UX section 12 |
+
+Read `00-General-Plan.md` first.
+
+## Goal
+
+Leave types are configured per country with their rules, effective-dated, with an impact review before changes.
+
+## Scope
+
+1. **LeaveType:** names in both languages, description, active. **LeavePolicy** (per type and country, effective-dated): paid percentage, maximum days, accrual method (yearly, monthly, by service years, per case), carry-forward limit and expiry, eligibility (service years, gender, religion when needed, after probation), document required, minimum notice days, counting (working or calendar days), negative balance allowed, half day allowed, reserve pending requests from the available balance (setting).
+2. Seeded examples from the prototype, marked as examples until HR confirms the country values.
+3. **Impact review** `POST Leave/PreviewPolicyChange`: employees and balances affected; how balances are recalculated is a business decision (setting), never silent.
+4. **Eligibility** `GET Leave/GetMyLeaveTypes`: types the employee may request, and the reason for the ones they may not (or hidden, by setting).
+5. **Endpoints** (`HrLeaveType.Manage`): `GET Leave/GetLeaveTypes`, `POST Leave/SaveLeaveType`, `POST Leave/SaveLeavePolicy`, `POST Leave/PreviewPolicyChange`.
+
+## Checks
+
+- [ ] Egypt and Saudi Arabia can have different policies for the same type.
+- [ ] A female-only type is not offered to a male employee, with the reason.
+- [ ] A policy change shows its impact before saving.
+- [ ] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors.
+- [ ] Every new endpoint is in `API-Contract.md`, every new message is in both `SharedResource` files, and every new permission has its Arabic and English name.

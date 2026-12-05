@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام الموارد البشرية – بروتوتايب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادي ومهني زي منتج شغال. IDEA: نظام موارد بشرية مستقل بذاته.
+   COLOUR: كحلي غامق مسيطر، أبيض، أخضر للتأكيد، تيل لكل ما يخص الربط مع Done. TYPE: IBM Plex Sans Arabic. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0d1220);--card:light-dark(#ffffff,#151c2e);--ink:light-dark(#18213a,#e6ebf6);--mut:light-dark(#566079,#a2adc5);--line:light-dark(#e0e5ee,#27304a);--soft:light-dark(#eef1f7,#1c253d);--pri:light-dark(#1b2f63,#6f8cf0);--pri2:light-dark(#0f1e45,#8aa2f5);--acc:light-dark(#127a4e,#3fcb8c);--accs:light-dark(#e2f3ea,#123a2a);--amb:light-dark(#7a4a00,#f3c66b);--ambs:light-dark(#fff3dc,#3a2c10);--red:light-dark(#a8231a,#ff8b80);--reds:light-dark(#fdeaea,#3d1a19);--blu:light-dark(#1d43b8,#9db4ff);--blus:light-dark(#e8eeff,#1b2550);--pur:light-dark(#5b2bb5,#c3a6ff);--purs:light-dark(#f1eaff,#2a1d48);--tea:light-dark(#0b6b70,#5fd3d9);--teas:light-dark(#e0f4f4,#0f3436)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pri)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:flex;min-height:100vh}
+#side{flex:0 0 268px;background:var(--card);border-inline-end:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+#main{flex:1 1 auto;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.logo b{width:38px;height:38px;border-radius:10px;background:var(--pri);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:.5px}
+.logo span{font-weight:700;font-size:15px;line-height:1.3}.logo small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.sec{font-size:12px;font-weight:700;color:var(--mut);padding:12px 10px 2px}
+.nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;text-decoration:none;color:var(--ink);font-size:14px;min-height:38px}
+.nav a:hover{background:var(--soft)}.nav a.on{background:var(--pri);color:#fff}
+.nav a .k{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}.nav a.on .k{color:#fff;opacity:.8}
+#top{background:var(--card);border-bottom:1px solid var(--line);padding:10px 22px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.ctl label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.ctl select{min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px;font-size:14px;color:var(--ink)}
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px;font-weight:600;color:var(--mut)}
+.sw i{width:30px;height:18px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.sw i::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.sw[aria-pressed=true]{color:var(--tea);border-color:var(--tea)}.sw[aria-pressed=true] i{background:var(--tea)}.sw[aria-pressed=true] i::after{inset-inline-start:14px}
+.bell{position:relative}
+.btn.menu{display:none}
+#view{padding:22px 24px 70px;max-width:1300px;width:100%}
+@media(max-width:900px){.app{display:block}#side{position:static;height:auto;display:none}#side.open{display:block}.btn.menu{display:inline-flex}#view{padding:16px}#top{padding:10px 14px}}
+</style>
+<div class="app">
+  <aside id="side" aria-label="قائمة النظام"></aside>
+  <div id="main">
+    <header id="top"></header>
+    <main id="view"><p style="color:#566079">جارٍ تحميل النظام…</p></main>
+  </div>
+</div>
+<style>
+h1{margin:4px 0 0;font-size:25px;line-height:1.25}h2{margin:0;font-size:16.5px}h3{margin:0;font-size:15px}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.ph p{margin:4px 0 0;color:var(--mut);max-width:760px}
+.sid{font-size:12px;font-weight:700;color:var(--pri);background:var(--blus);padding:2px 9px;border-radius:6px;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.g6{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.split>.a{flex:1 1 320px}.split>.b{flex:2 1 460px}
+.stack{display:flex;flex-direction:column;gap:16px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kpi{font-size:clamp(22px,2.6vw,30px);font-weight:700;color:var(--pri);line-height:1.15;font-variant-numeric:tabular-nums}.kl{font-size:13px;color:var(--mut)}
+.kc{display:block;text-decoration:none;color:inherit}.kc:hover{border-color:var(--pri)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.bg{background:var(--accs);color:var(--acc)}.ba{background:var(--ambs);color:var(--amb)}.br{background:var(--reds);color:var(--red)}.bb{background:var(--blus);color:var(--blu)}.bx{background:var(--soft);color:var(--mut)}.bp{background:var(--purs);color:var(--pur)}.bt{background:var(--teas);color:var(--tea)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;background:var(--pri);color:#fff}
+.btn:hover{background:var(--pri2)}.btn.s{background:var(--card);color:var(--pri);border-color:var(--line)}.btn.s:hover{background:var(--soft)}.btn.g{background:var(--acc);color:#fff}.btn.r{background:var(--card);color:var(--red);border-color:var(--line)}.btn.t{background:var(--tea);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.lnk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:600;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}tr.on td{background:var(--blus)}
+.who{display:flex;align-items:center;gap:10px}.av{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--pri);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.mut{color:var(--mut)}.sm{font-size:13px}.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{min-height:42px;padding:0 13px;border:0;background:none;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;font-size:14px}
+.tab.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+.f{display:flex;flex-direction:column;gap:5px}.f>.fl{font-size:13px;font-weight:600}.req{color:var(--red)}
+.f input,.f select,.f textarea{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:15px;width:100%}
+.f input:disabled,.f select:disabled{background:var(--soft);color:var(--mut)}
+.f .h{font-size:12px;color:var(--mut)}.f .e{font-size:12px;color:var(--red);font-weight:600}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:36px}.chk input{width:18px;height:18px}
+.box{border-radius:12px;padding:11px 14px;font-size:14px;border:1px solid}
+.warn{background:var(--ambs);border-color:color-mix(in srgb,var(--amb) 30%,transparent);color:var(--amb)}
+.inf{background:var(--blus);border-color:color-mix(in srgb,var(--blu) 25%,transparent);color:var(--blu)}
+.lock{background:var(--purs);border-color:color-mix(in srgb,var(--pur) 25%,transparent);color:var(--pur)}
+.ok{background:var(--accs);border-color:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--acc)}
+.err{background:var(--reds);border-color:color-mix(in srgb,var(--red) 30%,transparent);color:var(--red)}
+.dn{background:var(--teas);border-color:color-mix(in srgb,var(--tea) 30%,transparent);color:var(--tea)}
+.why{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px;color:var(--mut);margin-bottom:16px}
+.why b{color:var(--ink)}
+.bar{height:9px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.st{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;background:var(--soft);color:var(--mut);font-size:13px;font-weight:600}
+.st b{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);font-size:12px}
+.st.done{background:var(--accs);color:var(--acc)}.st.cur{background:var(--pri);color:#fff}.st.cur b{color:var(--pri)}.st.bad{background:var(--reds);color:var(--red)}
+.list>div{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}.list>div:last-child{border-bottom:0}
+.pick{cursor:pointer;text-align:start;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pick:hover{background:var(--soft)}.pick.on{border:2px solid var(--pri);padding:11px 13px}
+.kan{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.col{background:var(--soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+details.tn{margin-inline-start:16px;border-inline-start:2px solid var(--line);padding-inline-start:12px;margin-top:8px}
+details.tn>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+details.tn>summary::before{content:"+";font-weight:700;color:var(--pri);width:14px}details.tn[open]>summary::before{content:"−"}
+.leaf{margin-inline-start:28px;margin-top:6px;padding:6px 12px;border-radius:10px;background:var(--soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.calg{display:grid;font-size:12.5px;min-width:780px}
+.calg>div{padding:6px 4px;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);text-align:center;min-height:34px}
+.calg .hd{background:var(--soft);font-weight:600;color:var(--mut)}.calg .nm{text-align:start;font-weight:600;padding-inline-start:8px}
+.calg .ap{background:var(--blus);color:var(--blu);font-weight:700}.calg .pn{background:var(--ambs);color:var(--amb);font-weight:700}.calg .we{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--soft) 5px 10px)}.calg .ho{background:var(--purs);color:var(--pur)}
+.tl{display:flex;flex-direction:column;gap:0}.tl>div{position:relative;padding:0 18px 16px 0;border-inline-start:2px solid var(--line);margin-inline-start:6px;padding-inline-start:18px}
+.tl>div::before{content:"";position:absolute;inset-inline-start:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--pri)}
+.tl>div.fut::before{border-style:dashed;border-color:var(--amb)}
+.cmp{display:grid;grid-template-columns:minmax(120px,.8fr) 1fr 1fr;font-size:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cmp>div{padding:9px 12px;border-bottom:1px solid var(--line)}.cmp .hd{background:var(--soft);font-weight:600;color:var(--mut)}.cmp .chg{background:var(--ambs);font-weight:600}
+.map{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.mbox{border-radius:14px;padding:15px;border:1px solid var(--line);background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips a,.chips button{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);text-decoration:none;border:0;cursor:pointer;color:var(--pri)}
+.hbar{display:flex;align-items:center;gap:10px;font-size:14px;margin:6px 0}.hbar span:first-child{flex:0 0 130px}.hbar .bar{flex:1}
+.doc{border:1px solid var(--line);border-radius:12px;padding:22px;background:#fff;color:#1a1a1a;font-size:14px;line-height:1.9}
+.doc .dh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b2f63;padding-bottom:10px;margin-bottom:14px;color:#1b2f63;font-weight:700}
+.miss{background:#ffe9a8;padding:0 4px;border-radius:4px}
+.phone{max-width:380px;margin-inline:auto;border:10px solid var(--ink);border-radius:32px;padding:18px;background:var(--card);min-height:520px}
+.big{min-height:64px;font-size:17px;width:100%}
+.punch{font-size:40px;font-weight:700;text-align:center;color:var(--pri);font-variant-numeric:tabular-nums}
+#toast{position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.show{opacity:1}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}
+.inp{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);width:64px;text-align:center}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ============ الأدوار (من الوثيقة: القسم 3) ============ */
+const ROLES={
+ sys:{t:'مسؤول النظام',p:'هشام فؤاد'},
+ hra:{t:'مسؤول الموارد البشرية',p:'ريم خالد'},
+ hrs:{t:'أخصائي الموارد البشرية',p:'سلمى أشرف'},
+ pay:{t:'مسؤول الرواتب',p:'وائل سعيد'},
+ fin:{t:'المعتمد المالي',p:'مصطفى كمال'},
+ sec:{t:'مدير القطاع',p:'طارق نبيل'},
+ mgr:{t:'المدير المباشر',p:'كريم حسن'},
+ pm:{t:'مدير المشروع',p:'مها رشدي'},
+ emp:{t:'الموظف',p:'أحمد سامي'}};
+const ALL=Object.keys(ROLES), HR=['sys','hra','hrs'], PAYR=['sys','pay','fin'];
+
+/* ============ القائمة وحصر الشاشات (القسم 4) ============ */
+const NAV=[
+ {sec:'ابدأ هنا'},
+ {id:'overview',t:'خريطة النظام',r:ALL,ph:0},
+ {id:'integration',t:'الربط مع Done (آخر خطوة)',r:ALL,ph:0},
+ {sec:'مساحتي'},
+ {id:'my-hr',t:'مواردي البشرية',s:'ش16',r:ALL,ph:1},
+ {id:'my-requests',t:'طلباتي',s:'ش17',r:ALL,ph:1},
+ {id:'leave-request',t:'طلب إجازة',s:'ش21',r:ALL,ph:1},
+ {id:'checkin',t:'تسجيل الحضور',s:'ش32',r:ALL,ph:2},
+ {id:'payslip',t:'قسيمة راتبي',s:'ش41',r:ALL,ph:2},
+ {id:'team',t:'فريقي',s:'ش16',r:['mgr','sec'],ph:1},
+ {id:'approvals',t:'موافقاتي',s:'ش23',r:['sys','hra','hrs','pay','fin','sec','mgr','pm','emp'],ph:1,badge:1,show:()=>S.role!=='emp'||(S.deleg&&S.deleg.to===ROLES.emp.p)},
+ {sec:'الموظفون'},
+ {id:'dashboard',t:'لوحة الموارد البشرية',s:'ش01',r:['sys','hra','hrs','sec','mgr'],ph:1},
+ {id:'employees',t:'دليل الموظفين',s:'ش02',r:['sys','hra','hrs','sec','mgr'],ph:1},
+ {id:'new-employee',t:'إنشاء موظف',s:'ش03',r:HR,ph:1},
+ {id:'job-change',t:'نقل وترقية وتعديل أجر',s:'ش05',r:['sys','hra','hrs','pay'],ph:1},
+ {sec:'العقود والوثائق'},
+ {id:'contracts',t:'العقود',s:'ش06 و07',r:HR,ph:1},
+ {id:'letters',t:'الخطابات',s:'ش08',r:[...HR,'pay'],ph:1},
+ {id:'documents',t:'الوثائق',s:'ش09',r:HR,ph:1},
+ {id:'assets',t:'العهد',s:'ش10',r:HR,ph:1},
+ {id:'onboarding',t:'قوائم التجهيز',s:'ش11',r:[...HR,'mgr'],ph:1},
+ {sec:'التنظيم'},
+ {id:'org-chart',t:'الهيكل التنظيمي',s:'ش12',r:ALL,ph:1},
+ {id:'departments',t:'القطاعات والإدارات',s:'ش13',r:['sys','hra'],ph:1},
+ {id:'positions',t:'الوظائف والدرجات',s:'ش14',r:['sys','hra'],ph:1},
+ {id:'locations',t:'المواقع والفروع',s:'ش15',r:['sys','hra'],ph:1},
+ {sec:'الإجازات والمغادرة'},
+ {id:'leave-types',t:'أنواع الإجازات وسياساتها',s:'ش19',r:['sys','hra'],ph:1},
+ {id:'balances',t:'أرصدة الإجازات',s:'ش20',r:HR,ph:1},
+ {id:'leave-calendar',t:'تقويم الإجازات',s:'ش22',r:[...HR,'sec','mgr'],ph:1},
+ {id:'offboarding',t:'انتهاء الخدمة والإخلاء',s:'ش27 و28',r:[...HR,'fin'],ph:1},
+ {sec:'الوقت'},
+ {id:'shifts',t:'الورديات والعطلات',s:'ش29 و30',r:['sys','hra'],ph:2},
+ {id:'attendance',t:'لوحة الحضور اليومية',s:'ش31',r:[...HR,'sec','mgr'],ph:2},
+ {id:'correction',t:'تصحيح الحضور',s:'ش33',r:ALL,ph:2},
+ {id:'overtime',t:'العمل الإضافي',s:'ش34',r:ALL,ph:2},
+ {id:'timesheets',t:'سجلات الساعات',s:'ش35',r:ALL,ph:2},
+ {sec:'الرواتب'},
+ {id:'pay-components',t:'مكونات الأجر',s:'ش36',r:['sys','pay'],ph:2},
+ {id:'packages',t:'حزم الموظفين وتكلفة الساعة',s:'ش37',r:['sys','pay'],ph:2},
+ {id:'loans',t:'القروض والسلف',s:'ش38',r:PAYR,ph:2},
+ {id:'payroll',t:'دورات الرواتب',s:'ش39 و40',r:PAYR,ph:2},
+ {id:'transfers',t:'التحويل البنكي والقيود',s:'ش42',r:PAYR,ph:2},
+ {id:'project-cost',t:'تكلفة المشروعات',s:'ش42',r:['sys','pay','fin','pm'],ph:2},
+ {sec:'الأداء والتوظيف'},
+ {id:'appraisal-setup',t:'إعداد دورات التقييم',s:'ش43',r:['sys','hra'],ph:2},
+ {id:'appraisal',t:'تقييم الأداء',s:'ش44',r:ALL,ph:2},
+ {id:'requisitions',t:'احتياج التوظيف',s:'ش45',r:['sys','hra','sec','mgr'],ph:3},
+ {id:'candidates',t:'المرشحون والمقابلات',s:'ش46',r:['sys','hra','hrs','mgr'],ph:3},
+ {id:'offers',t:'العروض والتحويل لموظف',s:'ش47',r:['sys','hra'],ph:3},
+ {sec:'التقارير والإدارة'},
+ {id:'reports',t:'التقارير والمؤشرات',s:'ش48',r:['sys','hra','hrs','pay','fin','sec'],ph:1},
+ {id:'ai',t:'الاستفسارات الذكية',s:'ش49',r:['sys','hra','hrs','pay','fin','sec','mgr'],ph:3},
+ {id:'workflows',t:'مسارات الموافقات',s:'ش25',r:['sys','hra'],ph:1},
+ {id:'settings',t:'إعدادات الموارد البشرية',s:'ش26',r:['sys','hra'],ph:1},
+ {id:'users',t:'المستخدمون والصلاحيات',s:'إضافية',r:['sys'],ph:1}
+];
+const HIDDEN={profile:{p:'employees',t:'ملف الموظف',s:'ش04',r:['sys','hra','hrs','sec','mgr','pay'],ph:1},
+ 'request':{p:'my-requests',t:'إنشاء وتفاصيل طلب',s:'ش18',r:ALL,ph:1},
+ notifications:{p:'',t:'الإشعارات',s:'ش15',r:ALL,ph:1}};
+const META={};NAV.forEach(n=>{if(n.id)META[n.id]=n});Object.entries(HIDDEN).forEach(([k,v])=>META[k]={id:k,...v});
+
+/* ============ بيانات توضيحية ============ */
+const CUR={'مصر':'ج.م','السعودية':'ر.س'};
+const SECT=[{id:'adm',n:'القطاع الإداري',en:'Administration',boss:'يوسف عادل'},{id:'tech',n:'قطاع التقنية',en:'Technology',boss:'طارق نبيل'},{id:'biz',n:'قطاع الأعمال',en:'Business',boss:'ياسر حمدي'}];
+const DEPT=[
+ {c:'D-100',n:'الإدارة التنفيذية',en:'Executive Office',s:'adm',p:'',h:'يوسف عادل',cc:'CC-100',a:true},
+ {c:'D-110',n:'الموارد البشرية',en:'Human Resources',s:'adm',p:'D-100',h:'ريم خالد',cc:'CC-110',a:true},
+ {c:'D-120',n:'المالية',en:'Finance',s:'adm',p:'D-100',h:'مصطفى كمال',cc:'CC-120',a:true},
+ {c:'D-200',n:'هندسة البرمجيات',en:'Software Engineering',s:'tech',p:'',h:'طارق نبيل',cc:'CC-200',a:true},
+ {c:'D-210',n:'البرمجة',en:'Development',s:'tech',p:'D-200',h:'كريم حسن',cc:'CC-210',a:true},
+ {c:'D-220',n:'التصميم',en:'Design',s:'tech',p:'D-200',h:'سارة محمود',cc:'CC-220',a:true},
+ {c:'D-230',n:'مكتب إدارة المشروعات',en:'PMO',s:'tech',p:'D-200',h:'مها رشدي',cc:'CC-230',a:true},
+ {c:'D-300',n:'المبيعات',en:'Sales',s:'biz',p:'',h:'ياسر حمدي',cc:'CC-300',a:true},
+ {c:'D-310',n:'التسويق',en:'Marketing',s:'biz',p:'D-300',h:'—',cc:'CC-310',a:false}];
+const GRADES=[{g:'G3',n:'أخصائي',min:9000,mid:12000,max:15000},{g:'G4',n:'أخصائي أول',min:13000,mid:16500,max:20000},{g:'G5',n:'خبير',min:15000,mid:19000,max:24000},{g:'G6',n:'قائد فريق',min:24000,mid:29000,max:35000},{g:'G7',n:'مدير إدارة',min:28000,mid:34000,max:42000},{g:'G8',n:'مدير قطاع',min:36000,mid:44000,max:55000},{g:'G9',n:'إدارة عليا',min:50000,mid:62000,max:80000}];
+const POS=[
+ {t:'المدير التنفيذي',en:'CEO',d:'D-100',g:'G9',role:'مسؤول النظام',hc:1},
+ {t:'مسؤول أنظمة',en:'Systems Administrator',d:'D-100',g:'G5',role:'مسؤول النظام',hc:1},
+ {t:'مدير الموارد البشرية',en:'HR Manager',d:'D-110',g:'G7',role:'مسؤول الموارد البشرية',hc:1},
+ {t:'أخصائي موارد بشرية',en:'HR Specialist',d:'D-110',g:'G4',role:'أخصائي الموارد البشرية',hc:2},
+ {t:'المدير المالي',en:'CFO',d:'D-120',g:'G8',role:'المعتمد المالي',hc:1},
+ {t:'مسؤول رواتب',en:'Payroll Officer',d:'D-120',g:'G5',role:'مسؤول الرواتب',hc:1},
+ {t:'محاسب',en:'Accountant',d:'D-120',g:'G3',role:'الموظف',hc:2},
+ {t:'مدير قطاع التقنية',en:'CTO',d:'D-200',g:'G8',role:'مدير القطاع',hc:1},
+ {t:'قائد فريق البرمجة',en:'Development Lead',d:'D-210',g:'G6',role:'الموظف',hc:1},
+ {t:'مطور واجهات',en:'Frontend Developer',d:'D-210',g:'G4',role:'الموظف',hc:2},
+ {t:'مطور خلفية',en:'Backend Developer',d:'D-210',g:'G4',role:'الموظف',hc:3},
+ {t:'مطور تطبيقات',en:'Mobile Developer',d:'D-210',g:'G3',role:'الموظف',hc:1},
+ {t:'مدير التصميم',en:'Design Lead',d:'D-220',g:'G6',role:'الموظف',hc:1},
+ {t:'مصمم واجهات',en:'UI Designer',d:'D-220',g:'G4',role:'الموظف',hc:2},
+ {t:'مدير مشروعات',en:'Project Manager',d:'D-230',g:'G6',role:'مدير المشروع',hc:2},
+ {t:'مدير قطاع الأعمال',en:'Business Director',d:'D-300',g:'G7',role:'مدير القطاع',hc:1},
+ {t:'مسؤول مبيعات',en:'Sales Executive',d:'D-300',g:'G4',role:'الموظف',hc:3}];
+const LOCS=[{n:'المقر الرئيسي – القاهرة',k:'القاهرة',addr:'التجمع الخامس، القاهرة الجديدة',co:'مصر',lat:'30.0074',lng:'31.4913',r:150,ip:'41.33.120.0/24',a:true},
+ {n:'فرع الرياض',k:'الرياض',addr:'حي العليا، طريق الملك فهد، الرياض',co:'السعودية',lat:'24.7136',lng:'46.6753',r:200,ip:'—',a:true}];
+const mk=(c,n,en,d,j,g,m,k,ty,h,st,av,b,a,rate,gen='ذكر')=>({c,n,en,d,j,g,m,k,co:k==='الرياض'?'السعودية':'مصر',ty,h,st,av,b,a,rate,gen});
+const EMP=[
+ mk('EMP-0001','يوسف عادل','Youssef Adel','D-100','المدير التنفيذي','G9','','القاهرة','دوام كامل','05/01/2021','نشط','',55000,10000,450),
+ mk('EMP-0002','طارق نبيل','Tarek Nabil','D-200','مدير قطاع التقنية','G8','يوسف عادل','القاهرة','دوام كامل','01/03/2021','نشط','',42000,8000,330),
+ mk('EMP-0004','ريم خالد','Reem Khaled','D-110','مدير الموارد البشرية','G7','يوسف عادل','القاهرة','دوام كامل','15/06/2021','نشط','',30000,5000,240,'أنثى'),
+ mk('EMP-0005','مصطفى كمال','Mostafa Kamal','D-120','المدير المالي','G8','يوسف عادل','القاهرة','دوام كامل','01/09/2021','نشط','',38000,7000,300),
+ mk('EMP-0006','هشام فؤاد','Hesham Fouad','D-100','مسؤول أنظمة','G5','يوسف عادل','القاهرة','دوام كامل','10/10/2021','نشط','',17000,3000,150),
+ mk('EMP-0007','كريم حسن','Karim Hassan','D-210','قائد فريق البرمجة','G6','طارق نبيل','القاهرة','دوام كامل','05/01/2022','نشط','',28000,4000,260),
+ mk('EMP-0003','سارة محمود','Sara Mahmoud','D-220','مدير التصميم','G6','طارق نبيل','القاهرة','دوام كامل','20/02/2022','نشط','',26000,4000,240,'أنثى'),
+ mk('EMP-0009','مها رشدي','Maha Roshdy','D-230','مدير مشروعات','G6','طارق نبيل','القاهرة','دوام كامل','01/04/2022','نشط','',27000,4000,250,'أنثى'),
+ mk('EMP-0022','ياسر حمدي','Yasser Hamdy','D-300','مدير قطاع الأعمال','G7','يوسف عادل','الرياض','دوام كامل','01/02/2023','نشط','',24000,6000,180),
+ mk('EMP-0016','سلمى أشرف','Salma Ashraf','D-110','أخصائي موارد بشرية','G4','ريم خالد','القاهرة','دوام كامل','01/05/2023','نشط','',13000,2000,120,'أنثى'),
+ mk('EMP-0017','وائل سعيد','Wael Saeed','D-120','مسؤول رواتب','G5','مصطفى كمال','القاهرة','دوام كامل','01/06/2023','نشط','',16000,2500,140),
+ mk('EMP-0012','أحمد سامي','Ahmed Samy','D-210','مطور واجهات','G4','كريم حسن','القاهرة','دوام كامل','10/03/2024','نشط','',15000,3000,150),
+ mk('EMP-0015','منى علي','Mona Ali','D-220','مصمم واجهات','G4','سارة محمود','القاهرة','دوام كامل','01/07/2024','نشط','في إجازة',14000,2500,140,'أنثى'),
+ mk('EMP-0018','هاني جمال','Hany Gamal','D-210','مطور خلفية','G4','كريم حسن','الرياض','دوام كامل','08/08/2023','نشط','مغادرة جارية',11000,3000,95),
+ mk('EMP-0021','عمر فاروق','Omar Farouk','D-300','مسؤول مبيعات','G4','ياسر حمدي','الرياض','دوام كامل','12/09/2023','نشط','',9500,2375,75),
+ mk('EMP-0025','ليلى إبراهيم','Laila Ibrahim','D-120','محاسب','G3','مصطفى كمال','القاهرة','دوام جزئي','03/04/2025','نشط','',9000,1000,110,'أنثى'),
+ mk('EMP-0044','حسام رمضان','Hossam Ramadan','D-210','مطور تطبيقات','G3','كريم حسن','القاهرة','متعاقد','15/01/2026','نشط','',12000,2000,120),
+ mk('EMP-0040','نور الهدى','Nour Elhoda','D-210','مطور خلفية','G4','كريم حسن','القاهرة','دوام كامل','01/10/2026','تحت التجربة','',14000,2000,135,'أنثى'),
+ mk('EMP-0046','باسم وليد','Bassem Walid','D-210','مطور خلفية','G4','كريم حسن','القاهرة','دوام كامل','15/12/2026','تهيئة','',14500,2000,135),
+ mk('EMP-0011','رامي سعد','Ramy Saad','D-300','مسؤول مبيعات','G4','ياسر حمدي','الرياض','دوام كامل','01/03/2023','انتهت خدمته','',9000,2250,70)];
+const PROJ=[{n:'بوابة العملاء',pm:'مها رشدي',cur:'ج.م'},{n:'تطبيق المتجر',pm:'كريم حسن',cur:'ج.م'},{n:'حملة الرياض',pm:'ياسر حمدي',cur:'ر.س'}];
+const HOL=[{d:'2027-01-07',n:'عيد الميلاد المجيد',co:'مصر'},{d:'2027-01-25',n:'ذكرى ثورة 25 يناير',co:'مصر'},{d:'2027-02-22',n:'يوم التأسيس',co:'السعودية'},{d:'2027-03-10',e:'2027-03-12',n:'عيد الفطر (تقديري)',co:'مصر'},{d:'2027-03-09',e:'2027-03-13',n:'عيد الفطر (تقديري)',co:'السعودية'}];
+const WEEKEND={'مصر':[5,6],'السعودية':[5,6]};
+const LT=[
+ {k:'annual',n:'سنوية',pay:100,max:21,acc:'سنوي، يزيد إلى 30 يومًا بعد 10 سنوات خدمة',carry:'حتى 5 أيام',elig:'الجميع',att:false,notice:7,neg:false,cal:false,a:true},
+ {k:'casual',n:'عارضة',pay:100,max:6,acc:'سنوي (تُخصم من السنوية حسب السياسة)',carry:'لا',elig:'الجميع',att:false,notice:0,neg:false,cal:false,a:true},
+ {k:'sick',n:'مرضية',pay:75,max:90,acc:'حسب السياسة',carry:'لا',elig:'الجميع',att:true,notice:0,neg:false,cal:true,a:true},
+ {k:'unpaid',n:'بدون أجر',pay:0,max:30,acc:'—',carry:'—',elig:'بعد التجربة',att:false,notice:14,neg:true,cal:false,a:true},
+ {k:'maternity',n:'وضع',pay:100,max:90,acc:'لكل حالة',carry:'—',elig:'الموظفات فقط',att:true,notice:30,neg:false,cal:true,a:true,gen:'أنثى'},
+ {k:'hajj',n:'حج',pay:100,max:15,acc:'مرة واحدة خلال الخدمة',carry:'—',elig:'بعد 5 سنوات خدمة',att:true,notice:30,neg:false,cal:true,a:true,yrs:5},
+ {k:'marriage',n:'زواج',pay:100,max:3,acc:'مرة واحدة',carry:'—',elig:'الجميع',att:true,notice:14,neg:false,cal:false,a:true},
+ {k:'bereave',n:'وفاة قريب',pay:100,max:3,acc:'لكل حالة',carry:'—',elig:'الجميع',att:false,notice:0,neg:false,cal:false,a:true},
+ {k:'exam',n:'امتحانات',pay:100,max:10,acc:'سنوي',carry:'لا',elig:'بإثبات قيد دراسي',att:true,notice:14,neg:false,cal:false,a:false}];
+const BAL={annual:{open:21,carry:5,acc:0,used:0,adj:0},casual:{open:6,carry:0,acc:0,used:1,adj:0},sick:{open:90,carry:0,acc:0,used:0,adj:0}};
+const TASKS=[{p:'بوابة العملاء',t:'ربط صفحة الدفع الإلكتروني',d:'05/01/2027'},{p:'بوابة العملاء',t:'إصلاح فلاتر تقارير العملاء',d:'07/01/2027'},{p:'تطبيق المتجر',t:'شاشة سلة المشتريات',d:'10/01/2027'}];
+const NOUR_TASKS=[{p:'بوابة العملاء',t:'واجهة برمجة الفواتير',d:'21/12/2026'},{p:'بوابة العملاء',t:'اختبارات التكامل',d:'22/12/2026'},{p:'تطبيق المتجر',t:'تحسين أداء البحث',d:'23/12/2026'}];
+const FLOWS=[
+ {id:'WF-01',n:'إجازة حتى 3 أيام',ty:'طلب إجازة',cond:'عدد الأيام ≤ 3',steps:[{r:'mgr',esc:24}],a:true,run:4},
+ {id:'WF-02',n:'إجازة أكثر من 3 أيام',ty:'طلب إجازة',cond:'عدد الأيام > 3',steps:[{r:'mgr',esc:24},{r:'hr',esc:48}],a:true,run:3},
+ {id:'WF-03',n:'إجازة مرضية',ty:'طلب إجازة',cond:'النوع = مرضية',steps:[{r:'mgr',esc:24},{r:'hr',esc:48}],a:true,run:1},
+ {id:'WF-04',n:'قرض أو سلفة',ty:'قرض أو سلفة',cond:'أي مبلغ',steps:[{r:'mgr',esc:48},{r:'fin',esc:72}],a:true,run:1},
+ {id:'WF-05',n:'شهادة راتب أو خبرة',ty:'شهادة',cond:'—',steps:[{r:'hr',esc:48}],a:true,run:1},
+ {id:'WF-06',n:'تعديل بيانات',ty:'تعديل بيانات',cond:'—',steps:[{r:'hr',esc:72}],a:true,run:0},
+ {id:'WF-07',n:'تصحيح حضور',ty:'تصحيح حضور',cond:'—',steps:[{r:'mgr',esc:24}],a:true,run:1},
+ {id:'WF-08',n:'عمل إضافي',ty:'عمل إضافي',cond:'الساعات > 10 تضيف مدير القطاع',steps:[{r:'mgr',esc:24}],a:true,run:1},
+ {id:'WF-09',n:'استقالة',ty:'استقالة',cond:'—',steps:[{r:'mgr',esc:48},{r:'hr',esc:72}],a:true,run:0},
+ {id:'WF-10',n:'دورة رواتب',ty:'دورة رواتب',cond:'—',steps:[{r:'fin',esc:48}],a:true,run:0},
+ {id:'WF-11',n:'تغيير الوظيفة أو الأجر',ty:'تغيير وظيفي',cond:'مسودة: قرار معلق',steps:[{r:'hr',esc:48},{r:'fin',esc:72}],a:false,run:0}];
+const STEPN={mgr:'المدير المباشر',hr:'الموارد البشرية',fin:'المعتمد المالي',sec:'مدير القطاع',dept:'رئيس الإدارة',user:'شخص محدد'};
+
+const S={role:'hra',phase:3,done:false,tabs:{},emp:'EMP-0012',q:'',fs:'',fd:'',fst:'',fty:'',
+ wiz:{step:0,mode:'new',link:'',name:'',en:'',sec:'tech',dept:'D-210',pos:'مطور خلفية',mgr:'كريم حسن',ty:'دوام كامل',hire:'2027-01-03',prob:'2027-04-02',st:'تحت التجربة',loc:'القاهرة',ct:'غير محدد المدة',saved:false},
+ leave:{type:'annual',from:'2027-01-04',to:'2027-01-11',half:false,del:'',file:false,reason:'',sent:null},
+ reqs:[
+  {id:'LV-1046',cat:'leave',ty:'إجازة سنوية',e:'EMP-0040',at:'05/12/2026',det:'21/12/2026 ← 23/12/2026 · 3 أيام عمل',path:['mgr','hr'],cur:0,st:'p',tasks:NOUR_TASKS,del:'حسام رمضان',hist:[{w:'نور الهدى',a:'قدّمت الطلب',d:'05/12/2026 09:12'}]},
+  {id:'AT-0311',cat:'att',ty:'تصحيح حضور',e:'EMP-0044',at:'04/12/2026',det:'30/11/2026 · انصراف مفقود ← 17:10',path:['mgr'],cur:0,st:'p',hist:[{w:'حسام رمضان',a:'قدّم الطلب',d:'04/12/2026 10:03'}],cmp:[['الانصراف','—','17:10'],['ساعات اليوم','غير محسوبة','8 س 05 د']]},
+  {id:'OT-0120',cat:'ot',ty:'عمل إضافي',e:'EMP-0012',at:'03/12/2026',det:'02/12/2026 · 3 ساعات · بوابة العملاء',path:['mgr'],cur:0,st:'p',hist:[{w:'أحمد سامي',a:'قدّم الطلب',d:'03/12/2026 18:40'}]},
+  {id:'LV-1050',cat:'leave',ty:'إجازة سنوية',e:'EMP-0007',at:'05/12/2026',det:'27/12/2026 ← 31/12/2026 · 4 أيام عمل',path:['mgr','hr'],cur:0,st:'p',hist:[{w:'كريم حسن',a:'قدّم الطلب',d:'05/12/2026 11:30'}]},
+  {id:'LV-1039',cat:'leave',ty:'إجازة مرضية',e:'EMP-0015',at:'06/12/2026',det:'06/12/2026 ← 07/12/2026 · يومان (تقويمي)',path:['mgr','hr'],cur:1,st:'p',med:true,hist:[{w:'منى علي',a:'قدّمت الطلب مع تقرير طبي',d:'06/12/2026 08:05'},{w:'سارة محمود',a:'اعتمدت (المدير المباشر)',d:'06/12/2026 09:40'}]},
+  {id:'RQ-2210',cat:'cert',ty:'شهادة راتب',e:'EMP-0021',at:'03/12/2026',det:'موجهة إلى: البنك الأهلي السعودي · العربية',path:['hr'],cur:0,st:'p',hist:[{w:'عمر فاروق',a:'قدّم الطلب',d:'03/12/2026 13:15'}]},
+  {id:'RQ-2214',cat:'loan',ty:'سلفة',e:'EMP-0021',at:'02/12/2026',det:'3,000 ر.س على 3 أقساط',amt:'3,000 ر.س',path:['mgr','fin'],cur:1,st:'p',hist:[{w:'عمر فاروق',a:'قدّم الطلب',d:'02/12/2026 10:00'},{w:'ياسر حمدي',a:'اعتمد (المدير المباشر)',d:'02/12/2026 15:22'}]},
+  {id:'RQ-2203',cat:'data',ty:'تعديل بيانات',e:'EMP-0012',at:'28/11/2026',det:'رقم الجوال والعنوان',path:['hr'],cur:1,st:'a',hist:[{w:'أحمد سامي',a:'قدّم الطلب',d:'28/11/2026'},{w:'سلمى أشرف',a:'اعتمدت وحدّثت الملف',d:'29/11/2026'}],cmp:[['الجوال','0100 123 4567','0111 765 4321'],['العنوان','مدينة نصر','التجمع الخامس']]},
+  {id:'RQ-2188',cat:'exp',ty:'استرداد مصروفات',e:'EMP-0012',at:'20/11/2026',det:'مواصلات لزيارة عميل · 450 ج.م',path:['mgr'],cur:0,st:'r',reason:'صورة الإيصال غير مقروءة. ارفع صورة أوضح ثم أعد التقديم.',hist:[{w:'أحمد سامي',a:'قدّم الطلب',d:'20/11/2026'},{w:'كريم حسن',a:'رفض: صورة الإيصال غير مقروءة',d:'21/11/2026'}]},
+  {id:'LV-1032',cat:'leave',ty:'إجازة عارضة',e:'EMP-0012',at:'01/12/2026',det:'14/01/2027 ← 14/01/2027 · يوم عمل',from:'2027-01-14',to:'2027-01-14',days:1,path:['mgr'],cur:1,st:'a',hist:[{w:'أحمد سامي',a:'قدّم الطلب',d:'01/12/2026'},{w:'كريم حسن',a:'اعتمد (المدير المباشر)',d:'01/12/2026'}]},
+  {id:'LV-1018',cat:'leave',ty:'إجازة سنوية',e:'EMP-0012',at:'10/11/2026',det:'23/11/2026 ← 26/11/2026 · 4 أيام عمل',from:'2026-11-23',to:'2026-11-26',ret:'2026-11-29',days:4,path:['mgr','hr'],cur:2,st:'a',hist:[{w:'أحمد سامي',a:'قدّم الطلب',d:'10/11/2026'},{w:'كريم حسن',a:'اعتمد (المدير المباشر)',d:'10/11/2026'},{w:'سلمى أشرف',a:'اعتمدت (الموارد البشرية)',d:'11/11/2026'}]}],
+ sel:'LV-1046',rej:'',note:'',bulk:{},bulkRes:null,deleg:null,assign:{},covMand:false,
+ ci:{st:'idle',in:'',out:'',mode:'office'},
+ ts:{st:'draft',pm:'p',mgrNote:'',man:{}},
+ run:{st:0,rej:''},
+ ob:{sel:null,clr:{it:true,hr:true,mgr:false,fin:false,assets:false},asset:false,last:false,ho:{}},
+ apr:{st:0,self:{c1:'',c2:'',c3:''},mgr:{c1:'',c2:'',c3:''},cal:''},
+ cands:[{n:'رنا عاطف',j:'مطور واجهات',st:0,o:'سلمى أشرف'},{n:'خالد منصور',j:'مطور واجهات',st:0,o:'سلمى أشرف'},{n:'دينا سمير',j:'مصمم واجهات',st:1,o:'سارة محمود',iv:'08/12/2026 11:00'},{n:'محمد طارق',j:'مطور خلفية',st:1,o:'كريم حسن',iv:'09/12/2026 13:00',prev:true},{n:'إيمان فتحي',j:'محاسب',st:2,o:'ريم خالد'},{n:'شريف عادل',j:'مطور خلفية',st:3,o:'ريم خالد'}],
+ cand:null,offer:null,ai:'',rpt:'headcount',wf:'WF-02',lt:'annual',ctr:null,renew:false,dc:'',dcSaved:false,
+ jc:{ty:'transfer',e:'EMP-0044',date:'2027-01-01',reason:'',done:false},
+ adj:{e:'EMP-0012',ty:'annual',v:'2',reason:'',done:false},
+ lt2:{e:'EMP-0012',ty:'exp',lang:'ar',to:'إلى من يهمه الأمر',done:false},
+ req:{ty:'cert',view:null,sent:null},
+ pkg:'EMP-0012',loan:'L-028',trf:{fmt:'',done:false},rq:{pos:'مطور واجهات',n:2,sent:false},
+ reads:{},usr:'hrs',dpt:'D-210',deact:false,day:null,cor:{done:false},ot:{done:false},calM:'2027-01',
+ lvc:{reason:'',ret:''},nset:{},doneImp:false,
+ dis:{ty:'لفت نظر',reason:'',letter:true,list:{'EMP-0012':[['إنذار كتابي أول','10/11/2026','تأخير متكرر في تسليم المهام من غير إبلاغ المدير','HR/2026/402','ساري حتى 10/05/2027']]}}
+};
+const PERSONA=()=>ROLES[S.role].p;
+const emp=c=>EMP.find(e=>e.c===c);
+const byN=n=>EMP.find(e=>e.n===n);
+const me=()=>byN(PERSONA());
+const dept=c=>DEPT.find(d=>d.c===c)||{n:'—',s:''};
+const sect=id=>SECT.find(s=>s.id===id)||{n:'—'};
+const secOf=e=>sect(dept(e.d).s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const canSal=()=>['sys','pay','fin'].includes(S.role);
+const canBank=()=>['sys','hra','pay'].includes(S.role);
+const canID=()=>['sys','hra'].includes(S.role);
+const isHR=()=>HR.includes(S.role);
+const hid=(t='مخفي')=>`<span class="badge bp" title="يظهر لمن يملك صلاحية الرواتب فقط">${t}</span>`;
+const money=(v,cur)=>canSal()?`<span class="num">${fmt(v)}</span> ${cur}`:hid();
+const B=(t,c='bx')=>`<span class="badge ${c}">${t}</span>`;
+const box=(c,h)=>`<div class="box ${c}">${h}</div>`;
+const why=h=>`<div class="why">${h}</div>`;
+const card=(t,body,act='')=>`<section class="card">${t||act?`<div class="ch"><h2>${t}</h2><div class="row">${act}</div></div>`:''}${body}</section>`;
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join(' ');
+const who=(n,sub)=>`<div class="who"><span class="av" aria-hidden="true">${ini(n)}</span><div><div style="font-weight:600">${n}</div>${sub?`<div class="sm mut">${sub}</div>`:''}</div></div>`;
+const btn=(t,act,extra='',cls='')=>`<button class="btn ${cls}" data-act="${act}" ${extra}>${t}</button>`;
+const go=(t,h,cls='s')=>`<a class="btn ${cls}" href="#${h}">${t}</a>`;
+const fld=(l,c,h='',req=false,e='')=>`<label class="f"><span class="fl">${l}${req?' <span class="req" aria-hidden="true">*</span>':''}</span>${c}${e?`<span class="e">${e}</span>`:''}${h?`<span class="h">${h}</span>`:''}</label>`;
+const inp=(v='',a='')=>`<input value="${v}" ${a}>`;
+const sel=(opts,v='',a='')=>`<select ${a}>${opts.map(o=>{const [k,l]=Array.isArray(o)?o:[o,o];return `<option value="${k}" ${String(k)===String(v)?'selected':''}>${l}</option>`}).join('')}</select>`;
+const ta=(v='',a='')=>`<textarea rows="3" ${a}>${v}</textarea>`;
+const chk=(l,on,a='')=>`<label class="chk"><input type="checkbox" ${on?'checked':''} ${a}>${l}</label>`;
+const tbl=(hs,rows,empty='لا توجد بيانات')=>`<div class="scroll"><table><thead><tr>${hs.map(h=>{const [l,c]=Array.isArray(h)?h:[h,''];return `<th class="${c}" scope="col">${l}</th>`}).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>{const cells=Array.isArray(r)?r:r.c;const attr=Array.isArray(r)?'':(r.a||'');return `<tr ${attr}>${cells.map((c,i)=>`<td class="${Array.isArray(hs[i])?hs[i][1]:''}">${c}</td>`).join('')}</tr>`}).join(''):`<tr><td colspan="${hs.length}" class="empty">${empty}</td></tr>`}</tbody></table></div>`;
+const tabs=(key,list)=>{list=list.filter(Boolean);let cur=S.tabs[key];if(!list.find(x=>x[0]===cur))cur=list[0][0];return {cur,html:`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="tab ${k===cur?'on':''}" role="tab" aria-selected="${k===cur}" data-act="tab" data-k="${key}" data-v="${k}">${l}</button>`).join('')}</div>`}};
+const steps=(list,cur,bad=-1)=>`<div class="steps">${list.map((l,i)=>`<div class="st ${i===bad?'bad':i<cur?'done':i===cur?'cur':''}"><b>${i===bad?'✕':i<cur?'✓':i+1}</b>${l}</div>`).join('')}</div>`;
+const kpi=(v,l,sub='',h='')=>`<${h?`a href="#${h}"`:'div'} class="card kc"><div class="kpi">${v}</div><div class="kl">${l}</div>${sub?`<div class="sm mut" style="margin-top:4px">${sub}</div>`:''}</${h?'a':'div'}>`;
+const DNB=()=>`<span class="badge bt">من Done بعد الربط</span>`;
+const noDone=w=>box('dn',`<b>${w}</b> مصدرها Done، وبتظهر بعد الربط (آخر خطوة). النظام شغال من غيرها. شغّل «معاينة الربط مع Done» فوق عشان تشوف الشكل بعد الربط.`);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)};
+const stB=s=>B(s,{'نشط':'bg','تحت التجربة':'bb','تهيئة':'bp','موقوف':'br','مستقيل':'ba','انتهت خدمته':'bx'}[s]||'bx');
+const avB=a=>a?B(a,a==='في إجازة'?'bb':'ba'):'';
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=s=>s?s.split('-').reverse().join('/'):'—';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const holOn=(ds,co)=>HOL.find(h=>h.co===co&&ds>=h.d&&ds<=(h.e||h.d));
+function countDays(a,b,co,cal){const r={work:0,we:0,hol:[],tot:0};if(!a||!b||b<a)return r;for(let d=pd(a);iso(d)<=b;d.setDate(d.getDate()+1)){r.tot++;const ds=iso(d);if(cal){r.work++;continue}if(WEEKEND[co].includes(d.getDay())){r.we++;continue}const h=holOn(ds,co);if(h){r.hol.push(h.n+' '+fd(ds));continue}r.work++}return r}
+const scopeEmps=()=>{const r=S.role;if(['sys','hra','hrs','pay','fin'].includes(r))return EMP;if(r==='mgr')return EMP.filter(e=>e.m===PERSONA());if(r==='sec')return EMP.filter(e=>dept(e.d).s==='tech'&&e.n!==PERSONA());return []};
+const actorOf=(r,step)=>{const e=emp(r.e);if(step==='mgr')return e.m;if(step==='sec')return secOf(e).boss;if(step==='fin')return 'مصطفى كمال';if(step==='hr')return 'الموارد البشرية';return '—'};
+function canAct(r){if(r.st!=='p')return false;const p=PERSONA();if(emp(r.e).n===p)return false;const step=r.path[r.cur];
+ if(step==='mgr')return actorOf(r,'mgr')===p||(S.deleg&&S.deleg.to===p&&actorOf(r,'mgr')===S.deleg.from);
+ if(step==='sec')return actorOf(r,'sec')===p;if(step==='hr')return ['hra','hrs'].includes(S.role);if(step==='fin')return S.role==='fin';return false}
+const ownBlocked=r=>r.st==='p'&&emp(r.e).n===PERSONA()&&S.deleg&&S.deleg.to===PERSONA()&&r.path[r.cur]==='mgr'&&actorOf(r,'mgr')===S.deleg.from;
+const pendingN=()=>S.reqs.filter(canAct).length+(S.role==='fin'&&S.run.st===3?1:0);
+const route=()=>(location.hash||'#overview').slice(1).split('?')[0];
+const NOTIF={
+ emp:[{t:'تم اعتماد طلب تعديل البيانات RQ-2203',d:'29/11/2026',h:'request',r:'RQ-2203'},{t:'رُفض طلب استرداد المصروفات RQ-2188 مع سبب',d:'21/11/2026',h:'request',r:'RQ-2188'},{t:'نُشرت قسيمة راتبك لشهر نوفمبر 2026',d:'28/11/2026',h:'payslip'}],
+ mgr:[{t:'يوجد طلب إجازة ينتظر قرارك',d:'05/12/2026',h:'approvals',r:'LV-1046'},{t:'يوجد طلب إجازة ينتظر قرارك (LV-1031)',d:'15/10/2026',h:'stale'},{t:'سجل ساعات أحمد سامي بانتظار اعتمادك',d:'04/12/2026',h:'timesheets'}],
+ hra:[{t:'تنتهي إقامة هاني جمال خلال 25 يومًا',d:'05/12/2026',h:'documents'},{t:'تنتهي فترة تجربة نور الهدى بعد 26 يومًا',d:'04/12/2026',h:'appraisal'},{t:'طلب إجازة مرضية وصل لخطوة الموارد البشرية',d:'06/12/2026',h:'approvals',r:'LV-1039'}]};
+
+/* ============ الإطار ============ */
+function side(){const cur=META[route()]?.p||route();let html='',pendSec=null;
+ NAV.forEach(x=>{if(x.sec){pendSec=x.sec;return}
+  if(!x.r.includes(S.role)||(x.show&&!x.show())||x.ph>S.phase)return;
+  if(pendSec){html+=`<div class="sec">${pendSec}</div>`;pendSec=null}
+  const n=x.badge?pendingN():0;
+  html+=`<a href="#${x.id}" class="${x.id===cur?'on':''}" ${x.id===cur?'aria-current="page"':''}><span>${x.t}</span>${n?`<span class="badge ${x.id===cur?'bx':'ba'}">${n}</span>`:x.s?`<span class="k">${x.s}</span>`:''}</a>`});
+ $('#side').innerHTML=`<div class="logo"><b>HR</b><span>نظام الموارد البشرية<small>نظام مستقل · بيانات توضيحية</small></span></div><nav class="nav">${html}</nav>`}
+function top(){const n=(NOTIF[S.role]||[]).length;
+ $('#top').innerHTML=`<div class="ctl"><button class="btn s sm menu" data-act="menu" aria-label="القائمة">القائمة</button>
+ <label>تعرض كـ ${sel(ALL.map(k=>[k,`${ROLES[k].t} (${ROLES[k].p})`]),S.role,'data-top="role" aria-label="الدور"')}</label>
+ <label>المرحلة المفعّلة ${sel([[1,'الأولى فقط'],[2,'الأولى والثانية'],[3,'كل المراحل']],S.phase,'data-top="phase" aria-label="المرحلة"')}</label></div>
+ <div class="ctl"><button class="sw" data-act="done" aria-pressed="${S.done}"><i></i>معاينة الربط مع Done</button>
+ <a class="btn s sm bell" href="#notifications">الإشعارات${n?` <span class="badge ba">${n}</span>`:''}</a></div>`}
+const phB=id=>{const m=META[id];if(!m||!m.ph)return '';return B(`المرحلة ${['','الأولى','الثانية','الثالثة'][m.ph]}`,['','bg','bb','bp'][m.ph])};
+const page=(t,s,sub,act='')=>`<div class="ph"><div><div class="row" style="gap:8px">${s?`<span class="sid">${s}</span>`:''}${phB(route())}</div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${act}</div></div>`;
+
+const V={};
+/* ============ خريطة النظام ============ */
+V.overview=()=>{
+ const groups=[];let g=null;NAV.forEach(x=>{if(x.sec){g={t:x.sec,i:[]};groups.push(g)}else if(x.ph)g.i.push(x)});
+ const SC=[
+  ['1','أخصائي ينشئ موظفًا من حساب حالي، ويكتشف أن له ملفًا بالفعل فيفتح الموجود','hrs','new-employee'],
+  ['2','موظف يطلب 5 أيام إجازة: المدة بعد استبعاد العطلة الرسمية، والرصيد، والتغطية','emp','leave-request'],
+  ['3','مدير يراجع إجازة عليها 3 مهام متعارضة، يوزعها، ثم يقرر (شغّل معاينة الربط لرؤية المهام)','mgr','approvals'],
+  ['4','مدير يفوّض بديلًا، والبديل لا يستطيع اعتماد طلبه الشخصي','mgr','approvals'],
+  ['5','موظف رُفض طلبه مع سبب، ويعرف كيف يعيد التقديم','emp','my-requests'],
+  ['6','موظف سجّل 32 ساعة على مشروعين، ومدير كل مشروع يرى بنوده فقط','emp','timesheets'],
+  ['7','مسؤول الرواتب يرى تغير راتب منتصف الشهر، ثم ينشر، وكل موظف يرى قسيمته فقط','pay','payroll'],
+  ['8','موظف يغادر وعليه عهدة ومهام، ولا يتأخر إيقاف الدخول بسبب الإخلاء','hra','offboarding'],
+  ['9','موظف يرفض إذن الموقع على الهاتف ويفهم البديل','emp','checkin'],
+  ['10','مستخدم يفتح إشعارًا قديمًا بعد تغير صلاحياته','mgr','notifications']];
+ return page('نظام الموارد البشرية','','بروتوتايب قابل للنقر مبني على وثيقة المتطلبات (SRS) ووثيقة تحليل تجربة المستخدم. كل الأسماء والأرقام بيانات توضيحية.')+
+ `<div class="stack">
+ ${box('ok',`<b>النظام مستقل بذاته.</b> له مستخدموه وصلاحياته وهيكله التنظيمي (شركة ← قطاع ← إدارة ← وظيفة) وبياناته الخاصة. الربط مع Done هو آخر خطوة، ومحصور في نقاط قليلة؛ أهمها أداء الموظف من المهام. التفاصيل في صفحة ${`<a href="#integration">الربط مع Done</a>`}.`)}
+ ${card('الإضافات الخمس بعد المراجعة مع الوثيقتين',tbl(['#','الإضافة','فين تشوفها',''],[
+  ['1','إلغاء إجازة معتمدة، وتأكيد تاريخ العودة الفعلي','الموظف ← طلباتي ← LV-1032 (إلغاء) أو LV-1018 (العودة)، وبعدها المدير المباشر ← موافقاتي',`<button class="btn sm" data-act="goas" data-r="emp" data-h="my-requests">ابدأ</button>`],
+  ['2','كل يوزر يختار أنواع إشعارات الـ HR اللي توصله','الإشعارات ← إعدادات الإشعارات',`<button class="btn sm" data-act="goas" data-r="emp" data-h="notifications">ابدأ</button>`],
+  ['3','الموظف ينزّل نسخة من بياناته (قانون حماية البيانات)','مواردي البشرية ← بياناتي',`<button class="btn sm" data-act="goas" data-r="emp" data-h="my-hr">ابدأ</button>`],
+  ['4','يوزرز Done يتنقلوا الـ HR كملفات موظفين مسودة، مش ربط حساب بس','مسؤول النظام ← المستخدمون ← مستخدمو Done (شغّل معاينة الربط)',`<button class="btn sm" data-act="goas" data-r="sys" data-h="users">ابدأ</button>`],
+  ['5','الإنذارات والجزاءات سجل في ملف الموظف، مش خطاب بس','مسؤول الموارد البشرية ← ملف الموظف ← إنذارات وجزاءات',`<button class="btn sm" data-act="goas" data-r="hra" data-h="profile">ابدأ</button>`]]))}
+ <div class="grid g3">
+  ${card('1. غيّر الدور',`<p class="sm mut" style="margin:0">من «تعرض كـ» فوق. فيه 9 أدوار من الوثيقة، وكل دور بيشوف قائمة وبيانات مختلفة. مثلاً الراتب مش بيظهر غير لمسؤول الرواتب والمعتمد المالي ومسؤول النظام.</p>`)}
+  ${card('2. غيّر المرحلة',`<p class="sm mut" style="margin:0">الوثيقة بتقول إن الشاشات اللي مرحلتها مش مفعلة متظهرش. اختار «الأولى فقط» وشوف القائمة بتصغر إزاي.</p>`)}
+  ${card('3. معاينة الربط',`<p class="sm mut" style="margin:0">زرار «معاينة الربط مع Done» بيوريك الأجزاء اللي هتتملي من Done بعد الربط، زي المهام في الإجازة، وساعات المهام، ومؤشرات الأداء.</p>`)}
+ </div>
+ ${card('الرحلات العشر المطلوبة في الوثيقة (القسم 28)',tbl(['#','السيناريو','الدور',''],SC.map(s=>[s[0],s[1],B(ROLES[s[2]].t,'bb'),`<button class="btn sm" data-act="goas" data-r="${s[2]}" data-h="${s[3]}">ابدأ</button>`])))}
+ <h2 style="margin-top:6px">كل الشاشات (ش01 إلى ش49)</h2>
+ <div class="map">${groups.filter(g=>g.i.length).map(g=>`<div class="mbox"><h3>${g.t}</h3><div class="chips">${g.i.map(i=>`<a href="#${i.id}">${i.s&&i.s!=='إضافية'?i.s+' · ':''}${i.t}</a>`).join('')}</div></div>`).join('')}</div>
+ ${card('الأدوار ونطاق كل دور (القسم 3)',tbl(['الدور','الشخص التوضيحي','ما يحتاج إنجازه','حدود العرض'],[
+  ['مسؤول النظام','هشام فؤاد','إسناد الصلاحيات والإشراف','وصول كامل، واطلاعه على البيانات الحساسة مسجّل'],
+  ['مسؤول الموارد البشرية','ريم خالد','السياسات والتنظيم والملفات والعقود والإجازات','حسب الصلاحيات؛ لا يرى الرواتب افتراضيًا'],
+  ['أخصائي الموارد البشرية','سلمى أشرف','الوثائق والطلبات والتعديلات اليومية والحضور','لا يعتمد الرواتب؛ البيانات الحساسة بتفويض مستقل'],
+  ['مسؤول الرواتب','وائل سعيد','الحزم والدورات والمراجعة والقسائم','بيانات مالية ضمن النطاق؛ الاعتماد للمعتمد المالي'],
+  ['المعتمد المالي','مصطفى كمال','مراجعة الرواتب والقروض والتسويات','النتائج والفروق والاستثناءات'],
+  ['مدير القطاع','طارق نبيل','متابعة قطاعه والتصعيد ومواءمة التقييم','قطاعه فقط'],
+  ['المدير المباشر','كريم حسن','الإجازات والساعات والأداء والفريق','فريقه فقط؛ لا راتب ولا تشخيص طبي'],
+  ['مدير المشروع','مها رشدي','ساعات مشروعه وتكلفته الإجمالية','بنود مشروعه فقط؛ لا ملف موارد بشرية'],
+  ['الموظف','أحمد سامي','بياناته وطلباته وحضوره وقسيمته','ملفه فقط']]))}
+ ${card('قرارات لسه محتاجة حسم (القسم 29)',`<p class="sm mut" style="margin-top:0">البروتوتايب بيعرض كل قرار منهم كإعداد أو كحالتين بديلتين، من غير ما يفترض سياسة نهائية.</p>`+tbl(['القرار','المالك المقترح','فين تشوفه'],[
+  ['الدولة والعملة والتقويم والشركات المشمولة','الإدارة والموارد البشرية والمالية','<a href="#settings">الإعدادات</a>'],
+  ['البيانات الإلزامية عند التعيين وما يُستكمل لاحقًا','الموارد البشرية','<a href="#new-employee">إنشاء موظف</a>'],
+  ['الفصل بين حالة الخدمة والتوفر اليومي','الموارد البشرية','<a href="#employees">الدليل</a>'],
+  ['من يرى الأجر والتكلفة والوثائق الطبية','الموارد البشرية والمالية','<a href="#users">الصلاحيات</a>'],
+  ['حجز الرصيد المعلق والترحيل ونصف اليوم','الموارد البشرية','<a href="#balances">الأرصدة</a>'],
+  ['هل تغطية المهام شرط لاعتماد الإجازة','مديرو العمل والموارد البشرية','<a href="#settings">الإعدادات ← عام</a>'],
+  ['المسارات والتفويض ومدد التصعيد','الموارد البشرية والمالية','<a href="#workflows">مسارات الموافقات</a>'],
+  ['وسيلة الحضور والورديات','الموارد البشرية والإدارة','<a href="#shifts">الورديات</a>'],
+  ['تعديل ساعات المهام واعتماد المشروعات','مديرو المشروعات والموارد البشرية','<a href="#timesheets">سجلات الساعات</a>'],
+  ['توقيت تشغيل الرواتب وسياسات الصرف','المالية والإدارة','<a href="#payroll">دورات الرواتب</a>'],
+  ['توقيت التهيئة والأهداف والوظائف الاختيارية','الموارد البشرية ومالك المنتج','<a href="#onboarding">قوائم التجهيز</a>']]))}
+ </div>`};
+
+V.integration=()=>page('الربط مع Done','','النظام يشتغل بالكامل لوحده. الربط آخر خطوة، والجدول ده بيحدد بالظبط إيه اللي هيتبادل بين النظامين.')+
+ `<div class="stack">${box('dn',`حالة المعاينة الآن: <b>${S.done?'الربط مفعّل (معاينة)':'بدون ربط'}</b>. ${btn(S.done?'إيقاف المعاينة':'تشغيل المعاينة','done','','t sm')}`)}
+ <div class="grid g2">
+ ${card('النظام بيعمله لوحده من غير Done',`<div class="list">${['حسابات الدخول والأدوار والصلاحيات الخاصة به','الشركة والقطاعات والإدارات والوظائف والدرجات والمواقع','ملفات الموظفين والعقود والوثائق والعهد','الإجازات والطلبات ومسارات الموافقات','الحضور والورديات والعطلات والعمل الإضافي','الرواتب والقروض والقسائم والتحويل','التقييم (الجزء غير المرتبط بالمهام) والتوظيف','التقارير والإشعارات الخاصة به'].map(x=>`<div><span>${x}</span>${B('مستقل','bg')}</div>`).join('')}</div>`)}
+ ${card('نقاط الربط (آخر خطوة)',tbl(['البيان','الاتجاه','فين بيظهر'],[
+  ['مؤشرات الأداء: المهام المكتملة، الالتزام بالمواعيد، المتأخر','من Done','<a href="#appraisal">تقييم الأداء</a>'],
+  ['ساعات المهام لكل مشروع','من Done','<a href="#timesheets">سجلات الساعات</a>'],
+  ['المهام المستحقة أثناء الإجازة','من Done','<a href="#leave-request">طلب إجازة</a> و<a href="#approvals">الموافقات</a>'],
+  ['المهام والمشروعات المسندة عند المغادرة ونقلها','من وإلى Done','<a href="#offboarding">انتهاء الخدمة</a>'],
+  ['قائمة المشروعات ومديريها','من Done','<a href="#project-cost">تكلفة المشروعات</a>'],
+  ['تكلفة الساعة لحساب تكلفة المشروع','إلى Done','<a href="#packages">حزم الموظفين</a>'],
+  ['الموظف في إجازة أو انتهت خدمته (تحذير عند الإسناد)','إلى Done','—'],
+  ['إيقاف حساب Done في آخر يوم عمل','إلى Done','<a href="#offboarding">انتهاء الخدمة</a>'],
+  ['مهام التجهيز والإخلاء كمهام في Done','إلى Done','<a href="#onboarding">قوائم التجهيز</a>'],
+  ['ربط حساب الموظف بحساب Done (دخول موحد)','الاتجاهين','<a href="#users">المستخدمون</a>'],
+  ['يوزرز Done يتنقلوا الـ HR كملفات موظفين مسودة يراجعها الـ HR','من Done','<a href="#users">المستخدمون ← مستخدمو Done</a>']]))}
+ </div>
+ ${why('<b>قبل الربط:</b> كل جزء مرتبط بـ Done بيظهر كصندوق تيل بيقول إن البيان ده هييجي بعد الربط، والنظام بيكمل شغله عادي (مثلاً سجل الساعات بيتدخل يدوي، والتقييم بيقول «لا توجد بيانات كافية» بدل ما يحط صفر).')}</div>`;
+
+/* ============ ش01 لوحة الموارد البشرية ============ */
+V.dashboard=()=>{const sc=scopeEmps().filter(e=>e.st!=='انتهت خدمته');const mgr=['mgr','sec'].includes(S.role);
+ const byD={};sc.forEach(e=>{const n=dept(e.d).n;byD[n]=(byD[n]||0)+1});const mx=Math.max(...Object.values(byD),1);
+ return page('لوحة الموارد البشرية','ش01',mgr?`نطاقك: ${S.role==='mgr'?'فريقك المباشر':'قطاع التقنية'} فقط.`:'ما يحتاج تدخلك اليوم.')+
+ `<div class="card" style="margin-bottom:16px"><div class="grid g4">${fld('الفترة',sel(['ديسمبر 2026','الربع الرابع 2026','سنة 2026']))}${mgr?'':fld('القطاع',sel(['كل القطاعات',...SECT.map(s=>s.n)]))}${fld('الإدارة',sel(['كل الإدارات',...DEPT.filter(d=>d.a).map(d=>d.n)]))}${fld('الموقع',sel(['كل المواقع',...LOCS.map(l=>l.n)]))}</div></div>
+ <div class="grid g6" style="margin-bottom:16px">
+ ${kpi(sc.filter(e=>['نشط','تحت التجربة'].includes(e.st)).length,'موظف نشط','في 05/12/2026','employees')}
+ ${kpi(sc.filter(e=>['تهيئة','تحت التجربة'].includes(e.st)).length,'تعيينات جديدة','آخر 90 يومًا','employees')}
+ ${kpi(1,'مغادرون','هذا الشهر · حالة جارية','offboarding')}
+ ${kpi(sc.filter(e=>e.av==='في إجازة').length,'في إجازة اليوم','آخر تحديث 08:00','leave-calendar')}
+ ${kpi(mgr?pendingN():7,'طلبات معلقة',mgr?'تنتظر قرارك':'في كل المسارات','approvals')}
+ ${S.phase>=2?kpi('94%','نسبة الحضور','الأسبوع الحالي','attendance'):''}
+ </div>
+ <div class="grid g2">
+ ${card('التوزيع حسب الإدارة',Object.entries(byD).map(([k,v])=>`<div class="hbar"><span>${k}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b class="num">${v}</b></div>`).join('')||'<div class="empty">لا توجد بيانات</div>')}
+ ${card('تحتاج متابعة',`<div class="list">
+  <div><span>إقامة <b>هاني جمال</b> تنتهي 30/12/2026</span>${B('25 يومًا','ba')}</div>
+  <div><span>فترة تجربة <b>نور الهدى</b> تنتهي 31/12/2026</span>${B('26 يومًا','bb')}</div>
+  <div><span>عقد <b>حسام رمضان</b> المحدد المدة ينتهي 14/01/2027</span>${B('40 يومًا','bb')}</div>
+  <div><span>ملف <b>باسم وليد</b> ناقص: صورة الهوية والحساب البنكي</span>${B('بيانات ناقصة','br')}</div></div>`)}
+ ${card('دوران العمالة',`<div class="kpi" style="font-size:20px">لا توجد بيانات كافية</div><p class="sm mut">محتاج 12 شهرًا من البيانات داخل النظام لحساب المتوسط. ده مختلف عن «صفر».</p>`)}
+ ${card('تكلفة الرواتب الشهرية',canSal()?`<div class="row" style="gap:28px"><div><div class="kpi">${fmt(EMP.filter(e=>e.co==='مصر'&&e.st!=='انتهت خدمته').reduce((a,e)=>a+e.b+e.a,0))}</div><div class="kl">ج.م · مصر</div></div><div><div class="kpi">${fmt(EMP.filter(e=>e.co==='السعودية'&&e.st!=='انتهت خدمته').reduce((a,e)=>a+e.b+e.a,0))}</div><div class="kl">ر.س · السعودية</div></div></div><p class="sm mut">العملات لا تُجمع في رقم واحد.</p>`:box('lock','لا يظهر هذا المؤشر إلا لمن يملك صلاحية الرواتب.'))}
+ </div>`};
+
+/* ============ ش02 دليل الموظفين ============ */
+V.employees=()=>{const t=tabs('emps',[['list','الدليل'],isHR()?['import','الاستيراد وجودة البيانات']:null]);
+ let body='';
+ if(t.cur==='list'){let L=scopeEmps();
+  if(S.q)L=L.filter(e=>(e.n+e.c+e.en).toLowerCase().includes(S.q.toLowerCase()));
+  if(S.fs)L=L.filter(e=>dept(e.d).s===S.fs);if(S.fd)L=L.filter(e=>e.d===S.fd);if(S.fst)L=L.filter(e=>e.st===S.fst);if(S.fty)L=L.filter(e=>e.ty===S.fty);
+  const nf=[S.q,S.fs,S.fd,S.fst,S.fty].filter(Boolean).length;
+  body=`<div class="card" style="margin-bottom:14px"><div class="grid g6">${fld('بحث بالاسم أو الكود',inp(S.q,'data-in="q" placeholder="مثال: EMP-0012"'))}
+  ${['mgr'].includes(S.role)?'':fld('القطاع',sel([['','الكل'],...SECT.map(s=>[s.id,s.n])],S.fs,'data-ch="fs"'))}
+  ${fld('الإدارة',sel([['','الكل'],...DEPT.map(d=>[d.c,d.n])],S.fd,'data-ch="fd"'))}
+  ${fld('حالة الخدمة',sel([['','الكل'],'نشط','تحت التجربة','تهيئة','موقوف','انتهت خدمته'],S.fst,'data-ch="fst"'))}
+  ${fld('نوع التوظيف',sel([['','الكل'],'دوام كامل','دوام جزئي','متعاقد'],S.fty,'data-ch="fty"'))}</div>
+  <div class="row sm mut" style="margin-top:10px"><span>${L.length} نتيجة</span>${nf?`<span>· ${nf} فلتر مطبق</span><button class="lnk" data-act="clearf">مسح الفلاتر</button>`:''}</div></div>`+
+  card('',tbl(['الكود','الموظف','الإدارة','الوظيفة','المدير','نوع التوظيف','تاريخ التعيين','حالة الخدمة',''],L.map(e=>({a:`class="click" data-act="openemp" data-c="${e.c}" tabindex="0"`,c:[`<span class="num">${e.c}</span>`,who(e.n,e.en),dept(e.d).n,e.j,e.m||'—',e.ty,`<span class="num">${e.h}</span>`,stB(e.st),avB(e.av)]})),'لا توجد نتائج بهذه الفلاتر'));
+ }else{body=`<div class="stack">${steps(['رفع الملف','معاينة الصفوف','مطابقة الأعمدة','نتائج التحقق','الاعتماد'],3)}
+  ${card('نتائج التحقق: employees_dec.xlsx',`<div class="grid g4" style="margin-bottom:14px">${kpi(46,'صف صالح')}${kpi(3,'صف به أخطاء')}${kpi(2,'أكواد مكررة')}${kpi(1,'نوع توظيف غير معروف')}</div>`+
+   tbl(['الصف','الكود','الاسم','المشكلة','الإجراء'],[['12','EMP-0012','أحمد سامي','الكود موجود لموظف آخر في النظام',B('مكرر','br')],['27','—','سامح يونس','الكود مفقود؛ سيُولّد حسب النمط EMP-####',B('تنبيه','ba')],['31','EMP-0090','نهى رأفت','نوع التوظيف «fullTime» يشبه «دوام كامل». وحّده قبل الاعتماد',B('يحتاج مراجعة','ba')]])+
+   `<div class="row" style="margin-top:14px">${btn('اعتماد الصفوف الصالحة (46)','toast','data-m="اعتُمد 46 صفًا، وبقيت 3 صفوف للمراجعة. نُزّل تقرير الأخطاء."','g')}${btn('تنزيل تقرير الأخطاء','toast','data-m="نُزّل تقرير الأخطاء (بيانات توضيحية)"','s')}</div>`)}
+  ${why('نجاح بعض الصفوف لا يخفي أخطاء غيرها. صيغة الملف وحجم الدفعة قراران معلقان.')}</div>`}
+ return page('دليل الموظفين','ش02',S.role==='mgr'?'نطاقك: فريقك المباشر فقط.':S.role==='sec'?'نطاقك: قطاع التقنية فقط.':'كل الموظفين. العملاء والموردون ليسوا موظفين ولا يظهرون هنا.',isHR()?go('إضافة موظف','new-employee','')+btn('تصدير','toast','data-m="صُدّرت القائمة بالفلاتر الحالية"','s'):'')+
+ why('الهوية والحساب البنكي والراتب لا تظهر في أعمدة القائمة. التوفر اليومي (في إجازة، مغادرة جارية) شارة منفصلة عن حالة الخدمة.')+t.html+body};
+
+/* ============ ش03 إنشاء موظف ============ */
+V['new-employee']=()=>{const W=S.wiz;const SL=['تحديد الشخص','البيانات الوظيفية','العقد الأولي','المراجعة والحفظ'];
+ if(W.saved)return page('إنشاء موظف','ش03','')+`<div class="stack">${box('ok',`<b>تم إنشاء ملف الموظف ${W.name||'باسم جديد'}</b> بالكود <span class="num">EMP-0047</span>، والحالة «${W.st}». أُنشئت قائمة التجهيز مرة واحدة.`)}
+  ${card('الخطوة التالية',`<div class="row">${go('استكمال الملف','profile','')}${go('إضافة عقد','contracts')}${go('متابعة التجهيز','onboarding')}${btn('إنشاء موظف آخر','wizreset','','s')}</div>`)}</div>`;
+ let b='';const depts=DEPT.filter(d=>d.s===W.sec&&d.a);const poss=POS.filter(p=>p.d===W.dept);
+ if(W.step===0){const linked=W.link==='EMP-0015';
+  b=`<div class="grid g2"><button class="pick ${W.mode==='new'?'on':''}" data-act="wiz" data-k="mode" data-v="new"><b>مستخدم جديد</b><div class="sm mut">إنشاء حساب دخول جديد مع الملف</div></button>
+  <button class="pick ${W.mode==='link'?'on':''}" data-act="wiz" data-k="mode" data-v="link"><b>ربط بمستخدم حالي</b><div class="sm mut">حساب موجود في النظام بدون ملف موظف</div></button></div><hr>`+
+  (W.mode==='new'?`<div class="grid g2">${fld('الاسم بالعربية',inp(W.name,'data-in="wiz.name" placeholder="مثال: ياسمين حمدي"'),'',true)}${fld('الاسم بالإنجليزية',inp(W.en,'data-in="wiz.en" placeholder="Yasmin Hamdy"'),'إلزام اللغتين قرار للموارد البشرية',true)}${fld('البريد الإلكتروني للعمل',inp('','placeholder="name@company.com"'),'يُستخدم لتسجيل الدخول',true)}${fld('الجوال',inp('','placeholder="01xxxxxxxxx"'))}</div>`
+  :`${fld('الحساب',sel([['','اختر الحساب'],['U-88','ياسمين حمدي · حساب بدون ملف'],['EMP-0015','منى علي · مرتبطة بملف موظف'],['U-91','عادل منير · حساب بدون ملف']],W.link,'data-ch="wiz.link"'),'الحسابات المرتبطة بملف موظف تظهر مع تنبيه، ولا يمكن إنشاء ملف ثانٍ لنفس الشخص.',true)}
+   ${linked?box('warn',`<b>لهذا الشخص ملف موظف بالفعل</b> (EMP-0015 · منى علي). لن يُنشأ ملف ثانٍ. <button class="lnk" data-act="openemp" data-c="EMP-0015">فتح الملف الموجود</button>`):''}`);
+ }else if(W.step===1){const mgrErr=W.mgr===(W.name||'');
+  b=`<div class="grid g3">${fld('كود الموظف',inp('EMP-0047','disabled'),'يُولّد حسب النمط EMP-####، ويعدّله المخول فقط',true)}
+  ${fld('القطاع',sel(SECT.map(s=>[s.id,s.n]),W.sec,'data-ch="wiz.sec"'),'',true)}
+  ${fld('الإدارة',sel(depts.map(d=>[d.c,d.n]),W.dept,'data-ch="wiz.dept"'),'تغيير الإدارة يعيد فحص الوظيفة والمدير',true)}
+  ${fld('الوظيفة',sel(poss.length?poss.map(p=>p.t):['لا توجد وظائف في هذه الإدارة'],W.pos,'data-ch="wiz.pos"'),'',true)}
+  ${fld('المدير المباشر',sel(EMP.filter(e=>e.st!=='انتهت خدمته').map(e=>e.n),W.mgr,'data-ch="wiz.mgr"'),'لا يختار الموظف نفسه أو أحد مرؤوسيه',true,mgrErr?'لا يمكن أن يكون الموظف مديرًا لنفسه':'')}
+  ${fld('نوع التوظيف',sel(['دوام كامل','دوام جزئي','متعاقد'],W.ty,'data-ch="wiz.ty"'),'قائمة موحدة',true)}
+  ${fld('تاريخ التعيين',inp(W.hire,'type="date" data-ch="wiz.hire"'),'يؤثر على الاستحقاقات',true)}
+  ${fld('نهاية التجربة',inp(W.prob,'type="date" data-ch="wiz.prob"'),'بعد تاريخ التعيين',false,W.prob<=W.hire?'نهاية التجربة يجب أن تكون بعد التعيين':'')}
+  ${fld('الموقع',sel(LOCS.map(l=>[l.k,l.n]),W.loc,'data-ch="wiz.loc"'))}
+  ${fld('الدرجة',inp(POS.find(p=>p.t===W.pos)?.g||'—','disabled'),'مقترحة من الوظيفة')}
+  ${fld('مركز التكلفة',inp(dept(W.dept).cc||'','disabled'),'مقترح من الإدارة؛ مختلف عن المشروع الذي يعمل عليه')}
+  ${fld('حالة بداية الخدمة',sel(['تهيئة','تحت التجربة','نشط'],W.st,'data-ch="wiz.st"'),'اختيارات مقيدة',true)}</div>
+  <p class="sm mut">الدور المقترح للحساب من الوظيفة: <b>${POS.find(p=>p.t===W.pos)?.role||'الموظف'}</b>. الدور المقترح لا يمنح اطلاعًا ماليًا تلقائيًا.</p>`;
+ }else if(W.step===2){b=`<div class="grid g3">${fld('نوع العقد',sel(['غير محدد المدة','محدد المدة','دوام جزئي','متعاقد'],W.ct,'data-ch="wiz.ct"'),'',true)}${fld('البداية',inp(W.hire,'type="date" disabled'),'من تاريخ التعيين بعد المراجعة')}${W.ct==='محدد المدة'?fld('النهاية',inp('2028-01-02','type="date"'),'',true):''}${fld('مدة التجربة',sel(['3 أشهر','6 أشهر']))}${fld('أيام الإخطار',inp('30','type="number"'))}${fld('ساعات العمل الأسبوعية',inp('40','type="number"'))}</div><hr>
+  ${canSal()?`<div class="grid g3">${fld('الراتب الأساسي',inp('14,500'),'ج.م')}${fld('البدلات',inp('2,000'),'ج.م')}${fld('تكلفة الساعة',inp('135'),'منفصلة عن الراتب')}</div>`:box('lock','<b>حزمة الأجر مخفية لدورك.</b> يضيفها مسؤول الرواتب بعد إنشاء الملف. يمكن حفظ الملف بدونها.')}
+  ${fld('مرفق العقد',`<button class="btn s" data-act="toast" data-m="(محاكاة) رُفع الملف contract.pdf">رفع ملف</button>`,'يمكن إضافته لاحقًا')}`;
+ }else{const p=POS.find(x=>x.t===W.pos);b=`<div class="cmp" style="grid-template-columns:200px 1fr"><div class="hd">البيان</div><div class="hd">القيمة</div>
+  ${[['الشخص',W.mode==='new'?(W.name||'—')+' (حساب جديد)':'حساب حالي'],['الكود','EMP-0047'],['القطاع والإدارة',sect(W.sec).n+' ← '+dept(W.dept).n],['الوظيفة والدرجة',W.pos+' · '+(p?.g||'')],['المدير المباشر',W.mgr],['نوع التوظيف',W.ty],['تاريخ التعيين',fd(W.hire)],['حالة البداية',W.st],['الدور المقترح للحساب',p?.role||'الموظف'],['الأجر',canSal()?'14,500 + 2,000 ج.م':'مخفي لدورك']].map(([a,v])=>`<div>${a}</div><div><b>${v}</b></div>`).join('')}</div>
+  <p class="sm mut">البيانات الشخصية والوثائق تُستكمل بعد الإنشاء. حفظ مسودة ناقصة لا يُعامل كسجل موظف مكتمل.</p>`}
+ const blocked=W.step===0&&(W.mode==='link'?(!W.link||W.link==='EMP-0015'):!W.name);
+ return page('إنشاء موظف','ش03','نموذج متدرج. الحد الأدنى فقط عند الإنشاء، والباقي يُستكمل من الملف.')+steps(SL,W.step)+
+ card(SL[W.step],b+`<hr><div class="row" style="justify-content:space-between"><div class="row">${W.step>0?btn('السابق','wizstep','data-d="-1"','s'):''}${btn('حفظ كمسودة','toast','data-m="حُفظت مسودة. لا تظهر كموظف مكتمل حتى الاعتماد."','s')}</div>${W.step<3?btn('التالي','wizstep',`data-d="1" ${blocked?'disabled':''}`):btn('إنشاء الموظف','wizsave','','g')}</div>${blocked&&W.step===0?`<p class="sm mut" style="margin:8px 0 0">${W.mode==='new'?'اكتب الاسم بالعربية للمتابعة.':'اختر حسابًا بدون ملف موظف للمتابعة.'}</p>`:''}`)};
+
+/* ============ ش04 ملف الموظف ============ */
+V.profile=()=>{const e=emp(S.emp);const sc=scopeEmps();
+ if(!sc.includes(e)&&S.role!=='pay')return page('ملف الموظف','ش04','')+box('lock','<b>لا يمكنك عرض هذا الموظف.</b> الملف خارج نطاقك. <a href="#employees">العودة للدليل</a>');
+ const sal=canSal(), self=e.n===PERSONA();
+ const t=tabs('prof',[['ov','نظرة عامة'],['pers','شخصية'],['cont','تواصل'],['job','وظيفة وتاريخ'],isHR()?['ctr','عقود']:null,isHR()?['docs','وثائق']:null,(sal||canBank())?['bank','بنك وأجر']:null,isHR()?['dep','معالون']:null,['edu','تعليم وخبرة'],isHR()?['ast','عهد']:null,['al','حضور وإجازات'],S.phase>=2?['perf','أداء']:null,S.phase>=2&&(isHR()||S.role==='mgr')?['dis','إنذارات وجزاءات']:null]);
+ let b='';
+ if(t.cur==='ov')b=`<div class="grid g2">${card('بيانات الوظيفة',`<div class="list"><div><span class="mut">القطاع</span><b>${secOf(e).n}</b></div><div><span class="mut">الإدارة</span><b>${dept(e.d).n}</b></div><div><span class="mut">الوظيفة والدرجة</span><b>${e.j} · ${e.g}</b></div><div><span class="mut">الموقع</span><b>${e.k}</b></div><div><span class="mut">نوع التوظيف</span><b>${e.ty}</b></div></div>`)}
+  ${card('إجراءات مطلوبة',`<div class="list">${e.c==='EMP-0046'?'<div><span>صورة الهوية والحساب البنكي ناقصان</span>'+B('ناقص','br')+'</div>':''}${e.c==='EMP-0040'?'<div><span>تقييم نهاية التجربة يبدأ 17/12/2026</span>'+B('قريبًا','bb')+'</div>':''}${e.c==='EMP-0018'?'<div><span>مغادرة جارية · آخر يوم 31/12/2026</span>'+B('إخلاء 40%','ba')+'</div>':''}<div><span>العقد ساري حتى ${e.c==='EMP-0044'?'14/01/2027':'غير محدد'}</span>${B('ساري','bg')}</div></div>`)}</div>
+  ${['mgr','sec'].includes(S.role)?why('أنت تشاهد ملخص العمل المسموح لك فقط: لا راتب، ولا هوية، ولا أسباب طبية.'):''}`;
+ if(t.cur==='pers')b=card('البيانات الشخصية',`<div class="grid g3">${fld('الاسم بالعربية',inp(e.n,isHR()?'':'disabled'))}${fld('الاسم بالإنجليزية',inp(e.en,isHR()?'':'disabled'))}${fld('النوع',inp(e.gen,'disabled'))}${fld('تاريخ الميلاد',inp('1996-04-12','type="date" '+(isHR()?'':'disabled')),'لا يكون مستقبلًا')}${fld('الجنسية',inp(e.co==='السعودية'&&e.c!=='EMP-0021'&&e.c!=='EMP-0018'?'سعودي':'مصري','disabled'))}${fld('الحالة الاجتماعية',inp('أعزب','disabled'))}</div><hr><h3>وثائق الهوية</h3>`+
+  (canID()?tbl(['النوع','الرقم','الإصدار','الانتهاء','الحالة'],[['بطاقة رقم قومي','<span class="num">2960412••••••</span>','01/02/2020','01/02/2027',B('سارية','bg')],...(e.co==='السعودية'?[['إقامة','<span class="num">24•••••581</span>','30/12/2024','30/12/2026',B('قريبة من الانتهاء','ba')]]:[])]):box('lock','بيانات الهوية حساسة وتحتاج تفويضًا مستقلًا.'))+(self?`<div style="margin-top:12px">${go('طلب تعديل بيانات','request','')}</div>`:''));
+ if(t.cur==='cont')b=card('التواصل والطوارئ',`<div class="grid g3">${fld('جوال العمل',inp('0111 765 4321'))}${fld('البريد',inp(e.en.split(' ')[0].toLowerCase()+'@company.com'))}${fld('العنوان',inp(e.k==='الرياض'?'حي الملز، الرياض':'التجمع الخامس، القاهرة'))}</div><hr><h3>جهات الطوارئ</h3>${tbl(['الاسم','الصلة','الهاتف',''],[['سامي عبد الله','الأب','0100 222 3344',B('أساسية','bb')],['هبة سامي','الأخت','0122 555 6677','']])}`);
+ if(t.cur==='job')b=`<div class="stack">${card('السجل الوظيفي',`<div class="row" style="margin-bottom:10px">${sel(['كل التغييرات','نقل','ترقية','تعديل أجر','حالة'])}</div><div class="tl">
+  ${e.c==='EMP-0044'?'<div class="fut"><b>نقل إداري (مجدول) · 01/01/2027</b><div class="sm mut">من البرمجة إلى التصميم · السبب: احتياج فريق الواجهات · بواسطة ريم خالد</div></div>':''}
+  <div><b>ترقية · 01/07/2025</b><div class="sm mut">من G3 إلى ${e.g} · بواسطة ريم خالد · السبب: التقييم السنوي</div></div>
+  <div><b>تعديل أجر · 01/07/2025</b><div class="sm mut">${sal?'الأساسي من 12,000 إلى '+fmt(e.b)+' '+CUR[e.co]:'تفاصيل الأجر مخفية لدورك'} · بواسطة وائل سعيد</div></div>
+  <div><b>تغيير حالة · ${e.h}</b><div class="sm mut">تحت التجربة ← نشط</div></div>
+  <div><b>تعيين · ${e.h}</b><div class="sm mut">${dept(e.d).n} · ${e.j}</div></div></div>`,isHR()?go('إجراء تغيير وظيفي','job-change',''):'')}</div>`;
+ if(t.cur==='ctr')b=card('العقود',tbl(['النوع','البداية','النهاية','الإصدار','الحالة'],[[e.ty==='متعاقد'?'محدد المدة':'غير محدد المدة',e.h,e.ty==='متعاقد'?'14/01/2027':'—','v1',B('ساري','bg')]]),go('فتح العقود','contracts'));
+ if(t.cur==='docs')b=card('الوثائق',tbl(['النوع','الرقم','الانتهاء','الحالة'],[['جواز سفر','A•••••21','10/05/2029',B('سارية','bg')],['شهادة التخرج','—','—',B('سارية','bg')],['صحيفة الحالة الجنائية','—','—',B('بيانات ناقصة','br')]]),go('كل الوثائق','documents'));
+ if(t.cur==='bank')b=`<div class="grid g2">${card('الحساب البنكي',canBank()?`<div class="list"><div><span class="mut">البنك</span><b>${e.co==='مصر'?'البنك الأهلي المصري':'مصرف الراجحي'}</b></div><div><span class="mut">اسم المستفيد</span><b>${e.en}</b></div><div><span class="mut">الحساب الدولي</span><b class="num">${e.c==='EMP-0018'?'— ناقص':(e.co==='مصر'?'EG38 •••• •••• 4521':'SA03 •••• •••• 8890')}</b></div></div><p class="sm mut">إخفاء جزئي. التعديل بطلب يراجعه المختص.</p>`:box('lock','مقيد.'))}
+  ${card('الأجر وتكلفة الساعة',sal?`<div class="list"><div><span class="mut">الأساسي</span><b>${money(e.b,CUR[e.co])}</b></div><div><span class="mut">البدلات</span><b>${money(e.a,CUR[e.co])}</b></div><div><span class="mut">تكلفة الساعة (للمشروعات)</span><b>${money(e.rate,CUR[e.co])}</b></div></div>${S.role==='sys'?'<p class="sm mut">يُسجَّل اطلاعك على الأجر في سجل التدقيق.</p>':''}`:box('lock','<b>الأجر مخفي لدورك.</b> لا تعرض الوثيقة الراتب لكل أدوار الموارد البشرية افتراضيًا.'),sal?go('الحزمة','packages'):'')}</div>`;
+ if(t.cur==='dep')b=card('المعالون',tbl(['الاسم','الصلة','الميلاد'],[]),'')+why('لا معالين مسجلين. نجمع الحد اللازم فقط حسب السياسة.');
+ if(t.cur==='edu')b=card('التعليم والخبرة',tbl(['النوع','الجهة','التخصص','الفترة'],[['بكالوريوس','جامعة عين شمس','علوم الحاسب','2014 – 2018'],['خبرة','شركة نماء للبرمجيات','مطور واجهات','2018 – 2024']]));
+ if(t.cur==='ast')b=card('العهد',tbl(['الأصل','الرقم','التسليم','الحالة'],[['حاسب محمول Dell Latitude','SN-48213','10/03/2024',B('مسلّم','bb')],['شريحة اتصال','SIM-0921','10/03/2024',B('مسلّم','bb')]]),go('كل العهد','assets'));
+ if(t.cur==='al')b=`<div class="grid g2">${card('أرصدة الإجازات 2027',tbl(['النوع','المتاح'],[['سنوية','26 يومًا'],['عارضة','6 أيام'],['مرضية','حسب السياسة']]))}${card('الحضور هذا الشهر',S.phase>=2?'<div class="list"><div><span>أيام الحضور</span><b>4</b></div><div><span>تأخير</span><b>0</b></div><div><span>بصمة ناقصة</span><b>0</b></div></div>':box('inf','الحضور يظهر عند تفعيل المرحلة الثانية.'))}</div>`;
+ if(t.cur==='dis'){const D=S.dis,L=D.list[e.c]||[];
+  b=card('سجل الإنذارات والجزاءات',tbl(['الإجراء','التاريخ','السبب','الخطاب','الحالة'],L.map(x=>[`<b>${x[0]}</b>`,`<span class="num">${x[1]}</span>`,x[2],x[3]?`<a href="#documents" class="num">${x[3]}</a>`:'—',B(x[4],'ba')]),'لا توجد إجراءات مسجلة'))+'<div style="height:14px"></div>'+
+  (isHR()?card('إجراء جديد',`<div class="grid g3">${fld('نوع الإجراء',sel(['لفت نظر','إنذار كتابي أول','إنذار كتابي نهائي','خصم أيام','إيقاف عن العمل'],D.ty,'data-ch="dis.ty"'),'',true)}${fld('التاريخ',inp('2026-12-05','type="date"'),'',true)}${fld('السبب',inp(D.reason,'data-in="dis.reason" placeholder="الواقعة باختصار"'),'',true)}</div>
+  <div class="row" style="margin-top:10px">${chk('إصدار خطاب من قالب الشركة وحفظه في وثائق الموظف',D.letter,'data-ch="dis.letter"')}</div>
+  <div class="row" style="margin-top:10px">${btn('تسجيل الإجراء','disadd',D.reason.trim()?'':'disabled','g')}${D.reason.trim()?'':'<span class="sm mut">اكتب السبب للمتابعة.</span>'}</div>`):box('inf','بتشوف السجل ده كمدير مباشر حسب إعداد المؤسسة. التسجيل للموارد البشرية بس.'))+
+  '<div style="height:14px"></div>'+why('سجل سري: مبيظهرش في تقويم الفريق ولا في القوايم العامة ولا بطاقات الفريق. المدير المباشر يشوفه أو لأ حسب الإعداد، والخطاب بيتحفظ في وثائق الموظف. الجزاء المالي (زي خصم أيام) بيوصل الرواتب كتسوية بعد الاعتماد.')}
+ if(t.cur==='perf')b=card('الأداء','<div class="list"><div><span>التقييم السنوي 2026</span>'+B('تقييم ذاتي','bb')+'</div><div><span>تقييم 2025</span><b>4.1 من 5</b></div></div>',go('فتح التقييم','appraisal'));
+ return page('ملف الموظف','ش04','')+
+ `<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div class="row" style="gap:16px">${who(e.n,e.en)}<span class="num mut">${e.c}</span><span>${e.j}</span><span class="mut">${dept(e.d).n}</span><span class="mut">المدير: ${e.m||'—'}</span><span class="mut">التعيين: <span class="num">${e.h}</span></span>${stB(e.st)}${avB(e.av)}</div>
+ <div class="row">${isHR()?go('تغيير وظيفي','job-change','s'):''}${isHR()&&e.st!=='انتهت خدمته'?go('بدء انتهاء خدمة','offboarding','s'):''}</div></div></div>`+t.html+b};
+
+/* ============ ش05 التغييرات الوظيفية ============ */
+V['job-change']=()=>{const J=S.jc,e=emp(J.e);const sal=canSal();const fut=J.date>'2026-12-05';
+ const TY=[['transfer','نقل إداري'],['promo','ترقية'],['pay','تعديل أجر'],['rehire','إعادة تعيين'],['susp','تعليق أو استئناف']];
+ if(S.role==='pay'&&J.ty!=='pay')J.ty='pay';
+ if(J.done)return page('تغيير وظيفي','ش05','')+box('ok',`<b>${fut?'تم جدولة التغيير':'تم حفظ التغيير'}.</b> ${fut?'يظهر في السجل «مجدول» ولا يستبدل البيانات الحالية قبل '+fd(J.date)+'.':'أُضيف للسجل الوظيفي.'} <button class="lnk" data-act="jcreset">تغيير آخر</button> · <button class="lnk" data-act="openemp" data-c="${e.c}">فتح الملف</button>`);
+ let rows=[];if(J.ty==='transfer')rows=[['الإدارة',dept(e.d).n,'التصميم'],['الوظيفة',e.j,'مصمم واجهات'],['المدير المباشر',e.m,'سارة محمود'],['الموقع',e.k,e.k],['مركز التكلفة',dept(e.d).cc,'CC-220']];
+ if(J.ty==='promo')rows=[['الوظيفة',e.j,'مطور تطبيقات أول'],['الدرجة',e.g,'G4']];
+ if(J.ty==='pay')rows=sal?[['الأساسي',fmt(e.b),fmt(e.b*1.1)],['البدلات',fmt(e.a),fmt(e.a)],['العملة',CUR[e.co],CUR[e.co]]]:[];
+ if(J.ty==='rehire')rows=[['آخر خدمة','01/03/2023 – 30/09/2026','—'],['تاريخ التعيين الجديد','—','01/01/2027'],['الوظيفة','مسؤول مبيعات','مسؤول مبيعات']];
+ if(J.ty==='susp')rows=[['حالة الخدمة',e.st,'موقوف'],['الدخول للنظام','مفعّل','حسب السياسة']];
+ return page('نقل وترقية وتعديل أجر','ش05','يختار المختص نوع التغيير وتاريخ السريان والسبب، ثم يراجع المقارنة قبل التأكيد.')+
+ `<div class="stack">${card('',`<div class="grid g3">${fld('الموظف',sel(EMP.filter(x=>x.st!=='انتهت خدمته'||J.ty==='rehire').map(x=>[x.c,x.n+' · '+x.c]),J.e,'data-ch="jc.e"'),'',true)}${fld('نوع التغيير',sel(S.role==='pay'?[['pay','تعديل أجر']]:TY,J.ty,'data-ch="jc.ty"'),'',true)}${fld('تاريخ السريان',inp(J.date,'type="date" data-ch="jc.date"'),fut?'تاريخ مستقبلي: سيظهر «مجدول»':'',true)}</div>
+ <div class="grid g2" style="margin-top:12px">${fld('السبب',inp(J.reason,'data-in="jc.reason" placeholder="مثال: احتياج فريق الواجهات"'),'',true)}${fld('مرفق',`<button class="btn s" data-act="toast" data-m="(محاكاة) رُفع المرفق">رفع ملف</button>`,'عند الحاجة')}</div>`)}
+ ${J.ty==='pay'&&!sal?box('lock','<b>تعديل الأجر يحتاج صلاحية الرواتب.</b> حقول الأجر لا تظهر لدورك.'):card('مقارنة قبل وبعد',`<div class="cmp"><div class="hd">البيان</div><div class="hd">الحالي</div><div class="hd">الجديد</div>${rows.map(r=>`<div>${r[0]}</div><div>${r[1]}</div><div class="${r[1]!==r[2]?'chg':''}">${r[2]}</div>`).join('')}</div>`)}
+ ${J.ty==='transfer'?box('warn','<b>أثر النقل:</b> الطلبات المعلقة لدى المدير الحالي (طلب واحد) تحتاج قرارًا: تبقى معه أو تنتقل للمدير الجديد. لا تُنقل المشروعات تلقائيًا لمجرد نقل الإدارة.'):''}
+ ${J.ty==='promo'?box('inf','نطاق الدرجة G4 مرجع للتنبيه فقط. تغيّر الأجر إجراء مستقل يحتاج تفويضًا.'):''}
+ ${J.ty==='pay'&&sal?box('inf','السريان منتصف الشهر يُحسب نسبيًا في دورة الرواتب. الأثر الرجعي يحتاج سياسة.'):''}
+ ${J.ty==='rehire'?box('inf','استعادة حساب الشخص مع حفظ الخدمة السابقة. أثر الأرصدة والأقدمية قرار أعمال.'):''}
+ ${J.ty==='susp'?box('inf','التعليق ليس إنهاء خدمة. أثره على الدخول والأجر يحتاج سياسة.'):''}
+ ${why('اعتماد تغيير الوظيفة أو الأجر قرار معلق في الوثيقة، فالبروتوتايب يعرض الخيارين: «حفظ» للمخول، أو «إرسال للاعتماد». تقدر تفعّل المسار من <a href="#workflows">مسارات الموافقات</a> (WF-11).')}
+ <div class="row">${btn(fut?'حفظ وجدولة':'حفظ التغيير','jcsave',`${(J.ty==='pay'&&!sal)||!J.reason?'disabled':''}`,'g')}${btn('إرسال للاعتماد','jcsave',`data-m="send" ${(J.ty==='pay'&&!sal)||!J.reason?'disabled':''}`,'s')}${!J.reason?'<span class="sm mut">اكتب السبب للمتابعة.</span>':''}</div></div>`};
+
+/* ============ ش06 وش07 العقود ============ */
+V.contracts=()=>{const C=[{id:'C-118',e:'EMP-0044',ty:'محدد المدة',s:'15/01/2026',en:'14/01/2027',left:40,v:'v1',st:'ساري'},{id:'C-131',e:'EMP-0040',ty:'غير محدد المدة',s:'01/10/2026',en:'—',left:null,v:'v1',st:'ساري'},{id:'C-133',e:'EMP-0046',ty:'غير محدد المدة',s:'15/12/2026',en:'—',left:null,v:'v1',st:'بانتظار توقيع'},{id:'C-097',e:'EMP-0018',ty:'غير محدد المدة',s:'08/08/2023',en:'31/12/2026',left:26,v:'v2',st:'ينتهي بالمغادرة'},{id:'C-102',e:'EMP-0025',ty:'دوام جزئي',s:'03/04/2025',en:'02/04/2027',left:118,v:'v1',st:'ساري'}];
+ if(S.ctr){const c=C.find(x=>x.id===S.ctr),e=emp(c.e);
+  return page(S.renew?'تجديد عقد':'تحرير عقد','ش07',`${e.n} · ${c.id}`,btn('رجوع للقائمة','ctr','data-v=""','s'))+`<div class="stack">
+  ${S.renew?card('مقارنة التجديد',`<div class="cmp"><div class="hd">البند</div><div class="hd">الإصدار الحالي v1</div><div class="hd">الإصدار الجديد v2</div><div>الفترة</div><div>15/01/2026 – 14/01/2027</div><div class="chg">15/01/2027 – 14/01/2028</div><div>ساعات العمل</div><div>40</div><div>40</div><div>أيام الإخطار</div><div>30</div><div class="chg">60</div><div>حزمة الأجر</div><div>${canSal()?'12,000 + 2,000 ج.م':hid()}</div><div class="${canSal()?'chg':''}">${canSal()?'13,000 + 2,000 ج.م':hid()}</div></div>`):''}
+  ${card('بيانات العقد',`<div class="grid g3">${fld('النوع',sel(['غير محدد المدة','محدد المدة','دوام جزئي','متعاقد'],c.ty),'',true)}${fld('البداية',inp(S.renew?'2027-01-15':'2026-01-15','type="date"'),'',true)}${fld('النهاية',inp(S.renew?'2028-01-14':'2027-01-14','type="date"'),'للعقد المحدد المدة')}${fld('التجربة',sel(['بدون','3 أشهر','6 أشهر']))}${fld('أيام الإخطار',inp(S.renew?'60':'30'))}${fld('ساعات العمل الأسبوعية',inp('40'))}</div><hr>${canSal()?fld('حزمة الأجر',inp('13,000 + 2,000 ج.م')):box('lock','حزمة الأجر مخفية لدورك حتى في معاينة العقد.')}<div class="row" style="margin-top:12px">${fld('حالة التوقيع',sel(['بانتظار توقيع','موقّع']),'نمط التوقيع مقترح؛ لا يُفترض توقيع إلكتروني')}${fld('المرفق',`<button class="btn s" data-act="toast" data-m="(محاكاة) رُفع العقد الموقع">رفع العقد الموقع</button>`)}</div>`)}
+  ${box('inf','لا يُسمح بفترات متعارضة مع عقد آخر للموظف نفسه. النسخة السابقة تبقى للرجوع إليها.')}
+  <div class="row">${btn(S.renew?'حفظ الإصدار الجديد':'حفظ','ctrsave','','g')}${btn('إصدار ملف العقد من القالب','toast','data-m="أُنشئ ملف العقد من القالب وحُفظ في وثائق الموظف"','s')}</div></div>`}
+ return page('العقود','ش06','قائمة العقود والتنبيه قبل انتهاء العقود المحددة المدة.',btn('عقد جديد','ctr','data-v="C-133"'))+
+ `<div class="card" style="margin-bottom:14px"><div class="grid g4">${fld('الموظف',inp('','placeholder="بحث"'))}${fld('الإدارة',sel(['الكل',...DEPT.map(d=>d.n)]))}${fld('الانتهاء',sel(['الكل','خلال 30 يومًا','خلال 60 يومًا','خلال 90 يومًا']))}${fld('الحالة',sel(['الكل','ساري','بانتظار توقيع','منتهٍ']))}</div></div>`+
+ card('',tbl(['الموظف','نوع العقد','البداية','النهاية','الأيام المتبقية','الإصدار','الحالة',''],C.map(c=>[who(emp(c.e).n),c.ty,`<span class="num">${c.s}</span>`,`<span class="num">${c.en}</span>`,c.left===null?'—':B(c.left+' يومًا',c.left<=45?'ba':'bx'),c.v,B(c.st,c.st==='ساري'?'bg':'ba'),`<div class="row">${btn('تحرير','ctr',`data-v="${c.id}"`,'s sm')}${c.ty==='محدد المدة'?btn('تجديد','ctrrenew',`data-v="${c.id}"`,'sm'):''}</div>`])))};
+
+/* ============ ش08 الخطابات ============ */
+V.letters=()=>{const L=S.lt2,e=emp(L.e);const TY=[['offer','عرض عمل'],['salary','شهادة راتب'],['exp','شهادة خبرة'],['warn','إنذار'],['ctr','عقد']];
+ const salBlocked=L.ty==='salary'&&!canSal();const miss=L.ty==='exp'&&e.c==='EMP-0040';
+ const title={offer:'عرض عمل',salary:'شهادة راتب',exp:'شهادة خبرة',warn:'إنذار',ctr:'عقد عمل'}[L.ty];
+ return page('الخطابات','ش08','اختيار الموظف والنوع واللغة والجهة، ثم معاينة قالب الشركة وإصدار الملف وحفظه في وثائق الموظف.')+
+ `<div class="split"><div class="a">${card('بيانات الخطاب',`<div class="stack">${fld('الموظف',sel(EMP.map(x=>[x.c,x.n]),L.e,'data-ch="lt2.e"'),'',true)}${fld('نوع الخطاب',sel(TY,L.ty,'data-ch="lt2.ty"'),'',true)}${fld('اللغة',sel([['ar','العربية'],['en','الإنجليزية']],L.lang,'data-ch="lt2.lang"'))}${fld('الجهة الموجه إليها',inp(L.to,'data-in="lt2.to"'))}${fld('تاريخ الإصدار',inp('2026-12-05','type="date"'))}
+ ${salBlocked?box('lock','<b>شهادة الراتب مقيدة.</b> يصدرها من يملك صلاحية الرواتب فقط، حتى لو كان مصدرها طلبًا عامًا.'):''}
+ ${miss?box('warn','بيانات ناقصة: لا يوجد تاريخ نهاية خدمة، والموظفة ما زالت تحت التجربة. راجع الحقل المظلل قبل الإصدار.'):''}
+ <div class="row">${btn('إصدار وحفظ في الوثائق','toast',`data-m="أُصدر الخطاب PDF وحُفظ في وثائق ${e.n}" ${salBlocked?'disabled':''}`,'g')}</div></div>`)}</div>
+ <div class="b">${salBlocked?card('المعاينة',box('lock','المعاينة غير متاحة لدورك.')):card('معاينة القالب',`<div class="doc" dir="${L.lang==='en'?'ltr':'rtl'}"><div class="dh"><span>${L.lang==='en'?'Company Ltd.':'الشركة المحدودة'}</span><span style="font-size:12px">${L.lang==='en'?'Ref: HR/2026/418':'مرجع: HR/2026/418'}</span></div>
+ <p><b>${title}</b></p><p>${L.to}</p>
+ ${L.lang==='en'?`<p>This is to certify that <b>${e.en}</b> (ID ${e.c}) has been working with us as <b>${POS.find(p=>p.t===e.j)?.en||e.j}</b> since ${e.h}${L.ty==='exp'?' until <span class="miss">[end date]</span>':''}.${L.ty==='salary'?` Monthly gross salary: <b>${fmt(e.b+e.a)} ${e.co==='مصر'?'EGP':'SAR'}</b>.`:''}</p>`
+ :`<p>تشهد الشركة بأن السيد/ة <b>${e.n}</b> (كود ${e.c}) يعمل لديها بوظيفة <b>${e.j}</b> اعتبارًا من ${e.h}${L.ty==='exp'?' وحتى <span class="miss">[تاريخ نهاية الخدمة]</span>':''}.${L.ty==='salary'?` ويتقاضى راتبًا شهريًا إجماليًا قدره <b>${fmt(e.b+e.a)} ${CUR[e.co]}</b>.`:''}</p><p>وقد أُعطيت هذه الشهادة بناءً على طلبه دون أدنى مسؤولية على الشركة.</p>`}
+ <p style="margin-top:28px">${L.lang==='en'?'HR Manager':'مدير الموارد البشرية'}<br>ريم خالد</p></div>`)}</div></div>`};
+
+/* ============ ش09 الوثائق ============ */
+V.documents=()=>{const D=[['هاني جمال','إقامة','24•••••581','30/12/2024','30/12/2026','ba','قريبة من الانتهاء'],['أحمد سامي','بطاقة رقم قومي','2960412••••••','01/02/2020','01/02/2027','bg','سارية'],['عمر فاروق','تأمين طبي','MED-7781','01/01/2026','31/12/2026','ba','قريبة من الانتهاء'],['رامي سعد','إقامة','24•••••112','01/03/2023','01/03/2025','br','منتهية'],['باسم وليد','صورة الهوية','—','—','—','br','بيانات ناقصة'],['منى علي','جواز سفر','A•••••77','10/06/2022','10/06/2032','bg','سارية']];
+ return page('الوثائق','ش09','تتبع انتهاء الوثائق، ومدة التنبيه قابلة للإعداد (حاليًا 30 يومًا).',btn('إضافة وثيقة','tab','data-k="docs" data-v="add"'))+
+ (S.tabs.docs==='add'?card('إضافة وثيقة',`<div class="grid g3">${fld('الموظف',sel(EMP.map(e=>e.n)),'',true)}${fld('النوع',sel(['بطاقة رقم قومي','إقامة','جواز سفر','تصريح عمل','تأمين طبي','شهادة']),'',true)}${fld('الرقم',inp(),'قواعد الرقم حسب الدولة')}${fld('تاريخ الإصدار',inp('','type="date"'))}${fld('تاريخ الانتهاء',inp('','type="date"'),'وثيقة قديمة منتهية تُحفظ كسجل تاريخي مع إظهار حالتها')}${fld('المرفق',`<button class="btn s" data-act="toast" data-m="(محاكاة) فشل الرفع: الملف أكبر من الحد المسموح. حاول مرة أخرى.">رفع ملف</button>`,'الأنواع والحجم الأقصى تُحدد قبل التنفيذ')}</div><div class="row" style="margin-top:12px">${btn('حفظ','tab','data-k="docs" data-v=""','g')}${btn('إلغاء','tab','data-k="docs" data-v=""','s')}</div>`)+'<div style="height:14px"></div>':'')+
+ `<div class="grid g4" style="margin-bottom:14px">${kpi(2,'قريبة من الانتهاء')}${kpi(1,'منتهية')}${kpi(1,'بيانات ناقصة')}${kpi(31,'سارية')}</div>`+
+ card('',tbl(['الموظف','النوع','الرقم','الإصدار','الانتهاء','الحالة'],D.map(d=>[d[0],d[1],canID()?`<span class="num">${d[2]}</span>`:hid('مقيد'),`<span class="num">${d[3]}</span>`,`<span class="num">${d[4]}</span>`,B(d[6],d[5])])))+why('الإشعار يقول «وثيقة لموظف تقترب من الانتهاء» دون ذكر اسم الملف الحساس في معاينة عامة.')};
+
+/* ============ ش10 العهد ============ */
+V.assets=()=>{const t=tabs('ast',[['out','مسلّمة'],['back','مستردة'],['new','تسليم عهدة']]);
+ const out=[['هاني جمال','حاسب محمول','Dell Latitude 5440 · SN-55102','08/08/2023',B('مفتوحة · مغادرة جارية','br')],['أحمد سامي','حاسب محمول','Dell Latitude 5440 · SN-48213','10/03/2024',B('مسلّمة','bb')],['ياسر حمدي','سيارة','تويوتا كامري · أ ب ج 4521','01/02/2023',B('مسلّمة','bb')],['نور الهدى','حاسب محمول','MacBook Pro · SN-C02X','01/10/2026',B('مسلّمة','bb')]];
+ return page('العهد','ش10','الأصول المسلّمة للموظفين واستردادها. العهد المفتوحة تمنع إكمال الإخلاء.')+t.html+
+ (t.cur==='out'?card('',tbl(['الموظف','الأصل','التعريف','التسليم','الحالة',''],out.map(o=>[...o,btn('تسجيل استرداد','toast','data-m="سُجّل الاسترداد مع إثبات الاستلام"','s sm')]))):t.cur==='back'?card('',tbl(['الموظف','الأصل','التعريف','الاسترداد','الحالة'],[['هاني جمال','شريحة اتصال','SIM-0377','03/12/2026',B('مستردة','bg')],['رامي سعد','حاسب محمول','HP ProBook · SN-7712','30/09/2026',B('مستردة','bg')]])):
+ card('تسليم عهدة',`<div class="grid g3">${fld('الموظف',sel(EMP.map(e=>e.n)),'',true)}${fld('نوع الأصل',sel(['حاسب محمول','هاتف','شريحة اتصال','سيارة','بطاقة دخول']),'',true)}${fld('التعريف أو الرقم',inp(),'',true)}${fld('تاريخ التسليم',inp('2026-12-05','type="date"'))}${fld('الحالة عند التسليم',sel(['جديد','مستعمل بحالة جيدة']))}${fld('إثبات الاستلام',sel(['توقيع ورقي مرفوع','إقرار داخل النظام']),'حسب السياسة')}</div><div style="margin-top:12px">${btn('حفظ','toast','data-m="سُجّلت العهدة"','g')}</div>`))};
+
+/* ============ ش11 قوائم التجهيز ============ */
+V.onboarding=()=>{const I=[['إنشاء حساب الدخول والبريد','هشام فؤاد (تقنية المعلومات)','14/12/2026','مكتمل','bg'],['تجهيز الحاسب المحمول','هشام فؤاد','14/12/2026','قيد التنفيذ','bb'],['توقيع العقد','سلمى أشرف','15/12/2026','بانتظار توقيع','ba'],['التعريف بالفريق والعمل','كريم حسن','15/12/2026','لم يبدأ','bx'],['إضافة لمجموعة الفريق','كريم حسن','16/12/2026','لم يبدأ','bx'],['استلام صورة الهوية والحساب البنكي','سلمى أشرف','17/12/2026','لم يبدأ','bx']];
+ return page('قوائم التجهيز','ش11','قائمة تجهيز الموظف الجديد: البند والمسؤول والموعد والحالة.')+
+ box('warn','<b>قرار معلق:</b> تفعيل التجهيز في المرحلة الأولى أو الثالثة. البروتوتايب يعرضه في الأولى.')+'<div style="height:14px"></div>'+
+ card(`باسم وليد · مطور خلفية · يبدأ 15/12/2026`,`<div class="bar" style="margin-bottom:12px"><i style="width:22%"></i></div>`+tbl(['البند','المسؤول','الموعد','الحالة','المهمة'],I.map(i=>[i[0],i[1],`<span class="num">${i[2]}</span>`,B(i[3],i[4]),S.done?`<a href="#integration">مهمة في Done</a>`:'<span class="sm mut">مهمة داخل النظام</span>'])),B('22% مكتمل','bb'))+
+ '<div style="height:14px"></div>'+(S.done?box('dn','بعد الربط: كل بند بيتعمل مهمة في Done للمسؤول، ولما المهمة تكتمل البند بيتحدث. إكمال المهمة لا يعني الاستلام إن كانت السياسة تطلب إثباتًا.'):noDone('تحويل بنود التجهيز لمهام في Done'))+
+ '<div style="height:14px"></div>'+card('قالب قائمة التجهيز',tbl(['البند','الجهة المسؤولة','قبل/بعد البدء بـ'],[['إنشاء الحساب','تقنية المعلومات','-1 يوم'],['تجهيز الجهاز','تقنية المعلومات','-1 يوم'],['توقيع العقد','الموارد البشرية','يوم البدء'],['التعريف بالعمل','المدير المباشر','يوم البدء']]),btn('تعديل القالب','toast','data-m="(محاكاة) فتح محرر القالب"','s sm'))};
+
+/* ============ ش12 الهيكل ============ */
+V['org-chart']=()=>{const t=tabs('org',[['tree','الهيكل'],['list','عرض قائمة']]);
+ const empIn=c=>EMP.filter(e=>e.d===c&&e.st!=='انتهت خدمته');
+ const posVac=c=>POS.filter(p=>p.d===c).reduce((a,p)=>a+Math.max(0,p.hc-EMP.filter(e=>e.j===p.t&&e.st!=='انتهت خدمته').length),0);
+ const deptNode=d=>`<details class="tn" ${d.c==='D-200'||d.c==='D-210'?'open':''}><summary><b>${d.n}</b><span class="sm mut">رئيس الإدارة: ${d.h}</span>${B(empIn(d.c).length+' موظف','bx')}${posVac(d.c)?B(posVac(d.c)+' شاغر','ba'):''}${d.a?'':B('غير نشطة','br')}</summary>
+  ${empIn(d.c).map(e=>`<div class="leaf"><button class="lnk" data-act="openemp" data-c="${e.c}">${e.n}</button><span class="sm mut">${e.j}</span>${avB(e.av)}</div>`).join('')}
+  ${DEPT.filter(x=>x.p===d.c).map(deptNode).join('')}</details>`;
+ return page('الهيكل التنظيمي','ش12','الشركة ← القطاع ← الإدارة ← الموظفون. البطاقات لا تعرض بيانات حساسة.')+
+ `<div class="card" style="margin-bottom:14px"><div class="grid g3">${fld('القطاع أو الإدارة',sel(['كل الشركة',...SECT.map(s=>s.n)]))}${fld('بحث باسم موظف',inp('','placeholder="اكتب اسمًا"'))}</div></div>`+t.html+
+ (t.cur==='tree'?card('',`<div><b style="font-size:16px">الشركة المحدودة</b> <span class="sm mut">مصر والسعودية</span></div>${SECT.map(s=>`<details class="tn" open><summary><b>${s.n}</b><span class="sm mut">مدير القطاع: ${s.boss}</span></summary>${DEPT.filter(d=>d.s===s.id&&!d.p).map(deptNode).join('')}</details>`).join('')}`)
+ :card('',tbl(['القطاع','الإدارة','الإدارة الأعلى','الرئيس','الموظفون'],DEPT.map(d=>[sect(d.s).n,d.n,d.p?dept(d.p).n:'—',d.h,empIn(d.c).length]))))+why('عرض القائمة بديل للهيكل على الهاتف ولمن يستخدم لوحة المفاتيح. الوظائف الشاغرة تظهر لأن العدد الوظيفي المعتمد مفعّل.')};
+
+/* ============ ش13 القطاعات والإدارات ============ */
+V.departments=()=>{const t=tabs('dep',[['dept','الإدارات'],['sec','القطاعات']]);const d=dept(S.dpt);
+ const cnt=c=>EMP.filter(e=>e.d===c&&e.st!=='انتهت خدمته').length;
+ if(t.cur==='sec')return page('القطاعات والإدارات','ش13','القطاع أعلى مستوى تحت الشركة، وكل إدارة تتبع قطاعًا.')+t.html+card('',tbl(['القطاع','بالإنجليزية','مدير القطاع','عدد الإدارات','الموظفون'],SECT.map(s=>[`<b>${s.n}</b>`,s.en,s.boss,DEPT.filter(x=>x.s===s.id).length,EMP.filter(e=>dept(e.d).s===s.id&&e.st!=='انتهت خدمته').length])),btn('إضافة قطاع','toast','data-m="(محاكاة) نموذج إضافة قطاع"','sm'))+why('في النظام المستقل القطاعات بتتعرّف هنا. عند الربط مع Done، بنطابقها مع قطاعات Done.');
+ return page('القطاعات والإدارات','ش13','كل إدارة: الاسم بلغتين، الرمز، القطاع، الإدارة الأعلى، رئيس الإدارة، مركز التكلفة، والحالة.')+t.html+
+ `<div class="split"><div class="b">${card('',`<div class="row" style="margin-bottom:10px">${inp('','placeholder="بحث" style="min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--card)"')}${sel(['كل الحالات','نشطة','غير نشطة'])}</div>`+tbl(['الرمز','الإدارة','القطاع','الإدارة الأعلى','الرئيس','مركز التكلفة','الموظفون','الحالة'],DEPT.map(x=>({a:`class="click ${x.c===S.dpt?'on':''}" data-act="dpt" data-v="${x.c}"`,c:[`<span class="num">${x.c}</span>`,`<b>${x.n}</b>`,sect(x.s).n,x.p?dept(x.p).n:'—',x.h,x.cc,cnt(x.c),B(x.a?'نشطة':'غير نشطة',x.a?'bg':'bx')]}))),btn('إضافة إدارة','toast','data-m="(محاكاة) نموذج إدارة جديدة"','sm'))}</div>
+ <div class="a">${card('تحرير: '+d.n,`<div class="stack">${fld('الاسم بالعربية',inp(d.n),'',true)}${fld('الاسم بالإنجليزية',inp(d.en),'',true)}${fld('الرمز',inp(d.c),'غير مكرر',true)}${fld('القطاع',sel(SECT.map(s=>[s.id,s.n]),d.s),'',true)}${fld('الإدارة الأعلى',sel([['','— لا يوجد'],...DEPT.filter(x=>x.c!==d.c&&x.p!==d.c).map(x=>[x.c,x.n])],d.p),'لا تتبع الإدارة نفسها أو إحدى إداراتها الفرعية')}${fld('رئيس الإدارة',sel(['—',...EMP.map(e=>e.n)],d.h))}${fld('مركز التكلفة',inp(d.cc))}
+ ${S.deact&&cnt(d.c)?box('warn',`<b>لا يمكن تعطيل «${d.n}» مباشرة.</b> مرتبط بها ${cnt(d.c)} موظفين و${POS.filter(p=>p.d===d.c).length} وظائف ورئيس إدارة. انقل الموظفين والوظائف أولًا. <div class="row" style="margin-top:8px">${go('نقل الموظفين','job-change','s sm')}${btn('رجوع دون فقد التعديل','deact','data-v="0"','s sm')}</div>`):''}
+ <div class="row">${btn('حفظ','toast','data-m="حُفظت الإدارة. سُجّل التغيير في السجل."','g')}${d.a?btn('تعطيل','deact','data-v="1"','r'):btn('تفعيل','toast','data-m="فُعّلت الإدارة"','s')}</div></div>`)}
+ ${why('لا يوجد حذف نهائي لإدارة عليها تاريخ وظيفي؛ التعطيل يحفظ السجلات.')}</div></div>`};
+
+/* ============ ش14 الوظائف والدرجات ============ */
+V.positions=()=>{const t=tabs('pos',[['pos','الوظائف'],['gr','الدرجات']]);
+ const cur=p=>EMP.filter(e=>e.j===p.t&&e.st!=='انتهت خدمته').length;
+ return page('الوظائف والدرجات','ش14','')+t.html+(t.cur==='pos'?card('',tbl(['المسمى','بالإنجليزية','الإدارة','الدرجة','الدور المقترح','المعتمد','الحالي',''],POS.map(p=>[`<b>${p.t}</b>`,p.en,dept(p.d).n,p.g,p.role,p.hc,cur(p),cur(p)>p.hc?B('تجاوز','br'):cur(p)<p.hc?B(`${p.hc-cur(p)} شاغر`,'ba'):B('مكتمل','bg')])),btn('إضافة وظيفة','toast','data-m="(محاكاة) نموذج وظيفة"','sm'))+why('تجاوز العدد المعتمد تحذير أو منع حسب السياسة. الدور المقترح لا يمنح اطلاعًا ماليًا تلقائيًا.')
+ :canSal()?card('',tbl(['الدرجة','الاسم',['الأدنى','n'],['الوسط','n'],['الأقصى','n'],'العملة'],GRADES.map(g=>[g.g,g.n,fmt(g.min),fmt(g.mid),fmt(g.max),'ج.م'])))+why('ترتيب الحدود تصاعدي. لكل دولة جدول نطاقات بعملتها.'):card('',tbl(['الدرجة','الاسم','نطاق الأجر'],GRADES.map(g=>[g.g,g.n,hid('بيانات مقيدة')])))+box('lock','نطاقات الأجر بيانات مقيدة، ومالكها يُحدد في القرارات.'))};
+
+/* ============ ش15 المواقع ============ */
+V.locations=()=>page('المواقع والفروع','ش15','')+`<div class="grid g2">${LOCS.map(l=>card(l.n,`<div class="stack">${fld('الاسم',inp(l.n),'',true)}${fld('العنوان',inp(l.addr),'',true)}<div class="grid g3">${fld('خط العرض',inp(l.lat))}${fld('خط الطول',inp(l.lng))}${fld('نصف قطر الحضور (متر)',inp(l.r))}</div>${fld('عناوين الشبكة المسموح بها',inp(l.ip),'عند تطبيق القيد الشبكي')}<p class="sm mut" style="margin:0">الدولة: ${l.co} · إدخال يدوي بديل عند تعذر الخريطة.</p></div>`,B('نشط','bg'))).join('')}</div><div style="height:14px"></div>`+box('warn','النطاق الجغرافي لا يُلزم قبل اعتماد وسيلة الحضور (قرار معلق).');
+
+/* ============ ش16 مواردي البشرية ============ */
+V['my-hr']=()=>{const e=me();const mine=S.reqs.filter(r=>r.e===e.c&&r.st==='p');
+ return page(`مواردي البشرية`,'ش16',`${e.n} · ${e.j} · ${dept(e.d).n} · المدير: ${e.m||'—'}`)+
+ `<div class="grid g4" style="margin-bottom:16px">${kpi('26 يومًا','رصيد الإجازة السنوية','منها 5 مرحّلة من 2026','leave-request')}${kpi(mine.length,'طلبات مفتوحة','','my-requests')}${kpi(e.c==='EMP-0046'?2:0,'وثائق مطلوب استكمالها')}${S.phase>=2?kpi('نوفمبر 2026','أحدث قسيمة منشورة','','payslip'):''}</div>
+ <div class="grid g2">${card('إجراءات سريعة',`<div class="row">${go('طلب إجازة','leave-request','')}${go('طلب خطاب','request','s')}${go('طلب تعديل بيانات','request','s')}${S.phase>=2?go('تسجيل الحضور','checkin','s'):''}</div>`)}
+ ${card('طلباتي المفتوحة',mine.length?`<div class="list">${mine.map(r=>`<div><span>${r.ty} · <span class="num">${r.id}</span></span>${B('عند: '+actorOf(r,r.path[r.cur]),'ba')}</div>`).join('')}</div>`:'<div class="empty">لا توجد طلبات مفتوحة</div>',go('كل الطلبات','my-requests','s sm'))}
+ ${card('العهد المسلّمة لي','<div class="list"><div><span>حاسب محمول Dell · SN-48213</span>'+B('مسلّم','bb')+'</div></div>')}
+ ${card('التقييم',S.phase>=2?'<div class="list"><div><span>التقييم السنوي 2026</span>'+B('مطلوب تقييمك الذاتي','ba')+'</div></div>':'<div class="empty">غير مفعّل في المرحلة الحالية</div>',S.phase>=2?go('فتح','appraisal','s sm'):'')}
+ ${card('بياناتي',`<p class="sm mut" style="margin-top:0">من حقك حسب قانون حماية البيانات الشخصية تنزّل نسخة من بياناتك: الشخصية والوظيفية، وطلباتك، وأرصدتك، وقسائمك المنشورة.</p>${btn('تنزيل نسخة من بياناتي','toast','data-m="(محاكاة) اتجهز ملف ببياناتك بس. مفيهوش بيانات زملائك ولا ملاحظات سرية زي مقابلة المغادرة."','s')}`)}</div>
+ <div style="height:14px"></div>${box('dn',`${S.done?'<a href="#integration">العودة لمشروعاتي ومهامي في Done</a>':'بعد الربط: رابط يرجعك لمشروعاتك ومهامك في Done من غير ما تفقد مكانك.'}`)}`};
+
+V.team=()=>{const T=scopeEmps().filter(e=>e.st!=='انتهت خدمته');
+ return page('فريقي','ش16',S.role==='mgr'?'فريقك المباشر':'قطاع التقنية')+`<div class="grid g4" style="margin-bottom:16px">${kpi(T.length,'في الفريق')}${kpi(S.phase>=2?T.length-1:'—','حاضرون اليوم',S.phase>=2?'':'الحضور في المرحلة الثانية')}${kpi(T.filter(e=>e.av==='في إجازة').length,'في إجازة')}${kpi(pendingN(),'طلبات تنتظرك','','approvals')}</div>`+
+ card('',tbl(['الموظف','الوظيفة','اليوم','طلبات معلقة','التقييم'],T.map(e=>[who(e.n),e.j,e.av?avB(e.av):S.phase>=2?B('حاضر','bg'):'—',S.reqs.filter(r=>r.e===e.c&&r.st==='p').length||'—',S.phase>=2?B(e.c==='EMP-0012'?'تقييم ذاتي':'لم يبدأ','bx'):'—'])))+why('بطاقات الفريق لا تعرض أسباب الإجازات الطبية أو مرفقاتها.')};
+
+/* ============ ش17 وش18 الطلبات ============ */
+V['my-requests']=()=>{const e=me();const L=S.reqs.filter(r=>r.e===e.c);
+ const stx=r=>r.st==='c'?B('ملغاة','bx'):r.st==='a'&&r.cxl==='p'?B('معتمد · إلغاء قيد المراجعة','ba'):r.st==='a'?B('معتمد','bg'):r.st==='r'?B('مرفوض','br'):B('قيد الموافقات','ba');
+ return page('طلباتي','ش17','',go('طلب جديد','request',''))+`<div class="card" style="margin-bottom:14px"><div class="grid g4">${fld('النوع',sel(['الكل','إجازة','شهادة','تعديل بيانات','قرض أو سلفة','مهمة عمل','استرداد مصروفات','استقالة']))}${fld('الحالة',sel(['الكل','قيد الموافقات','معتمد','مرفوض']))}${fld('الفترة',sel(['آخر 3 أشهر','هذه السنة']))}</div></div>`+
+ card('',tbl(['الرقم','النوع','تاريخ التقديم','الحالة','المعتمد الحالي','آخر تحديث'],L.map(r=>({a:`class="click" data-act="reqview" data-v="${r.id}"`,c:[`<span class="num">${r.id}</span>`,r.ty,`<span class="num">${r.at}</span>`,stx(r),r.st==='p'?actorOf(r,r.path[r.cur]):'—',`<span class="num">${r.hist[r.hist.length-1].d}</span>`]})),'لا توجد طلبات بعد'))};
+V.request=()=>{const R=S.req;
+ if(R.view){const r=S.reqs.find(x=>x.id===R.view);if(!r){R.view=null;return V.request()}const e=emp(r.e);
+  return page(`${r.ty} · ${r.id}`,'ش18',`${e.n} · قُدّم ${r.at}`,btn('رجوع','reqview','data-v=""','s'))+`<div class="stack">
+  ${r.st==='r'?box('err',`<b>رُفض الطلب.</b> السبب: ${r.reason}<div class="row" style="margin-top:8px">${btn('تعديل وإعادة التقديم','resubmit',`data-v="${r.id}"`,'sm')}</div>`):''}
+  ${r.st==='a'?box('ok','<b>اعتُمد الطلب.</b> الاعتماد لا يعني بالضرورة تنفيذ الخطاب أو الصرف؛ تتابع حالة التنفيذ هنا.'):''}
+  ${r.cat==='leave'&&r.e===me()?.c?leaveAfter(r):''}
+  ${card('ملخص الطلب',`<p style="margin-top:0">${r.det}</p>${r.cmp?`<div class="cmp"><div class="hd">البيان</div><div class="hd">الحالي</div><div class="hd">الجديد</div>${r.cmp.map(c=>`<div>${c[0]}</div><div>${c[1]}</div><div class="chg">${c[2]}</div>`).join('')}</div>`:''}`)}
+  ${card('مسار الموافقات',steps(r.path.map(s=>STEPN[s]+(s==='mgr'?' ('+actorOf(r,'mgr')+')':'')),r.st==='a'?r.path.length:r.cur,r.st==='r'?r.cur:-1))}
+  ${card('سجل الإجراءات',`<div class="tl">${r.hist.map(h=>`<div><b>${h.a}</b><div class="sm mut">${h.w} · <span class="num">${h.d}</span></div></div>`).join('')}</div>`)}</div>`}
+ if(R.sent)return page('طلب جديد','ش18','')+box('ok',`<b>تم تقديم الطلب ${R.sent}.</b> الحالة: قيد الموافقات · المعتمد الحالي: الموارد البشرية. <button class="lnk" data-act="reqview" data-v="${R.sent}">عرض التفاصيل</button> · <button class="lnk" data-act="reqnew">طلب آخر</button>`);
+ const TY={cert:['شهادة راتب أو خبرة',`${fld('نوع الشهادة',sel(['شهادة خبرة','شهادة راتب']))}${fld('اللغة',sel(['العربية','الإنجليزية']))}${fld('الجهة الموجه إليها',inp('','placeholder="مثال: السفارة الألمانية"'),'',true)}${fld('الغرض',inp())}`,'الموارد البشرية · شهادة الراتب يصدرها المخول بالرواتب'],
+  data:['تعديل بيانات',`${fld('مجموعة البيانات',sel(['التواصل','الحالة الاجتماعية','الحساب البنكي','المؤهل']))}${fld('القيمة الحالية',inp('0111 765 4321','disabled'))}${fld('القيمة الجديدة',inp(),'',true)}${fld('الإثبات',`<button class="btn s" data-act="toast" data-m="(محاكاة) رُفع الإثبات">رفع</button>`,'عند الحاجة')}`,'الموارد البشرية · ترى ما تغيّر'],
+  loan:['قرض أو سلفة',`${fld('المبلغ',inp('','placeholder="5,000"'),'',true)}${fld('العملة',inp(CUR[me().co],'disabled'))}${fld('عدد الأقساط المقترح',sel(['3','6','10']),'إن سمحت السياسة')}${fld('السبب',inp())}`,'المدير المباشر ← المعتمد المالي · لا يُضمن الاستحقاق بمجرد التقديم'],
+  trip:['مهمة عمل',`${fld('الوجهة',inp(),'',true)}${fld('البداية',inp('','type="date"'),'',true)}${fld('النهاية',inp('','type="date"'),'',true)}${fld('المشروع',sel(PROJ.map(p=>p.n)))}${fld('تقدير التكلفة',inp())}`,'حسب السياسة · لا تغيير تلقائي للحضور'],
+  exp:['استرداد مصروفات',`${fld('التاريخ',inp('','type="date"'),'',true)}${fld('الفئة',sel(['مواصلات','إقامة','وجبات عمل']))}${fld('المبلغ',inp(),'',true)}${fld('الإيصال',`<button class="btn s" data-act="toast" data-m="(محاكاة) رُفع الإيصال">رفع</button>`,'مطلوب',true)}${fld('المشروع أو مركز التكلفة',sel(PROJ.map(p=>p.n)))}`,'مراجعة المبلغ والمستندات وحالة التسوية'],
+  resign:['استقالة',`${fld('تاريخ التقديم',inp('2026-12-05','type="date" disabled'))}${fld('آخر يوم مقترح',inp('2027-01-04','type="date"'),'حسب أيام الإخطار في العقد (30 يومًا)',true)}${fld('السبب',sel(['فرصة أخرى','أسباب شخصية','الدراسة','أخرى']))}${fld('المرفق',`<button class="btn s" data-act="toast" data-m="(محاكاة) رُفع خطاب الاستقالة">رفع</button>`)}`,'المدير المباشر ← الموارد البشرية · لا يُوقف الحساب بمجرد التقديم']};
+ const cur=TY[R.ty];
+ return page('طلب جديد','ش18','أنواع محددة قابلة للإعداد، وليس محرر نماذج عامًا.')+`<div class="split"><div class="a">${card('نوع الطلب',`<div class="stack">${Object.entries(TY).map(([k,v])=>`<button class="pick ${R.ty===k?'on':''}" data-act="reqty" data-v="${k}">${v[0]}</button>`).join('')}<a class="pick" href="#leave-request">إجازة ← نموذج الإجازة</a></div>`)}</div>
+ <div class="b">${card(cur[0],`<div class="grid g2">${fld('مقدم الطلب',inp(me().n,'disabled'),isHR()?'المخول يستطيع التقديم باسم موظف آخر مع إظهار الاثنين':'')}${cur[1]}</div>${fld('السبب أو ملاحظات',ta())}<hr><p class="sm mut" style="margin:0 0 12px">المسار: <b>${cur[2]}</b></p>${btn('تقديم الطلب','reqsend','','g')}`)}</div></div>`};
+
+/* ============ إضافة: إلغاء إجازة معتمدة وتأكيد العودة ============ */
+const dayDiff=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+const dayW=n=>n===1?'يوم واحد':n===2?'يومين':n+' أيام';
+function leaveAfter(r){
+ if(r.st==='c')return box('ok',`<b>اتلغت الإجازة بعد موافقة المدير.</b> رجع للرصيد ${dayW(r.days||1)} كحركة في <a href="#balances">الأرصدة</a>، مرة واحدة بس.`);
+ if(r.st!=='a')return '';
+ if(r.from>'2026-12-05'){
+  if(r.cxl==='p')return card('إلغاء الإجازة',box('warn',`<b>طلب الإلغاء ${r.id}-C قيد المراجعة</b> عند المدير المباشر (${emp(r.e).m}). الإجازة لسه معتمدة لحد ما الإلغاء يتقبل.`));
+  return card('إلغاء الإجازة',`<p class="sm mut" style="margin-top:0">الإجازة دي معتمدة ولسه مبدأتش. لو عايز تلغيها، الإلغاء بيمشي في مسار موافقة لوحده.</p>${fld('سبب الإلغاء',inp(S.lvc.reason,'data-in="lvc.reason" placeholder="مثال: اتأجل السفر"'),'',true)}
+  <div class="row" style="margin-top:10px">${btn('طلب إلغاء الإجازة','lvcancel',S.lvc.reason.trim()?'':'disabled','r')}${S.lvc.reason.trim()?'':'<span class="sm mut">اكتب السبب للمتابعة.</span>'}</div>`)+why('الأيام بترجع للرصيد بعد قبول الإلغاء بس. المهام اللي اتنقلت لغيرك وقت الإجازة مبترجعلكش تلقائي، المدير هو اللي يقرر.')}
+ if(r.ret){const act=r.retDone||S.lvc.ret||r.ret;const d=dayDiff(act,r.ret);
+  const res=d===0?box('ok','العودة في ميعادها. مفيش أي تغيير على الرصيد أو الحضور.'):box('warn',`<b>${d<0?'عودة مبكرة':'عودة متأخرة'}: ${dayW(Math.abs(d))}.</b> الفرق بيتحال للموارد البشرية تقرر: ${d<0?'تقصير الإجازة ورد الأيام للرصيد':'تمديد الإجازة أو تسجيل الأيام غياب'}. مفيش تغيير في الرصيد أو الراتب من غير قرار.`);
+  return card('تأكيد العودة من الإجازة',`<div class="grid g2">${fld('تاريخ العودة المخطط',inp(r.ret,'type="date" disabled'))}${fld('تاريخ العودة الفعلي',inp(act,`type="date" data-ch="lvc.ret" ${r.retDone?'disabled':''}`),'',true)}</div><div style="height:10px"></div>${res}
+  <div class="row" style="margin-top:10px">${r.retDone?B('اتأكدت العودة '+fd(r.retDone),'bg'):btn('تأكيد العودة','lvret','','g')}</div>`)}
+ return ''}
+
+/* ============ ش19 أنواع الإجازات ============ */
+V['leave-types']=()=>{const l=LT.find(x=>x.k===S.lt);
+ return page('أنواع الإجازات وسياساتها','ش19','الأرقام هنا أمثلة. لا تُثبت نسب أو مدد خاصة بدولة قبل اعتمادها.')+`<div class="split"><div class="b">${card('',`<div class="row" style="margin-bottom:10px">${sel(['مصر','السعودية'])}<span class="sm mut">لكل دولة سياساتها</span></div>`+tbl(['النوع',['الأجر %','n'],['الحد الأقصى','n'],'الاستحقاق','الأهلية','مستند','الحالة'],LT.map(x=>({a:`class="click ${x.k===S.lt?'on':''}" data-act="lt" data-v="${x.k}"`,c:[`<b>${x.n}</b>`,x.pay,x.max+' يوم',x.acc,x.elig,x.att?'مطلوب':'—',B(x.a?'نشط':'غير نشط',x.a?'bg':'bx')]}))),btn('نوع جديد','toast','data-m="(محاكاة) نموذج نوع إجازة"','sm'))}</div>
+ <div class="a">${card('تحرير: إجازة '+l.n,`<div class="stack">${fld('الاسم بالعربية',inp(l.n))}${fld('وصف موجز',inp('يُحتسب بأيام العمل'))}<div class="grid g2">${fld('نسبة الأجر %',inp(l.pay))}${fld('الحد الأقصى (يوم)',inp(l.max))}</div>${fld('طريقة الاستحقاق',sel(['سنوي','شهري','حسب سنوات الخدمة','لكل حالة'],l.acc.startsWith('سنوي')?'سنوي':'لكل حالة'))}${fld('الترحيل وحده',inp(l.carry))}${fld('الأهلية',inp(l.elig),'سنوات الخدمة أو النوع أو الديانة إن لزم')}<div class="grid g2">${fld('مهلة الإخطار (يوم)',inp(l.notice))}${fld('طريقة العد',sel(['أيام عمل','أيام تقويمية'],l.cal?'أيام تقويمية':'أيام عمل'))}</div>${chk('مستند مطلوب',l.att)}${chk('السماح برصيد سالب',l.neg)}
+ ${box('warn','تعديل السياسة قد يؤثر على أرصدة سابقة. أسلوب إعادة الاحتساب قرار أعمال؛ سيظهر ملخص الأثر قبل الحفظ.')}${btn('مراجعة الأثر ثم الحفظ','toast','data-m="الأثر: 14 موظفًا. لم يتغير أي رصيد سابق تلقائيًا."','g')}<p class="sm mut" style="margin:0">سارية من 01/01/2026 · نطاقها: مصر · آخر تعديل: ريم خالد</p></div>`)}</div></div>`};
+
+/* ============ ش20 الأرصدة ============ */
+V.balances=()=>{const A=S.adj,e=emp(A.e);const b=BAL[A.ty]||BAL.annual;const av=b.open+b.carry+b.acc-b.used+b.adj;
+ const t=tabs('bal',[['view','الأرصدة'],['adj','تعديل رصيد']]);
+ return page('أرصدة الإجازات','ش20','الرصيد مصدره ظاهر: افتتاحي ومرحّل ومستحق ومستخدم وتسويات.')+t.html+(t.cur==='view'?`<div class="card" style="margin-bottom:14px"><div class="grid g4">${fld('الموظف',sel(EMP.map(x=>[x.c,x.n]),A.e,'data-ch="adj.e"'))}${fld('النوع',sel([['annual','سنوية'],['casual','عارضة'],['sick','مرضية']],A.ty,'data-ch="adj.ty"'))}${fld('السنة',sel(['2027','2026']))}</div></div>`+
+ card(`${e.n} · ${A.ty==='annual'?'سنوية':A.ty==='casual'?'عارضة':'مرضية'} · 2027`,tbl(['البيان',['القيمة','n'],'ملاحظة'],[['الرصيد الافتتاحي',b.open,'استحقاق سنوي في 01/01/2027'],['المرحّل من 2026',b.carry,A.ty==='annual'?'صالح حتى 31/03/2027 حسب السياسة':'—'],['المستحق خلال الفترة',b.acc,'آخر احتساب 05/12/2026'],['المستخدم المعتمد',b.used,b.used?'<a href="#leave-calendar">الإجازات المرتبطة</a>':'—'],['الطلبات قيد المراجعة',S.reqs.some(r=>r.e===A.e&&r.cat==='leave'&&r.st==='p')?5:0,'منفصلة؛ حجزها من المتاح قرار معلق'],['التسويات',b.adj,b.adj?'<a href="#" data-act="tab" data-k="bal" data-v="adj">السجل</a>':'—'],['<b>المتاح للتقديم</b>',`<b>${av}</b>`,'لا يشمل الطلبات المعلقة (حسب الإعداد الحالي)']]))+
+ '<div style="height:14px"></div>'+why('حالات مغطاة: موظف جديد بلا رصيد افتتاحي (باسم وليد يظهر «الرصيد قيد المراجعة» مش صفر)، رصيد سالب مسموح لبعض الأنواع، وانتقال السنة مع رصيد مرحّل.')
+ :A.done?box('ok',`سُجّل التعديل: ${A.v>0?'+':''}${A.v} يوم لـ ${e.n}. السبب: ${A.reason}. <button class="lnk" data-act="adjreset">تعديل آخر</button>`):
+ card('تعديل رصيد (للمخول فقط)',`<div class="grid g3">${fld('الموظف',sel(EMP.map(x=>[x.c,x.n]),A.e,'data-ch="adj.e"'),'',true)}${fld('النوع',sel([['annual','سنوية'],['casual','عارضة']],A.ty,'data-ch="adj.ty"'),'',true)}${fld('الإضافة أو الخصم (يوم)',inp(A.v,'type="number" data-in="adj.v"'),'سالب للخصم',true)}${fld('تاريخ السريان',inp('2026-12-05','type="date"'))}${fld('السبب',inp(A.reason,'data-in="adj.reason"'),'',true)}${fld('مرفق',`<button class="btn s" data-act="toast" data-m="(محاكاة) رُفع المرفق">رفع</button>`)}</div>
+ <div class="cmp" style="margin-top:14px"><div class="hd">البيان</div><div class="hd">قبل</div><div class="hd">بعد</div><div>المتاح</div><div>${av}</div><div class="chg">${av+Number(A.v||0)}</div></div>
+ <div class="row" style="margin-top:14px">${btn('تأكيد التعديل','adjsave',A.reason?'':'disabled','g')}${A.reason?'':'<span class="sm mut">لا تعديل بلا سبب.</span>'}</div>`)+'<div style="height:14px"></div>'+why('الموظف لا يعدّل رصيده من الخدمة الذاتية. كل تعديل يُسجّل بالسبب والمختص والتاريخ.'))};
+
+/* ============ ش21 طلب إجازة ============ */
+V['leave-request']=()=>{const L=S.leave,e=me();const lt=LT.find(x=>x.k===L.type);
+ if(L.sent){const r=S.reqs.find(x=>x.id===L.sent);return page('طلب إجازة','ش21','')+`<div class="stack">${box('ok',`<b>تم إرسال الطلب ${r.id}.</b> الحالة: قيد الموافقات. المعتمد الحالي: <b>${actorOf(r,r.path[0])}</b> (المدير المباشر).`)}
+  ${card('مسار الموافقات',steps(r.path.map(s=>STEPN[s]),0))}
+  <div class="row">${S.role==='emp'?btn('شوف الطلب كمدير (كريم حسن)','goas','data-r="mgr" data-h="approvals"'):''}${btn('طلب جديد','leavereset','','s')}${go('طلباتي','my-requests')}</div></div>`}
+ const c=countDays(L.from,L.to,e.co,lt.cal);const days=L.half&&L.from===L.to?0.5:c.work;
+ const bal=BAL[L.type];const avail=bal?bal.open+bal.carry+bal.acc-bal.used+bal.adj:null;
+ const errs=[],warns=[];
+ if(L.to<L.from)errs.push('تاريخ النهاية يسبق البداية');
+ if(e.c==='EMP-0012'&&S.reqs.find(r=>r.id==='LV-1032')?.st!=='c'&&L.from<='2027-01-14'&&L.to>='2027-01-14')errs.push('توجد إجازة أخرى خلال الفترة المحددة (عارضة معتمدة 14/01/2027)');
+ if(S.reqs.some(r=>r.e===e.c&&r.cat==='leave'&&r.st==='p'&&r.id.startsWith('LV-105')&&r.id!=='LV-1050'))errs.push('لديك طلب إجازة معلق بالفعل');
+ if(lt.att&&!L.file)errs.push('يرجى إرفاق المستند المطلوب');
+ if(avail!==null&&days>avail)(lt.neg?warns:errs).push('الرصيد المتاح لا يغطي الطلب');
+ if(L.del&&L.del===e.n)errs.push('لا يمكنك اختيار نفسك بديلًا');
+ const team=EMP.filter(x=>x.m===e.m&&x.n!==e.n&&x.st!=='انتهت خدمته');
+ const delInfo={'هاني جمال':'غير متاح: آخر يوم عمل له 31/12/2026','باسم وليد':'متاح · بدأ العمل 15/12/2026'};
+ const inelig=LT.filter(x=>x.a&&((x.gen&&x.gen!==e.gen)||(x.yrs&&2.7<x.yrs)));
+ return page('طلب إجازة','ش21','تفاصيل، ثم مراجعة المدة والرصيد وتغطية المهام، ثم إرسال.')+
+ `<div class="split"><div class="b"><div class="stack">${card('التفاصيل',`<div class="grid g2">${fld('الموظف',inp(e.n,'disabled'),'لا يُعدّل صاحب الطلب في الخدمة الذاتية',true)}
+ ${fld('نوع الإجازة',sel(LT.filter(x=>x.a&&!inelig.includes(x)).map(x=>[x.k,x.n]),L.type,'data-ch="leave.type"'),`${lt.att?'يتطلب مستندًا · ':''}${lt.cal?'تُحتسب أيامًا تقويمية · ':''}مهلة الإخطار ${lt.notice} أيام`,true)}
+ ${fld('من',inp(L.from,'type="date" data-ch="leave.from"'),'',true)}${fld('إلى',inp(L.to,'type="date" data-ch="leave.to"'),'',true)}
+ ${fld('البديل',sel([['','اختر زميلًا'],...team.map(x=>[x.n,x.n])],L.del,'data-ch="leave.del"'),L.del&&delInfo[L.del]?delInfo[L.del]:'حسب السياسة')}
+ ${fld('السبب',inp(L.reason,'data-in="leave.reason" placeholder="اختياري"'),'لا يظهر في تقويم الفريق')}</div>
+ <div class="row" style="margin-top:10px">${chk('نصف يوم (عند اختيار يوم واحد)',L.half,`data-ch="leave.half" ${L.from!==L.to?'disabled':''}`)}${lt.att?`<button class="btn s sm" data-act="leavefile">${L.file?'تم إرفاق: medical_report.pdf ✓':'إرفاق المستند المطلوب'}</button>`:''}</div>
+ ${inelig.length?`<p class="sm mut" style="margin:10px 0 0">أنواع غير متاحة لك: ${inelig.map(x=>`${x.n} (${x.elig})`).join('، ')}.</p>`:''}`)}
+ ${card('تغطية العمل',S.done?`${box('warn',`<b>لديك ${TASKS.length} مهام تستحق أثناء الإجازة.</b> إعادة الإسناد الفعلية قرار المعتمد، ولا تتم بمجرد اختيار البديل.`)}<div style="height:10px"></div>${tbl(['المشروع','المهمة','الموعد','المسؤول'],TASKS.map(t=>[t.p,t.t,`<span class="num">${t.d}</span>`,e.n]))}`:noDone('المهام المستحقة أثناء الإجازة')+`<div style="height:10px"></div>${fld('ملاحظة تسليم للبديل',ta('','placeholder="قبل الربط: اكتب الأعمال المطلوب متابعتها"'))}`,S.done?DNB():'')}</div></div>
+ <div class="a"><div class="stack" style="position:sticky;top:80px">${card('ملخص المدة والرصيد',`<div class="kpi">${days} ${days===1||days===0.5?'يوم':'أيام'}</div><div class="kl">${lt.cal?'أيام تقويمية':'أيام عمل'}</div>
+ <div class="list sm" style="margin-top:8px"><div><span>إجمالي الفترة</span><b>${c.tot} أيام</b></div>${lt.cal?'':`<div><span>عطلة أسبوعية مستبعدة</span><b>${c.we}</b></div><div><span>عطلات رسمية مستبعدة</span><b>${c.hol.length}</b></div>`}${c.hol.map(h=>`<div><span class="mut">${h}</span></div>`).join('')}
+ ${avail!==null?`<div><span>الرصيد قبل</span><b>${avail}</b></div><div><span>الرصيد بعد (متوقع)</span><b>${avail-days}</b></div>`:'<div><span>الرصيد</span><b>لا يُخصم من رصيد</b></div>'}</div>`)}
+ ${card('مسار الموافقات',`<p class="sm" style="margin:0">${(days>3||lt.k==='sick')?'المدير المباشر ('+e.m+') ← الموارد البشرية':'المدير المباشر ('+e.m+')'}</p><p class="sm mut" style="margin:6px 0 0">حسب <a href="#workflows">${days>3?'WF-02':'WF-01'}</a></p>`)}
+ ${errs.length?box('err',errs.map(x=>`<div>${x}</div>`).join('')):''}${warns.length?box('warn',warns.join('<br>')):''}
+ ${btn('إرسال الطلب','leavesend',errs.length?'disabled':'','g big')}</div></div></div>`};
+
+/* ============ ش22 التقويم ============ */
+V['leave-calendar']=()=>{const M=S.calM;const [y,m]=M.split('-').map(Number);const dim=new Date(y,m,0).getDate();
+ const team=(['mgr','sec'].includes(S.role)?scopeEmps():EMP).filter(e=>e.st!=='انتهت خدمته').slice(0,12);
+ const LV={'EMP-0040':[['2026-12-21','2026-12-23',S.reqs.find(r=>r.id==='LV-1046')?.st==='a'?'ap':'pn']],'EMP-0007':[['2026-12-27','2026-12-31',S.reqs.find(r=>r.id==='LV-1050')?.st==='a'?'ap':'pn']],'EMP-0015':[['2026-12-06','2026-12-07','ap']],'EMP-0012':[...S.reqs.filter(r=>r.e==='EMP-0012'&&r.cat==='leave'&&!['r','c'].includes(r.st)&&r.from).map(r=>[r.from,r.to,r.st==='a'?'ap':'pn'])],'EMP-0003':[['2027-01-18','2027-01-21','ap']],'EMP-0044':[['2027-01-05','2027-01-06','pn']]};
+ const cell=(e,ds,d)=>{const ranges=LV[e.c]||[];const hit=ranges.find(r=>ds>=r[0]&&ds<=r[1]);const co=e.co;
+  if(WEEKEND[co].includes(d.getDay()))return `<div class="we" title="عطلة أسبوعية"></div>`;
+  if(holOn(ds,co))return `<div class="ho" title="${holOn(ds,co).n}">ع</div>`;
+  if(hit)return `<div class="${hit[2]}" title="${hit[2]==='ap'?'معتمدة':'معلقة'}">${hit[2]==='ap'?'●':'○'}</div>`;return '<div></div>'};
+ let g=`<div class="calg" style="grid-template-columns:140px repeat(${dim},minmax(24px,1fr))"><div class="hd nm">الموظف</div>`;
+ for(let i=1;i<=dim;i++)g+=`<div class="hd">${i}</div>`;
+ team.forEach(e=>{g+=`<div class="nm">${e.n}</div>`;for(let i=1;i<=dim;i++){const d=new Date(y,m-1,i);g+=cell(e,iso(d),d)}});g+='</div>';
+ return page('تقويم الإجازات','ش22','الاسم والفترة والحالة فقط. لا أسباب طبية ولا مستندات.')+`<div class="card" style="margin-bottom:14px"><div class="grid g4">${fld('الشهر',sel([['2026-12','ديسمبر 2026'],['2027-01','يناير 2027']],M,'data-ch="calM"'))}${S.role==='mgr'?'':fld('القطاع',sel(['الكل',...SECT.map(s=>s.n)]))}${fld('الإدارة',sel(['الكل',...DEPT.map(d=>d.n)]))}${fld('العرض',sel(['شهري','أسبوعي','قائمة']))}</div></div>`+
+ card('',`<div class="row sm" style="margin-bottom:10px;gap:16px"><span><b style="color:var(--blu)">●</b> معتمدة</span><span><b style="color:var(--amb)">○</b> معلقة</span><span><b style="color:var(--pur)">ع</b> عطلة رسمية</span><span class="mut">المخطط = عطلة أسبوعية</span></div><div class="scroll">${g}</div>`)+'<div style="height:14px"></div>'+why('المعلق يتميز عن المعتمد بالرمز والنص، مش باللون بس. لو أكثر من موظف في إجازة في نفس اليوم بيظهروا كلهم، من غير افتراض حد أدنى للفريق.')};
+
+/* ============ ش23 وش24 الموافقات ============ */
+V.approvals=()=>{const t=tabs('apr',[['mine','مطلوب قراري'],['past','تابعته سابقًا'],S.role==='mgr'?['deleg','التفويض']:null]);
+ const p=PERSONA();
+ let mine=S.reqs.filter(r=>canAct(r)||ownBlocked(r));const past=S.reqs.filter(r=>r.hist.some(h=>h.w===p)&&!canAct(r)&&r.e!==me()?.c);
+ if(S.role==='sys')mine=[];
+ const virtual=S.role==='fin'&&S.run.st===3;
+ if(t.cur==='deleg'){const D=S.deleg;return page('موافقاتي','ش23','')+t.html+card('تفويض صلاحية الموافقة',D?`${box('inf',`<b>مفعّل:</b> ${D.to} يعتمد نيابة عنك من ${D.from_d} إلى ${D.to_d}. النطاق: طلبات فريقك (خطوة المدير المباشر).`)}<div class="row" style="margin-top:12px">${btn('إلغاء التفويض','deleg','data-v=""','r')}${D.to===ROLES.emp.p?btn('جرّب كأحمد سامي','goas','data-r="emp" data-h="approvals"','s'):''}</div>`:`<div class="grid g3">${fld('المفوَّض إليه',sel(EMP.filter(e=>e.m===p).map(e=>e.n),'أحمد سامي','id="dg"'),'',true)}${fld('من',inp('2026-12-27','type="date"'),'',true)}${fld('إلى',inp('2026-12-31','type="date"'),'النهاية لا تسبق البداية',true)}</div><p class="sm mut">التفويض بالموافقة ليس تفويضًا عامًا بالاطلاع على البيانات، والمفوَّض لا يستطيع اعتماد طلبه الشخصي.</p>${btn('تفعيل التفويض','deleg','data-v="1"','g')}`)};
+ const list=t.cur==='mine'?mine:past;
+ if(!S.sel||!list.find(r=>r.id===S.sel))S.sel=list[0]?.id||null;
+ const r=list.find(x=>x.id===S.sel);
+ const okBulk=x=>canAct(x)&&['att','ot','cert'].includes(x.cat);
+ const sb=Object.keys(S.bulk).filter(k=>S.bulk[k]&&mine.find(x=>x.id===k&&okBulk(x)));
+ const rowOf=x=>{const e=emp(x.e);return `<div style="display:flex;gap:10px;align-items:flex-start">${t.cur==='mine'?`<input type="checkbox" aria-label="تحديد ${x.id}" style="margin-top:16px;width:18px;height:18px" data-bulk="${x.id}" ${S.bulk[x.id]?'checked':''} ${okBulk(x)?'':'disabled title="غير مسموح بالاعتماد الجماعي لهذا النوع"'}>`:''}<button class="pick ${x.id===S.sel?'on':''}" data-act="sel" data-v="${x.id}"><div class="row" style="justify-content:space-between"><b>${x.ty}</b><span class="num sm mut">${x.id}</span></div><div class="sm">${e.n} · ${dept(e.d).n}</div><div class="sm mut">${x.amt&&!canSal()&&S.role!=='fin'&&S.role!=='mgr'?'المبلغ مخفي':x.det.split(' · ').slice(0,2).join(' · ')}</div><div class="row" style="margin-top:6px">${ownBlocked(x)?B('طلبك الشخصي','br'):B(STEPN[x.path[x.cur]],'ba')}${S.deleg&&S.deleg.to===p&&x.path[x.cur]==='mgr'?B('نيابة عن '+S.deleg.from,'bp'):''}${x.tasks&&S.done?B(x.tasks.length+' مهام متعارضة','br'):''}</div></button></div>`};
+ let det='';
+ if(r){const e=emp(r.e);const tasks=r.tasks||(r.e==='EMP-0012'&&r.cat==='leave'?TASKS:null);const as=S.assign[r.id]||{};const allAs=tasks?tasks.every((_,i)=>as[i]):true;const act=canAct(r);
+  det=card(`${r.ty} · ${r.id}`,`<div class="stack">
+  <div class="row">${who(e.n,`${e.j} · ${dept(e.d).n}`)}<span class="sm mut">قُدّم ${r.at}</span></div>
+  ${ownBlocked(r)?box('err','<b>هذا طلبك الشخصي.</b> لا يمكنك اعتماده حتى مع التفويض؛ يُحال لمدير القطاع (طارق نبيل).'):''}
+  <div class="list"><div><span class="mut">التفاصيل</span><b>${r.amt&&!['fin','mgr','sec','sys'].includes(S.role)?hid():r.det}</b></div>${r.cat==='leave'?`<div><span class="mut">الرصيد بعد (متوقع)</span><b>${r.e==='EMP-0012'?'21 يومًا':'18 يومًا'}</b></div><div><span class="mut">البديل</span><b>${r.del||'لم يُحدد'}</b></div>`:''}
+  ${r.med?`<div><span class="mut">المرفق</span>${isHR()?'<b>تقرير طبي.pdf</b>':'<span class="badge bp">مرفق طبي · للموارد البشرية فقط</span>'}</div>`:''}</div>
+  ${r.cat==='lvcancel'?box('inf','<b>طلب إلغاء إجازة معتمدة.</b> لو اتقبل، الأيام بترجع للرصيد مرة واحدة والإجازة تتشال من التقويم. المهام اللي اتنقلت مبترجعش تلقائي.'):''}
+  ${r.cmp?`<div class="cmp"><div class="hd">البيان</div><div class="hd">قبل</div><div class="hd">بعد</div>${r.cmp.map(c=>`<div>${c[0]}</div><div>${c[1]}</div><div class="chg">${c[2]}</div>`).join('')}</div>`:''}
+  ${tasks?(S.done?`<div><h3 style="margin-bottom:8px">تعارض المهام ${DNB()}</h3>${tbl(['المهمة','المشروع','الموعد','من سيتسلمها'],tasks.map((tk,i)=>[tk.t,tk.p,`<span class="num">${tk.d}</span>`,act?sel([['','اختر'],...EMP.filter(x=>x.m===e.m&&x.c!==e.c&&x.st!=='انتهت خدمته'&&x.c!=='EMP-0018').map(x=>[x.n,x.n])],as[i]||'',`data-assign="${r.id}|${i}" aria-label="من سيتسلم ${tk.t}"`):(as[i]?'نُقلت إلى '+as[i]:'—')]))}
+   <p class="sm mut" style="margin:8px 0 0">${Object.keys(as).length} من ${tasks.length} لها بديل. ${S.covMand?'<b>الإعداد الحالي: التغطية شرط للاعتماد.</b>':'الإعداد الحالي: تحذير فقط (يُوثّق سبب التجاوز).'} <a href="#settings">تغيير</a></p></div>`:noDone('المهام المتعارضة مع الإجازة')):''}
+  ${card('',`<h3 style="margin-bottom:8px">مسار الاعتماد</h3>${steps(r.path.map(s=>STEPN[s]+(s==='mgr'?' ('+actorOf(r,'mgr')+')':'')),r.st==='a'?r.path.length:r.cur,r.st==='r'?r.cur:-1)}<div class="tl">${r.hist.map(h=>`<div><b>${h.a}</b><div class="sm mut">${h.w} · <span class="num">${h.d}</span></div></div>`).join('')}</div>`)}
+  ${act?`${fld('تعليق القرار',ta(S.note,'data-in="note" placeholder="اختياري للاعتماد، مطلوب للرفض"'),'سبب الرفض مطلوب')}
+  ${tasks&&S.done&&!allAs?box(S.covMand?'err':'warn',S.covMand?'لا يمكن الاعتماد قبل تحديد من يتسلم كل مهمة.':'بعض المهام بدون بديل. يمكنك الاعتماد مع توثيق السبب في التعليق.'):''}
+  <div class="row">${btn('اعتماد','decide',`data-v="a" ${tasks&&S.done&&!allAs&&S.covMand?'disabled':''}`,'g')}${btn('رفض','decide','data-v="r"','r')}${btn('إعادة للتعديل (مقترح)','toast','data-m="«إعادة للتعديل» اقتراح ينتظر اعتماد دورة الحالات؛ ليست مرادفًا للرفض."','s')}</div>`:r.st==='p'&&!ownBlocked(r)?box('inf','لا تملك قرارًا على هذه الخطوة الآن.'):''}</div>`)}
+ return page('موافقاتي','ش23 و24',S.deleg&&S.deleg.to===p?`تعتمد نيابة عن ${S.deleg.from} حتى ${S.deleg.to_d}.`:'الطلبات المسندة إليك أو المفوَّض بها.')+t.html+
+ (S.bulkRes?box('ok',S.bulkRes)+'<div style="height:12px"></div>':'')+
+ (virtual?box('inf',`<b>دورة رواتب ديسمبر 2026 بانتظار اعتمادك.</b> <a href="#payroll">فتح الدورة</a>`)+'<div style="height:12px"></div>':'')+
+ (S.role==='sys'?box('inf','مسؤول النظام يشرف على المسارات ولا يملك خطوة اعتماد افتراضيًا. تابع الطلبات من التقارير.'):'')+
+ `<div class="split"><div class="a"><div class="stack">${t.cur==='mine'&&mine.some(okBulk)?`<div class="row">${btn(`اعتماد المحدد (${sb.length})`,'bulk',sb.length?'':'disabled','sm')}<span class="sm mut">الجماعي متاح لتصحيح الحضور والعمل الإضافي والشهادات فقط</span></div>`:''}
+ ${list.length?list.map(rowOf).join(''):`<div class="card empty">${t.cur==='mine'?'لا توجد طلبات تنتظر قرارك':'لا توجد طلبات تابعتها'}</div>`}</div></div><div class="b">${det}</div></div>`};
+
+/* ============ ش25 مسارات الموافقات ============ */
+V.workflows=()=>{const f=FLOWS.find(x=>x.id===S.wf);const noApprover=f.steps.some(s=>s.r==='user');
+ return page('مسارات الموافقات','ش25','لكل نوع طلب مسار بشروط وخطوات ومدة تصعيد وقاعدة بديل.')+`<div class="split"><div class="a">${card('',tbl(['المسار','النوع','الشرط','الحالة'],FLOWS.map(x=>({a:`class="click ${x.id===S.wf?'on':''}" data-act="wf" data-v="${x.id}"`,c:[`<b>${x.n}</b>`,x.ty,`<span class="sm">${x.cond}</span>`,B(x.a?'مفعّل':'مسودة',x.a?'bg':'bx')]}))),btn('مسار جديد','toast','data-m="(محاكاة) مسار جديد"','sm'))}</div>
+ <div class="b">${card('تحرير: '+f.n,`<div class="grid g3">${fld('الاسم',inp(f.n))}${fld('نوع الطلب',inp(f.ty))}${fld('الشرط',inp(f.cond),'مبلغ أو أيام أو إدارة')}${fld('النطاق',sel(['كل الشركة','مصر','السعودية','قطاع محدد']))}</div><hr><h3>الخطوات بالترتيب</h3>
+ ${f.steps.map((s,i)=>`<div class="row" style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px"><b>${i+1}</b>${sel(Object.entries(STEPN),s.r,`data-wfs="${i}" aria-label="معتمد الخطوة ${i+1}"`)}<span class="sm mut">تصعيد بعد</span>${inp(s.esc,'class="inp" aria-label="ساعات التصعيد"')}<span class="sm mut">ساعة إلى المستوى التالي</span>${s.r==='user'?sel(['اختر شخصًا','ريم خالد','مصطفى كمال']):''}</div>`).join('')}
+ <div class="row" style="margin-top:10px">${btn('إضافة خطوة','wfadd','','s sm')}</div><hr>
+ <h3>معاينة لطلب تجريبي</h3><p class="sm">«${f.ty}» من أحمد سامي: ${f.steps.map(s=>s.r==='mgr'?'كريم حسن (المدير المباشر)':s.r==='sec'?'طارق نبيل (مدير القطاع)':s.r==='dept'?'كريم حسن (رئيس الإدارة)':STEPN[s.r]).join(' ← ')}</p>
+ ${f.steps.some(s=>s.r==='dept')?box('warn','<b>الطلب قد يصل لمقدمه:</b> لو مقدم الطلب هو رئيس الإدارة، ممنوع الاعتماد الذاتي ويُحال للمستوى التالي.'):''}
+ ${noApprover?box('err','<b>لا يوجد معتمد للخطوة.</b> لا يمكن التفعيل قبل تحديد الشخص أو بديل وفق السياسة.'):''}
+ ${f.run?box('warn',`<b>للمسار ${f.run} طلبات جارية.</b> التعديل يُنشئ نسخة جديدة للطلبات القادمة؛ مصير الجارية قرار أعمال.`):''}
+ <div class="row" style="margin-top:12px">${btn('حفظ','toast','data-m="حُفظ المسار كنسخة جديدة"','g')}${btn(f.a?'إيقاف':'تفعيل','toast',`data-m="${f.a?'أُوقف المسار':'فُعّل المسار'}" ${noApprover&&!f.a?'disabled':''}`,'s')}</div>`)}
+ ${why('لا يُفترض وجود موافقات متوازية، ولا أن التصعيد يعني موافقة تلقائية. لو الشركة عايزة «المدير المباشر ثم مسؤول النظام» لكل الطلبات، ده بيتظبط هنا من غير برمجة.')}</div></div>`};
+
+/* ============ ش26 الإعدادات ============ */
+V.settings=()=>{const t=tabs('set',[['gen','عام'],['look','القوائم المرجعية'],['req','أنواع الطلبات'],['alert','التنبيهات'],['cal','تقويم العمل'],S.phase>=2?['att','الحضور']:null,S.phase>=2?['pay','الرواتب']:null,['ret','الاحتفاظ']]);
+ const own=`<p class="sm mut" style="margin:12px 0 0">المالك: الموارد البشرية · آخر تعديل: ريم خالد 01/12/2026 · الحفظ يعرض ملخص التغييرات أولًا.</p>`;let b='';
+ if(t.cur==='gen')b=card('عام',`<div class="grid g3">${fld('الدول',sel(['مصر والسعودية','مصر فقط','السعودية فقط']))}${fld('الشركات',sel(['شركة واحدة','أكثر من شركة']),'قرار معلق')}${fld('العملة',inp('ج.م لمصر · ر.س للسعودية','disabled'),'العملات لا تُجمع')}${fld('نمط كود الموظف',inp('EMP-####'))}${fld('اللغة الافتراضية',sel(['العربية','الإنجليزية']))}${fld('عرض التاريخ الهجري',sel(['لا','نعم (عرض فقط)']))}</div><hr><h3>تغطية المهام عند الإجازة</h3><div class="row" style="margin-top:8px"><button class="pick ${!S.covMand?'on':''}" style="width:auto" data-act="cov" data-v="0"><b>تحذير فقط</b><div class="sm mut">المعتمد يقدر يعتمد مع توثيق السبب</div></button><button class="pick ${S.covMand?'on':''}" style="width:auto" data-act="cov" data-v="1"><b>شرط للاعتماد</b><div class="sm mut">لازم كل مهمة يكون لها بديل</div></button></div><p class="sm mut">قرار معلق في الوثيقة؛ البروتوتايب بيصمم الحالتين.</p>`+own);
+ if(t.cur==='look')b=card('القوائم المرجعية',tbl(['القائمة','عدد القيم','نوع'],[['الجنسية',42,'نظام'],['النوع',2,'نظام'],['الحالة الاجتماعية',4,'نظام'],['الديانة',3,'نظام'],['البنوك',18,'نظام'],['أنواع الوثائق',9,'نظام'],['المستوى التعليمي',6,'نظام'],['صلة القرابة',8,'نظام'],['أنواع الأصول',6,'نظام'],['أسباب انتهاء الخدمة',7,'نظام'],['أنواع العقود',4,'نظام'],['فئات الطلبات',7,'نظام'],['أنواع التوظيف',3,'نظام']]));
+ if(t.cur==='req')b=card('أنواع الطلبات',tbl(['النوع','الحقول الظاهرة','المرفق','المسار'],[['شهادة راتب أو خبرة','اللغة، الجهة، الغرض','—','WF-05'],['تعديل بيانات','المجموعة، الحالي، الجديد','مشروط','WF-06'],['قرض أو سلفة','المبلغ، الأقساط، السبب','—','WF-04'],['مهمة عمل','الوجهة، الفترة، المشروع، التكلفة','—','—'],['استرداد مصروفات','التاريخ، الفئة، المبلغ','الإيصال مطلوب','—'],['استقالة','آخر يوم، السبب','اختياري','WF-09']])+why('البداية بأنواع محددة قابلة للإعداد؛ محرر نماذج عام ليس نطاقًا مؤكدًا.'));
+ if(t.cur==='alert')b=card('مدد التنبيه',`<div class="grid g3">${fld('قبل انتهاء الوثائق (يوم)',inp('30'))}${fld('قبل نهاية التجربة (يوم)',inp('30'))}${fld('قبل انتهاء العقد المحدد (يوم)',inp('60'))}${fld('بدء تقييم التجربة قبل نهايتها (يوم)',inp('14'))}</div>`+own);
+ if(t.cur==='cal')b=card('تقويم العمل',tbl(['الدولة','العطلة الأسبوعية','ساعات اليوم','العطلات الرسمية'],[['مصر','الجمعة والسبت','8','<a href="#shifts">التقويم السنوي</a>'],['السعودية','الجمعة والسبت','8','<a href="#shifts">التقويم السنوي</a>']])+why('في النظام المستقل العطلة الأسبوعية بتتحدد هنا لكل دولة مباشرة، وكل وردية ممكن يكون لها عطلة مختلفة.'));
+ if(t.cur==='att')b=card('وسيلة الحضور',`<p class="sm mut" style="margin-top:0">قرار معلق. البروتوتايب يعرض الخيارات كإعداد لكل موظف أو إدارة:</p>${tbl(['الوضع','طريقة التسجيل','التحقق'],[['في المكتب','الويب أو الهاتف','الموقع داخل نطاق الفرع، أو شبكة المكتب'],['عن بُعد','الويب أو الهاتف','بدون موقع؛ سجل الساعات دليل العمل'],['هجين','يختار يوميًا','حسب اختيار اليوم'],['جهاز بصمة','استيراد ملف أو واجهة','مطابقة كود الموظف (تحسين لاحق)']])}${fld('هامش السماح بين الحضور وساعات العمل (ساعة/يوم)',inp('1'))}`+own);
+ if(t.cur==='pay')b=card('إعدادات الرواتب حسب الدولة',tbl(['البند','مصر','السعودية'],[['التأمينات الاجتماعية','حصة الموظف 11% · صاحب العمل 18.75% (أمثلة)','GOSI حصة الموظف 9.75% (أمثلة)'],['نهاية الخدمة','حسب قانون العمل المصري','نصف شهر لأول 5 سنوات ثم شهر · نسبة حسب سبب الانتهاء'],['معامل العمل الإضافي','1.35 نهاري (مثال)','1.5 (مثال)'],['ملف التحويل','صيغة البنك المعتمدة','حماية الأجور (WPS)'],['تاريخ إقفال المدخلات','يوم 25','يوم 25']])+box('warn','الأرقام أمثلة للتصميم فقط، والقيم الفعلية تعتمدها المالية.'));
+ if(t.cur==='ret')b=card('الاحتفاظ بالبيانات',`<div class="grid g3">${fld('مدة الاحتفاظ بعد انتهاء الخدمة',inp('10 سنوات'))}${fld('بعدها',sel(['إخفاء الهوية','أرشفة']))}</div>`+own);
+ return page('إعدادات الموارد البشرية','ش26','')+t.html+b};
+
+/* ============ ش27 وش28 انتهاء الخدمة ============ */
+V.offboarding=()=>{const O=S.ob;const cases=[{id:'OFF-07',e:'EMP-0018',ty:'استقالة',at:'01/12/2026',last:'31/12/2026',st:O.last?'انتهت الخدمة والإخلاء غير مكتمل':'إخلاء جارٍ'},{id:'OFF-05',e:'EMP-0011',ty:'إنهاء',at:'01/09/2026',last:'30/09/2026',st:'مغلق'}];
+ const clrN=Object.values(O.clr).filter(Boolean).length;const pct=Math.round(clrN/5*100);
+ if(O.sel){const c=cases.find(x=>x.id===O.sel),e=emp(c.e);const t=tabs('off',[['det','تفاصيل المغادرة'],['ho','تسليم العمل'],['clr','الإخلاء'],['set','التسوية'],['close','الإغلاق'],['exit','مقابلة المغادرة']]);
+  const states=['طلب مقدم','قيد مراجعة','مغادرة معتمدة','إخلاء جارٍ','جاهز للإغلاق','مغلق'];const si=c.id==='OFF-05'?5:(clrN===5?4:3);
+  let b='';
+  if(t.cur==='det')b=card('',`<div class="grid g3">${fld('النوع',inp(c.ty,'disabled'))}${fld('السبب',inp('فرصة عمل أخرى','disabled'))}${fld('تاريخ التقديم',inp(c.at,'disabled'))}${fld('مدة الإخطار',inp('30 يومًا','disabled'))}${fld('آخر يوم مقترح',inp('04/01/2027','disabled'))}${fld('آخر يوم معتمد',inp(c.last,'disabled'),'يختلف عن المقترح بقرار المدير')}</div>`);
+  if(t.cur==='ho')b=card('تسليم العمل',S.done?`${tbl(['المسؤولية','النوع','البديل','النتيجة'],[['واجهة برمجة المدفوعات','مهمة · بوابة العملاء',sel(['اختر','نور الهدى','حسام رمضان','باسم وليد'],O.ho.a||'','data-ho="a"'),O.ho.a?B('ستُنقل','bb'):B('بدون بديل','br')],['ترحيل قاعدة البيانات','مهمة · تطبيق المتجر',sel(['اختر','نور الهدى','حسام رمضان','باسم وليد'],O.ho.b||'','data-ho="b"'),O.ho.b?B('ستُنقل','bb'):B('بدون بديل','br')],['عضو فريق مشروع حملة الرياض','مشروع','—',B('يُزال من الفريق','bx')]])}<div class="row" style="margin-top:12px">${btn('نقل المسؤوليات','toast',`data-m="نُقلت المسؤوليات المحددة. كل بند يعرض نتيجته." ${O.ho.a&&O.ho.b?'':'disabled'}`,'g')}</div>`:noDone('معاينة المهام والمشروعات المسندة ونقلها')+`<div style="height:10px"></div>${tbl(['المسؤولية','البديل','الحالة'],[['متابعة تكامل بوابة الدفع','نور الهدى',B('مسلّمة','bg')],['توثيق خدمات الخلفية','حسام رمضان',B('جارية','ba')]])}`,S.done?DNB():'');
+  if(t.cur==='clr'){const L=[['it','تقنية المعلومات','تسليم الحسابات وإيقاف الوصول','هشام فؤاد'],['hr','الموارد البشرية','استلام الوثائق والبطاقة','سلمى أشرف'],['mgr','المدير المباشر','اكتمال تسليم العمل','كريم حسن'],['fin','المالية','تسوية السلف والعهد المالية','مصطفى كمال'],['assets','العهد','استرداد الحاسب المحمول SN-55102','هشام فؤاد']];
+   b=card(`الإخلاء · ${pct}%`,`<div class="bar" style="margin-bottom:12px"><i style="width:${pct}%"></i></div>`+tbl(['الجهة','البند','المسؤول','الموعد','الحالة'],L.map(l=>[l[1],l[2],l[3],'<span class="num">30/12/2026</span>',l[0]==='assets'&&!O.asset?`${B('عهدة غير مستردة','br')} <button class="lnk" data-act="obasset">تسجيل الاسترداد</button>`:chk(O.clr[l[0]]?'مكتمل':'لم يكتمل',O.clr[l[0]],`data-clr="${l[0]}"`)]))+`<div class="row" style="margin-top:12px">${btn('إكمال الإخلاء','toast',`data-m="اكتمل الإخلاء. الملف جاهز للإغلاق." ${clrN<5?'disabled':''}`,'g')}${!O.asset?'<span class="sm mut">ممنوع إكمال الإخلاء مع وجود عهدة غير مستردة.</span>':''}</div>`)}
+  if(t.cur==='set')b=card('التسوية النهائية',!canSal()?box('lock','عرض التسوية مفصلًا للمخول فقط.'):S.phase<2?box('inf','<b>الرواتب غير مفعّلة في هذه المرحلة.</b> تُحال التسوية للمالية مع مرفق، ولا تُعرض مبالغ محسوبة وهميًا.'):tbl(['البند',['المبلغ','n'],'المصدر'],[['راتب ديسمبر (31 يومًا)',fmt(14000),'الحزمة'],['رصيد إجازات 7 أيام',fmt(14000/30*7),'الأرصدة'],['مكافأة نهاية الخدمة',fmt(14000*0.5*3.4/3),'3.4 سنوات · استقالة: الثلث (قاعدة السعودية في الإعدادات)'],['استرداد سلف','-0','لا توجد'],['<b>الصافي</b>',`<b>${fmt(14000+14000/30*7+14000*0.5*3.4/3)} ر.س</b>`,'']]));
+  if(t.cur==='close')b=card('الإغلاق',`<div class="list"><div><span>اكتمال الإخلاء</span>${clrN===5?B('مكتمل','bg'):B(pct+'%','ba')}</div><div><span>آخر يوم عمل</span><b>${c.last}</b></div><div><span>حالة الدخول للنظام</span>${O.last?B('موقوف تلقائيًا في آخر يوم','br'):B('مفعّل حتى آخر يوم','bg')}</div></div>
+   ${O.last&&clrN<5?box('err','<b>انتهت الخدمة والإخلاء غير مكتمل.</b> إيقاف الدخول تم في موعده ولم يتأجل بسبب الإخلاء. الحالة مُصعّدة للموارد البشرية.'):''}
+   <div class="row" style="margin-top:12px">${O.last?'':btn('(محاكاة) الوصول لآخر يوم عمل','oblast','','s')}${btn('إغلاق الملف','toast',`data-m="أُغلق الملف. انتهاء الخدمة ليس حذفًا؛ السجل التاريخي باقٍ." ${clrN<5?'disabled':''}`,'g')}</div>${S.done?box('dn','بعد الربط: إيقاف حساب Done يتم في نفس اللحظة، والسجلات التاريخية في المشروعات تحتفظ باسم الموظف.'):''}`);
+  if(t.cur==='exit')b=card('مقابلة المغادرة (اختيارية)',`<div class="grid g2">${fld('أسباب المغادرة',sel(['فرصة أفضل','الراتب','بيئة العمل','أخرى']))}${fld('هل تنصح بالعمل معنا؟',sel(['نعم','ربما','لا']))}</div>${fld('ملاحظات سرية',ta())}<p class="sm mut">الملاحظات السرية منفصلة عن بنود الإخلاء العامة.</p>`);
+  return page(`ملف المغادرة · ${e.n}`,'ش28',`${c.ty} · آخر يوم ${c.last}`,btn('رجوع للقائمة','obsel','data-v=""','s'))+steps(states,si)+t.html+b}
+ return page('انتهاء الخدمة والإخلاء','ش27','',btn('حالة جديدة','toast','data-m="(محاكاة) نموذج استقالة أو إنهاء"'))+card('',tbl(['الموظف','الكود','الإدارة','النوع','التقديم','آخر يوم','حالة الإخلاء','الاكتمال',''],cases.map(c=>{const e=emp(c.e);return [who(e.n),`<span class="num">${e.c}</span>`,dept(e.d).n,c.ty,`<span class="num">${c.at}</span>`,`<span class="num">${c.last}</span>`,B(c.st,c.st==='مغلق'?'bx':c.st.startsWith('انتهت')?'br':'ba'),c.id==='OFF-05'?'100%':pct+'%',btn('فتح','obsel',`data-v="${c.id}"`,'s sm')]})))};
+
+/* ============ ش29 وش30 الورديات والعطلات ============ */
+V.shifts=()=>{const t=tabs('sh',[['sh','الورديات'],['as','إسناد الورديات'],['hol','العطلات الرسمية'],['pol','سياسة التسجيل']]);let b='';
+ if(t.cur==='sh')b=card('',tbl(['الوردية','النوع','البداية','النهاية','الاستراحة','السماح','العطلة الأسبوعية'],[['الصباحية – القاهرة','ثابتة','09:00','17:00','60 د','15 د','الجمعة والسبت'],['المرنة','مرنة (8 ساعات بين 07:00 و 19:00)','—','—','60 د','—','الجمعة والسبت'],['الرياض','ثابتة','08:00','16:00','60 د','10 د','الجمعة والسبت'],['الليلية – الدعم','ثابتة · ليلية','22:00','06:00 (اليوم التالي)','30 د','10 د','الخميس والجمعة']]),btn('وردية جديدة','toast','data-m="(محاكاة) نموذج وردية"','sm'))+why('الوردية اللي بتعدي نص الليل بتعرض «اليوم التالي» بوضوح، ومفيش مدة سالبة.');
+ if(t.cur==='as')b=card('',tbl(['الموظف أو الإدارة','الوردية','من','إلى','ملاحظة'],[['إدارة البرمجة','المرنة','01/01/2026','—',''],['فرع الرياض','الرياض','01/01/2026','—',''],['حسام رمضان','الصباحية – القاهرة','01/12/2026','31/12/2026',B('يتعارض مع إسناد الإدارة','ba')],['باسم وليد','—','—','—',B('موظف جديد بدون وردية','br')]]))+why('أولوية إسناد الموظف على إسناد الإدارة قرار سياسة.');
+ if(t.cur==='hol')b=card('',`<div class="row" style="margin-bottom:10px">${sel(['2027','2026'])}</div>`+tbl(['العطلة','من','إلى','الدولة'],HOL.map(h=>[h.n,fd(h.d),fd(h.e||h.d),h.co])),btn('إضافة عطلة','toast','data-m="(محاكاة) نموذج عطلة"','sm'))+why('عطلة مصر لا تنطبق على موظفي السعودية، والعكس.');
+ if(t.cur==='pol')b=card('سياسة التسجيل',`<div class="grid g2">${chk('اشتراط الموقع داخل نطاق الفرع',true)}${chk('اشتراط شبكة المكتب',false)}${chk('السماح بالتسجيل عن بُعد لموظفين محددين',true)}${chk('استيراد حركات أجهزة البصمة',false)}</div><p class="sm mut">لا تُفرض كل الوسائل معًا من غير سياسة.</p>`);
+ return page('الورديات والعطلات','ش29 و30','')+t.html+b};
+
+/* ============ ش31 لوحة الحضور ============ */
+V.attendance=()=>{const R=[['أحمد سامي','المرنة','09:12','—','—','1 س 05 د','—','حاضر','bg','web'],['نور الهدى','المرنة','09:40','—','—','0','—','حاضر','bg','web'],['حسام رمضان','الصباحية','09:31','—','—','16 د','—','متأخر','ba','web'],['منى علي','—','—','—','—','—','—','إجازة','bb',''],['هاني جمال','الرياض','08:02','—','—','0','—','حاضر','bg','web'],['عمر فاروق','الرياض','—','—','—','—','—','غائب','br',''],['كريم حسن','المرنة','08:55','—','—','0','—','حاضر','bg','web'],['ليلى إبراهيم','المرنة','09:05','13:00','—','4 س','—','انصراف مبكر','ba','web'],['سارة محمود','المرنة','08:50','—','—','0','—','بصمة ناقصة','bp','web']];
+ const sc=scopeEmps().map(e=>e.n);const L=R.filter(r=>sc.includes(r[0]));
+ return page('لوحة الحضور اليومية','ش31','الأحد 06/12/2026',btn('استيراد حركات','toast','data-m="الاستيراد تحسين لاحق: مصدر، فترة، معاينة، مطابقة، كشف تكرار، نتيجة."','s'))+
+ `<div class="card" style="margin-bottom:14px"><div class="grid g6">${fld('اليوم',inp('2026-12-06','type="date"'))}${fld('الإدارة',sel(['الكل',...DEPT.map(d=>d.n)]))}${fld('الموقع',sel(['الكل',...LOCS.map(l=>l.n)]))}${fld('الوردية',sel(['الكل','المرنة','الصباحية','الرياض']))}${fld('الحالة',sel(['الكل','حاضر','غائب','متأخر','انصراف مبكر','إجازة','عطلة','بصمة ناقصة']))}</div></div>`+
+ `<div class="split"><div class="b">${card('',tbl(['الموظف','الوردية','أول حضور','آخر انصراف','الإضافي المعتمد','التأخير/المبكر','الحالة'],L.map(r=>({a:`class="click ${S.day===r[0]?'on':''}" data-act="day" data-v="${r[0]}"`,c:[r[0],r[1],`<span class="num">${r[2]}</span>`,`<span class="num">${r[3]}</span>`,r[6],r[5],B(r[7],r[8])]}))))}</div>
+ <div class="a">${S.day?card('تفاصيل اليوم: '+S.day,`<h3>الحركات الخام</h3>${tbl(['الوقت','النوع','المصدر'],[['09:12','حضور','الويب · داخل نطاق المقر'],...(S.day==='سارة محمود'?[]:[])])}<h3 style="margin-top:12px">النتيجة المعتمدة</h3><p class="sm">${S.day==='سارة محمود'?'بصمة ناقصة: لا يوجد انصراف. لا تُعتبر غيابًا قبل تطبيق السياسة. الإجراء: طلب تصحيح.':'حاضر · قيد المعالجة حتى نهاية الوردية'}</p><p class="sm mut">الحركة الخام لا يمحوها مستخدم غير مخول.</p>`):card('','<div class="empty">اختر موظفًا لعرض حركات اليوم</div>')}</div></div>`};
+
+/* ============ ش32 تسجيل الحضور ============ */
+V.checkin=()=>{const C=S.ci;let body='';
+ if(C.st==='idle')body=`<p class="mut sm" style="text-align:center">الأحد 06/12/2026 · الوردية المرنة · المقر الرئيسي</p><div class="punch">--:--</div><p style="text-align:center">${B('لم تسجل حضورك اليوم','bx')}</p>${btn('تسجيل الحضور','ci','data-v="explain"','big')}`;
+ if(C.st==='explain')body=`<h3>نحتاج موقعك للتحقق</h3><p class="sm">سياسة الحضور تشترط أن تكون داخل نطاق المقر (150 مترًا). نستخدم الموقع لحظة التسجيل فقط.</p>${btn('متابعة وطلب الإذن','ci','data-v="ask"','big')}<p class="sm mut" style="text-align:center">أو <button class="lnk" data-act="ci" data-v="idle">رجوع</button></p>`;
+ if(C.st==='ask')body=`<div class="box inf"><b>المتصفح يطلب الإذن بالموقع</b><div class="sm">محاكاة: اختر النتيجة</div></div><div class="stack" style="margin-top:12px">${btn('السماح · داخل النطاق','ci','data-v="in"','g')}${btn('رفض الإذن','ci','data-v="denied"','r')}${btn('السماح · خارج النطاق','ci','data-v="out"','s')}${btn('تعذر تحديد الموقع','ci','data-v="fail"','s')}${btn('لا يوجد اتصال','ci','data-v="offline"','s')}</div>`;
+ if(C.st==='denied')body=box('err','<b>لم يُسجّل حضورك.</b> رفضت إذن الموقع، والسياسة تشترطه.')+`<div class="stack" style="margin-top:12px"><p class="sm">لتسجيل الحضور: فعّل إذن الموقع من إعدادات المتصفح ثم أعد المحاولة، أو قدّم طلب تصحيح.</p>${btn('إعادة المحاولة','ci','data-v="ask"','big')}${go('تقديم طلب تصحيح','correction','s')}</div>`;
+ if(C.st==='out')body=box('warn','<b>لم يُسجّل حضورك.</b> موقعك على بعد 2.3 كم من المقر، خارج النطاق المسموح.')+`<div class="stack" style="margin-top:12px">${btn('إعادة المحاولة','ci','data-v="ask"','big')}${go('تقديم طلب تصحيح','correction','s')}</div>`;
+ if(C.st==='fail')body=box('warn','<b>تعذر تحديد موقعك.</b> لم يُسجّل الحضور.')+`<div class="stack" style="margin-top:12px">${btn('إعادة المحاولة','ci','data-v="ask"','big')}</div>`;
+ if(C.st==='offline')body=box('err','<b>لا يوجد اتصال.</b> لم يُسجّل الحضور. التسجيل دون اتصال ثم المزامنة ليس ميزة مؤكدة.')+`<div class="stack" style="margin-top:12px">${btn('إعادة المحاولة','ci','data-v="ask"','big')}</div>`;
+ if(C.st==='in')body=`<p class="mut sm" style="text-align:center">الأحد 06/12/2026 · داخل نطاق المقر</p><div class="punch">${C.in}</div>${box('ok',`<b>تم تسجيل حضورك ${C.in}</b> (وقت الخادم). رقم الحركة: P-88213.`)}<div style="height:12px"></div>${btn('تسجيل الانصراف','ci','data-v="outdone"','big')}`;
+ if(C.st==='done')body=`<div class="punch">${C.in} ← ${C.out}</div>${box('ok',`<b>تم تسجيل انصرافك ${C.out}.</b> مدة اليوم ستُحسب بعد المعالجة.`)}<p class="sm mut" style="text-align:center"><button class="lnk" data-act="ci" data-v="idle">إعادة المحاكاة</button></p>`;
+ return page('تسجيل الحضور','ش32','تصميم للهاتف أولًا: إجراء واحد واضح، ووقت وحالة نصية.')+`<div class="grid g2"><div class="phone"><div class="stack">${body}</div></div><div class="stack">${card('طريقتك في الحضور',`<div class="list"><div><span>الوضع</span><b>في المكتب</b></div><div><span>التحقق</span><b>الموقع داخل نطاق المقر</b></div></div><p class="sm mut">وسيلة الحضور قرار معلق. الأوضاع المقترحة في <a href="#settings">الإعدادات ← الحضور</a>.</p>`)}${why('لا توحي الشاشة بنجاح تسجيل لم يُحفظ، ولا تعتمد على لون الزر وحده. كل حالة فشل لها خطوة معالجة.')}</div></div>`};
+
+/* ============ ش33 التصحيح ============ */
+V.correction=()=>page('تصحيح الحضور','ش33','يقدمه الموظف، ويعتمده المدير من صندوق الموافقات.')+(S.cor.done?box('ok','<b>قُدّم طلب التصحيح AT-0315.</b> المعتمد الحالي: المدير المباشر. يظل التصحيح غير نهائي حتى الاعتماد. <button class="lnk" data-act="cordone" data-v="0">طلب آخر</button>'):
+ `<div class="split"><div class="b">${card('',`<div class="grid g2">${fld('اليوم',inp('2026-12-03','type="date"'),'',true)}${fld('نوع التصحيح',sel(['انصراف مفقود','حضور مفقود','تعديل وقت','سبب آخر معتمد']),'',true)}${fld('الوقت المطلوب',inp('17:20','type="time"'),'للوردية الليلية: حدد اليوم التالي',true)}${fld('السبب',inp('','placeholder="نسيت تسجيل الانصراف"'),'',true)}${fld('المرفق',`<button class="btn s" data-act="toast" data-m="(محاكاة) رُفع المرفق">رفع</button>`,'مشروط')}</div><hr><h3>السجل الحالي</h3><p class="sm">حضور 09:05 · انصراف: لا يوجد · الحالة: بصمة ناقصة</p>`)}</div>
+ <div class="a">${card('مقارنة قبل وبعد',`<div class="cmp"><div class="hd">البيان</div><div class="hd">قبل</div><div class="hd">بعد (متوقع)</div><div>الانصراف</div><div>—</div><div class="chg">17:20</div><div>الساعات</div><div>غير محسوبة</div><div class="chg">8 س 15 د</div><div>الحالة</div><div>بصمة ناقصة</div><div class="chg">حاضر</div></div>${box('inf','لو اليوم داخل راتب منشور، يظهر الأثر كتسوية في الدورة التالية.')}<div style="height:10px"></div>${btn('تقديم الطلب','cordone','data-v="1"','g')}`)}</div></div>`);
+
+/* ============ ش34 العمل الإضافي ============ */
+V.overtime=()=>page('العمل الإضافي','ش34','الفرق بين «ساعات إضافية مسجلة» من الحضور و«عمل إضافي معتمد» يدخل الرواتب.')+`<div class="split"><div class="a">${card('طلب عمل إضافي',S.ot.done?box('ok','قُدّم الطلب OT-0123 · عند المدير المباشر. <button class="lnk" data-act="otdone" data-v="0">طلب آخر</button>'):`<div class="stack">${fld('الموظف',inp(me().n,'disabled'))}${fld('التاريخ',inp('2026-12-05','type="date"'),'',true)}${fld('الساعات',inp('3','type="number"'),'',true)}${fld('المشروع أو مركز التكلفة',sel(PROJ.map(p=>p.n)))}${fld('السبب',inp(),'',true)}${btn('تقديم','otdone','data-v="1"','g')}</div>`)}</div>
+ <div class="b">${card('السجل',tbl(['التاريخ','الموظف','مسجلة من الحضور','معتمدة','الحالة'],[['02/12/2026','أحمد سامي','3 س 10 د','—',B('قيد الموافقة','ba')],['25/11/2026','أحمد سامي','2 س','2 س',B('معتمد · دخل رواتب نوفمبر','bg')],['24/11/2026','حسام رمضان','1 س 30 د','—',B('مسجلة بدون طلب','bx')]]))}${why('معامل الأجر وحدود الساعات سياسات معلقة، ومش قيم بيختارها المصمم.')}</div></div>`;
+
+/* ============ ش35 سجلات الساعات ============ */
+V.timesheets=()=>{const T=S.ts;const days=['الأحد 29/11','الإثنين 30/11','الثلاثاء 01/12','الأربعاء 02/12','الخميس 03/12'];
+ const L=[{p:'بوابة العملاء',pm:'مها رشدي',t:'ربط صفحة الدفع الإلكتروني',h:[4,4,3,0,0]},{p:'بوابة العملاء',pm:'مها رشدي',t:'تقارير العملاء',h:[0,0,2,4,3]},{p:'تطبيق المتجر',pm:'كريم حسن',t:'شاشة سلة المشتريات',h:[4,4,3,0,1]}];
+ const att=[8,8,8,8,8];const pmView=S.role==='pm';const lines=pmView?L.filter(l=>l.pm===PERSONA()):L;
+ const stN={draft:'مسودة',sub:'مقدم',ok:'معتمد',ret:'معاد للتعديل'}[T.st];
+ const val=(li,di)=>S.done?L[li].h[di]:(T.man[li+'-'+di]??L[li].h[di]);
+ const sumDay=di=>lines.reduce((a,l)=>a+val(L.indexOf(l),di),0);const tot=days.reduce((a,_,i)=>a+sumDay(i),0);const attT=att.reduce((a,b)=>a+b,0);
+ const ed=!S.done&&S.role==='emp'&&['draft','ret'].includes(T.st);
+ const projSt=p=>p==='بوابة العملاء'?(T.pm==='a'?B('اعتمدها مدير المشروع','bg'):B('بانتظار مدير المشروع','ba')):B('لا يتطلب اعتماد مشروع','bx');
+ return page('سجلات الساعات','ش35',`${pmView?'بنود مشروعك فقط · ':''}أحمد سامي · أسبوع 29/11 – 03/12/2026`,`${B(stN,{draft:'bx',sub:'ba',ok:'bg',ret:'br'}[T.st])}`)+
+ `<div class="stack">${S.done?box('dn','<b>الساعات مجلوبة من مهام Done.</b> لا تُدخل مرة ثانية ولا تُعدّل من مكانين.'):box('dn','<b>قبل الربط:</b> الموظف بيدخل ساعاته يدويًا لكل مشروع. بعد الربط بتتملي تلقائيًا من مهام Done. شغّل المعاينة فوق عشان تشوف الفرق.')}
+ ${T.st==='ret'?box('err',`<b>أُعيد السجل للتعديل.</b> السبب: ${T.mgrNote||'راجع ساعات الأربعاء'}`):''}
+ ${card('بنود العمل',`<div class="scroll"><table><thead><tr><th>المشروع</th><th>المهمة</th>${days.map(d=>`<th class="n">${d}</th>`).join('')}<th class="n">المجموع</th>${pmView?'':'<th>حالة المشروع</th>'}</tr></thead><tbody>
+ ${lines.map(l=>{const li=L.indexOf(l);return `<tr><td>${l.p}</td><td>${l.t}</td>${l.h.map((_,di)=>`<td class="n">${ed?`<input class="inp" value="${val(li,di)}" data-tsm="${li}-${di}" aria-label="${l.t} ${days[di]}">`:val(li,di)}</td>`).join('')}<td class="n"><b>${days.reduce((a,_,di)=>a+val(li,di),0)}</b></td>${pmView?'':`<td>${projSt(l.p)}</td>`}</tr>`}).join('')}
+ <tr><td colspan="2"><b>مجموع ساعات ${pmView?'المشروع':'المهام'}</b></td>${days.map((_,i)=>`<td class="n"><b>${sumDay(i)}</b></td>`).join('')}<td class="n"><b>${tot}</b></td>${pmView?'':'<td></td>'}</tr></tbody></table></div>`,S.done?DNB():B('إدخال يدوي','bx'))}
+ ${pmView?box('lock','كمدير مشروع، تشوف بنود «بوابة العملاء» بس. بنود المشروعات التانية وراتب الموظف مش ظاهرين.'):card('مقارنة الحضور',S.phase>=2?`<div class="scroll"><table><thead><tr><th></th>${days.map(d=>`<th class="n">${d}</th>`).join('')}<th class="n">المجموع</th></tr></thead><tbody><tr><td>ساعات الحضور</td>${att.map(a=>`<td class="n">${a}</td>`).join('')}<td class="n">${attT}</td></tr><tr><td>ساعات المهام</td>${days.map((_,i)=>`<td class="n">${sumDay(i)}</td>`).join('')}<td class="n">${tot}</td></tr><tr><td><b>الفرق</b></td>${days.map((_,i)=>`<td class="n">${att[i]-sumDay(i)}</td>`).join('')}<td class="n"><b>${attT-tot}</b></td></tr></tbody></table></div><p class="sm mut">الفرق ${attT-tot} ساعات بين الجهد المسجل والحضور. ده مش استقطاع مالي تلقائي. ${days.some((_,i)=>sumDay(i)>att[i]+1)?'<b style="color:var(--red)">يوجد تجاوز لهامش السماح (1 ساعة/يوم): يحتاج سببًا أو استثناء موثقًا من المدير.</b>':'لا يوجد تجاوز لهامش السماح (1 ساعة/يوم).'}</p>`:'')}
+ ${card('سجل القرار',`<div class="tl"><div><b>أُنشئ السجل ${S.done?'من مهام Done':'كمسودة'}</b><div class="sm mut">29/11/2026</div></div>${T.st!=='draft'?'<div><b>قدّمه أحمد سامي</b><div class="sm mut">03/12/2026 18:00</div></div>':''}${T.pm==='a'?'<div><b>اعتمدت مها رشدي بنود بوابة العملاء</b><div class="sm mut">04/12/2026</div></div>':''}${T.st==='ok'?'<div><b>اعتمده كريم حسن</b><div class="sm mut">04/12/2026</div></div>':''}${T.st==='ret'?'<div><b>أعاده كريم حسن للتعديل</b><div class="sm mut">04/12/2026</div></div>':''}</div>`)}
+ <div class="row">${S.role==='emp'&&['draft','ret'].includes(T.st)?btn('تقديم السجل','ts','data-v="sub"','g'):''}
+ ${S.role==='mgr'&&T.st==='sub'?btn('اعتماد السجل','ts','data-v="ok"','g')+btn('إعادة للتعديل','ts','data-v="ret"','r'):''}
+ ${pmView&&T.st==='sub'&&T.pm!=='a'?btn('اعتماد بنود مشروعي','ts','data-v="pm"','g'):''}
+ ${S.role==='emp'&&T.st==='sub'?box('inf','السجل مقدم وبانتظار الاعتماد. جرّب الدور «مدير المشروع» ثم «المدير المباشر».'):''}
+ ${S.role==='mgr'&&T.st==='draft'?box('inf','السجل لسه مسودة عند الموظف. جرّب الدور «الموظف» وقدّمه.'):''}</div>
+ ${T.st==='ok'&&T.pm!=='a'?box('warn','اعتمد المدير المباشر السجل، لكن بنود «بوابة العملاء» لسه بانتظار مدير المشروع. مش هنوصف الـ 32 ساعة بأنها معتمدة بالكامل.'):''}</div>`};
+
+/* ============ ش36 مكونات الأجر ============ */
+V['pay-components']=()=>page('مكونات الأجر','ش36','')+`<div class="split"><div class="b">${card('',tbl(['المكون','النوع','الحساب','خاضع للضريبة','خاضع للتأمين','الحالة'],[['الراتب الأساسي','استحقاق','ثابت','نعم','نعم',B('نشط','bg')],['بدل سكن','استحقاق','25% من الأساسي (السعودية)','—','نعم',B('نشط','bg')],['بدل مواصلات','استحقاق','ثابت','نعم','لا',B('نشط','bg')],['عمل إضافي','استحقاق','بالساعة × المعامل','نعم','لا',B('نشط','bg')],['التأمينات الاجتماعية','استقطاع','% من الأجر التأميني','—','—',B('نشط','bg')],['غياب أو إجازة بدون أجر','استقطاع','باليوم','—','—',B('نشط','bg')],['قسط سلفة','استقطاع','حسب الجدول','—','—',B('نشط','bg')]]))}</div>
+ <div class="a">${card('تحرير: عمل إضافي',`<div class="stack">${fld('الاسم',inp('عمل إضافي'))}${fld('النوع',sel(['استحقاق','استقطاع']))}${fld('طريقة الحساب',sel(['ثابت','نسبة من الأساسي','باليوم','بالساعة'],'بالساعة'))}${fld('المعادلة',inp('(الأساسي ÷ 240) × الساعات × المعامل'),'بلغة الأعمال')}${box('inf','<b>مثال:</b> أساسي 15,000 ÷ 240 × 3 ساعات × 1.35 = 253 ج.م')}${chk('خاضع للضريبة',true)}${chk('خاضع للتأمين',false)}${btn('حفظ','toast','data-m="حُفظ المكون"','g')}</div>`)}${box('warn','لا تُثبت قوانين دولة أو معادلات قبل اعتمادها.')}</div></div>`;
+
+/* ============ ش37 حزم الموظفين ============ */
+V.packages=()=>{const e=emp(S.pkg);const cur=CUR[e.co];
+ return page('حزم الموظفين وتكلفة الساعة','ش37','')+`<div class="card" style="margin-bottom:14px">${fld('الموظف',sel(EMP.filter(x=>x.st!=='انتهت خدمته').map(x=>[x.c,x.n+' · '+x.co]),S.pkg,'data-ch="pkg"'))}</div>
+ <div class="grid g2">${card('الحزمة الحالية · سارية من 01/07/2025',tbl(['المكون',['المبلغ','n']],[['الأساسي',fmt(e.b)],[e.co==='السعودية'?'بدل سكن':'بدلات',fmt(e.a)],['<b>إجمالي الاستحقاقات</b>',`<b>${fmt(e.b+e.a)}</b>`],['التأمينات (استقطاع دوري)',`-${fmt((e.b+e.a)*(e.co==='مصر'?0.11:0.0975))}`]])+`<p class="sm mut">العملة: ${cur}</p>`,btn('تعديل الحزمة','tab','data-k="pkg" data-v="edit"','sm'))}
+ ${card('تكلفة الساعة (للمشروعات)',`<div class="kpi">${fmt(e.rate)} ${cur}</div><div class="kl">سارية من 01/07/2025</div><p class="sm mut">جزء منفصل عن الراتب. من يراه ويعدّله صلاحية مستقلة. مدير المشروع يشوف إجمالي تكلفة مشروعه فقط، من غير المعدل.</p>`,btn('تعديل المعدل','toast','data-m="(محاكاة) تعديل معدل التكلفة بتاريخ سريان"','s sm'))}</div>
+ ${S.tabs.pkg==='edit'?'<div style="height:14px"></div>'+card('تعديل الحزمة',`<div class="cmp"><div class="hd">المكون</div><div class="hd">الحالية</div><div class="hd">الجديدة</div><div>الأساسي</div><div>${fmt(e.b)}</div><div class="chg">${fmt(e.b*1.1)}</div><div>البدلات</div><div>${fmt(e.a)}</div><div>${fmt(e.a)}</div></div><div class="grid g3" style="margin-top:12px">${fld('تاريخ السريان',inp('2027-01-01','type="date"'),'',true)}${fld('السبب',inp('زيادة سنوية'),'',true)}</div>${box('warn','الأثر الرجعي ونطاق الدرجة يحتاجان سياسة.')}<div class="row" style="margin-top:12px">${btn('حفظ','tab','data-k="pkg" data-v=""','g')}${btn('إلغاء','tab','data-k="pkg" data-v=""','s')}</div>`):''}
+ <div style="height:14px"></div>${card('سجل الحزم',`<div class="tl"><div><b>01/07/2025</b><div class="sm mut">الأساسي ${fmt(e.b)} · ترقية</div></div><div><b>${e.h}</b><div class="sm mut">الحزمة الأولى عند التعيين</div></div></div>`)}`};
+
+/* ============ ش38 القروض ============ */
+V.loans=()=>{const L=[{id:'L-028',e:'EMP-0044',amt:6000,cur:'ج.م',at:'15/10/2026',st:'قيد الاستقطاع',rem:4000,n:6},{id:'L-031',e:'EMP-0021',amt:3000,cur:'ر.س',at:'02/12/2026',st:S.reqs.find(r=>r.id==='RQ-2214')?.st==='a'?'معتمد':'مطلوب',rem:3000,n:3},{id:'L-019',e:'EMP-0016',amt:5000,cur:'ج.م',at:'01/02/2026',st:'مغلق',rem:0,n:5}];
+ const l=L.find(x=>x.id===S.loan);const per=l.amt/l.n;
+ return page('القروض والسلف','ش38','الفصل بين «مطلوب» و«معتمد» و«مصروف» و«قيد الاستقطاع» و«مغلق».')+`<div class="split"><div class="b">${card('',tbl(['الرقم','المستفيد',['المبلغ','n'],'تاريخ الطلب','الحالة',['المتبقي','n']],L.map(x=>({a:`class="click ${x.id===S.loan?'on':''}" data-act="loan" data-v="${x.id}"`,c:[x.id,emp(x.e).n,`${fmt(x.amt)} ${x.cur}`,x.at,B(x.st,{'قيد الاستقطاع':'bb','مطلوب':'ba','معتمد':'bg','مغلق':'bx'}[x.st]),`${fmt(x.rem)} ${x.cur}`]}))))}</div>
+ <div class="a">${card('جدول '+l.id,`<div class="list sm"><div><span>المعتمد</span><b>${fmt(l.amt)} ${l.cur}</b></div><div><span>تاريخ الصرف</span><b>${l.st==='مطلوب'?'—':'20/10/2026'}</b></div><div><span>بداية الاستقطاع</span><b>${l.st==='مطلوب'?'—':'نوفمبر 2026'}</b></div></div>`+tbl(['القسط','الاستحقاق','الحالة'],Array.from({length:l.n},(_,i)=>[`${fmt(per)} ${l.cur}`,['11/2026','12/2026','01/2027','02/2027','03/2027','04/2027'][i],l.id==='L-028'?(i<2?B('مستقطع','bg'):i===2?B('في دورة ديسمبر','bb'):B('مجدول','bx')):l.st==='مغلق'?B('مستقطع','bg'):B('مجدول','bx')]))+`<div class="row" style="margin-top:12px">${btn('تسديد مبكر','toast','data-m="(محاكاة) تسديد مبكر مع سبب وأثر ظاهر"','s sm')}${btn('تأجيل قسط','toast','data-m="(محاكاة) تأجيل قسط مع سبب"','s sm')}</div>`)}${why('الصرف قد يتم خارج النظام؛ الحالة لا تتحول «مصروف» بمجرد الاعتماد. القسط اللي متخصمش لعدم كفاية الراتب لا يُعرض كمدفوع.')}</div></div>`};
+
+/* ============ ش39 وش40 الرواتب ============ */
+function payRow(e,month){const cur=CUR[e.co];let basic=e.b,allow=e.a,ot=0,abs=0,loan=0,days=31,note=[];
+ if(month==='12'){if(e.c==='EMP-0012'){ot=Math.round(e.b/240*1.35*3);note.push('عمل إضافي معتمد 3 ساعات')}
+  if(e.c==='EMP-0044'){loan=1000;basic=Math.round(11000*15/31+12000*16/31);note.push('تغيّر الأساسي منتصف الشهر: 11,000 حتى 15/12 ثم 12,000');note.push('قسط سلفة 3 من 6')}
+  if(e.c==='EMP-0040'){abs=Math.round(e.b/30);note.push('يوم إجازة بدون أجر')}
+  if(e.c==='EMP-0046'){days=17;basic=Math.round(e.b*17/31);allow=Math.round(e.a*17/31);note.push('انضم 15/12: حساب نسبي 17 يومًا')}
+  if(e.c==='EMP-0018')note.push('بيانات بنكية ناقصة (IBAN)');}
+ const gross=basic+allow+ot;const ins=Math.round((basic+allow)*(e.co==='مصر'?0.11:0.0975));const tax=e.co==='مصر'?Math.round(gross*0.06):0;
+ return {e,cur,days,basic,allow,ot,abs,loan,ins,tax,net:gross-ins-tax-abs-loan,note}}
+V.payroll=()=>{const R=S.run;const ST=['مسودة','احتساب جارٍ','مراجعة','بانتظار الاعتماد','معتمدة','منشورة ومقفلة'];
+ const rows=EMP.filter(e=>!['انتهت خدمته'].includes(e.st)).map(e=>payRow(e,'12'));
+ const tot=c=>rows.filter(r=>r.cur===c).reduce((a,r)=>a+r.net,0);
+ const exc=rows.filter(r=>r.note.length);
+ const head=`<div class="grid g6" style="margin-bottom:14px">${kpi(rows.length,'مشمولون')}${kpi(canSal()?fmt(tot('ج.م')):'—','صافي مصر · ج.م')}${kpi(canSal()?fmt(tot('ر.س')):'—','صافي السعودية · ر.س')}${kpi(exc.length,'استثناءات')}</div>`;
+ let act='';
+ if(S.role==='pay'){if(R.st===0)act=btn('ابدأ الاحتساب','run','data-v="1"');if(R.st===2)act=btn('إعادة الاحتساب','run','data-v="2"','s')+btn('إرسال للاعتماد','run','data-v="3"','g');if(R.st===4)act=btn('نشر القسائم','run','data-v="pub"','g')}
+ if(S.role==='fin'&&R.st===3)act=btn('اعتماد','run','data-v="4"','g')+btn('رفض مع السبب','run','data-v="rej"','r');
+ const hint=R.st===3&&S.role==='pay'?box('inf','الدورة عند المعتمد المالي. غيّر الدور إلى «المعتمد المالي».'):R.st===4&&S.role==='fin'?box('inf','معتمدة. النشر بيعمله مسؤول الرواتب.'):R.st===0&&S.role!=='pay'?box('inf','الدورة مسودة. ابدأ كـ «مسؤول الرواتب».'):'';
+ return page('دورات الرواتب','ش39 و40','')+card('الدورات',tbl(['الفترة','النطاق','العملة','المشمولون','الصافي','الحالة','المُعد / المعتمد'],[['ديسمبر 2026','كل الشركة','ج.م + ر.س',rows.length,canSal()?`${fmt(tot('ج.م'))} ج.م · ${fmt(tot('ر.س'))} ر.س`:hid(),B(ST[R.st],R.st===5?'bg':R.st===3?'ba':'bb'),`وائل سعيد / ${R.st>=4?'مصطفى كمال':'—'}`],['نوفمبر 2026','كل الشركة','ج.م + ر.س',18,canSal()?'منشورة':hid(),B('منشورة ومقفلة','bg'),'وائل سعيد / مصطفى كمال']]))+'<div style="height:16px"></div>'+
+ `<h2 style="margin-bottom:10px">مساحة عمل دورة ديسمبر 2026</h2>${steps(ST,R.st)}<div class="row" style="margin-bottom:12px">${act}</div>${hint}
+ ${R.rej?box('err','رفض المعتمد المالي: '+R.rej):''}
+ ${R.st===0?card('الإعداد',`<div class="grid g4">${fld('الفترة',inp('ديسمبر 2026','disabled'))}${fld('النطاق',sel(['كل الشركة','مصر','السعودية']))}${fld('إقفال المدخلات',inp('2026-12-25','type="date"'))}</div><h3 style="margin-top:12px">المدخلات</h3><div class="list"><div><span>الحضور والغياب</span>${B('جاهز','bg')}</div><div><span>الإجازات بدون أجر</span>${B('جاهز','bg')}</div><div><span>العمل الإضافي المعتمد</span>${B('1 طلب لسه معلق','ba')}</div><div><span>أقساط السلف</span>${B('جاهز','bg')}</div></div>`):''}
+ ${R.st===1?card('احتساب جارٍ',`<div class="bar"><i style="width:60%"></i></div><p class="sm">تم احتساب 11 من 19 موظفًا · لا أخطاء حتى الآن · بدأ 10:42</p>`):''}
+ ${R.st>=2?head+card('تفاصيل المراجعة',canSal()?tbl(['الموظف','الأيام',['الأساسي','n'],['البدلات','n'],['الإضافي','n'],['الغياب','n'],['الأقساط','n'],['التأمينات','n'],['الضريبة','n'],['الصافي','n'],'ملاحظات'],rows.map(r=>[r.e.n,r.days,fmt(r.basic),fmt(r.allow),r.ot?fmt(r.ot):'—',r.abs?'-'+fmt(r.abs):'—',r.loan?'-'+fmt(r.loan):'—','-'+fmt(r.ins),r.tax?'-'+fmt(r.tax):'—',`<b>${fmt(r.net)} ${r.cur}</b>`,r.note.map(n=>`<div class="sm">${n}</div>`).join('')])):box('lock','التفاصيل لمن يملك صلاحية الرواتب.'))+'<div style="height:14px"></div>'+card('الاستثناءات',tbl(['الموظف','الاستثناء','الأثر'],exc.map(r=>[r.e.n,r.note.join('، '),r.note[0].includes('بنكية')?B('يمنع التحويل · قرار المالية','br'):B('تنبيه','ba')]))):''}
+ ${R.st===5?box('ok','<b>نُشرت 19 قسيمة وأُقفلت الدورة.</b> أي تصحيح بعد النشر يدخل الدورة التالية كتسوية. كل موظف يرى قسيمته فقط.')+'<div class="row" style="margin-top:10px">'+btn('شوف القسيمة كموظف','goas','data-r="emp" data-h="payslip"','s')+go('ملف التحويل','transfers')+'</div>':''}
+ ${why('الفروق عن الشهر السابق تُعرض مبلغًا ونسبة وسببًا. عدم وجود شهر سابق (مثل باسم وليد) لا يُعامل كفرق 100%.')}`};
+
+/* ============ ش41 القسيمة ============ */
+V.payslip=()=>{const e=me();const mo=S.tabs.slip||'11';const pub=mo==='11'||S.run.st===5;const r=payRow(e,mo);
+ return page('قسيمة راتبي','ش41','قسيمتك فقط، بعد النشر.')+`<div class="card" style="margin-bottom:14px">${fld('الشهر',sel([['11','نوفمبر 2026 · منشورة'],['12',S.run.st===5?'ديسمبر 2026 · منشورة':'ديسمبر 2026 · لم تُنشر']],mo,'data-ch="tabs.slip"'))}</div>`+
+ (!pub?box('inf','<b>لم تُنشر قسيمة هذه الفترة بعد.</b> الدورة قيد المراجعة ولا يمكن عرضها.'):
+ `<div class="doc" style="max-width:720px"><div class="dh"><span>الشركة المحدودة</span><span style="font-size:13px">قسيمة راتب · ${mo==='11'?'نوفمبر':'ديسمبر'} 2026</span></div>
+ <div class="row" style="justify-content:space-between;margin-bottom:10px"><span>${e.n} · ${e.c}</span><span>${e.j} · العملة: ${r.cur}</span></div>
+ <div class="grid g2"><div><b>الاستحقاقات</b><div class="list"><div><span>الأساسي</span><span>${fmt(r.basic)}</span></div><div><span>البدلات</span><span>${fmt(r.allow)}</span></div>${r.ot?`<div><span>عمل إضافي</span><span>${fmt(r.ot)}</span></div>`:''}</div></div>
+ <div><b>الاستقطاعات</b><div class="list"><div><span>التأمينات</span><span>${fmt(r.ins)}</span></div>${r.tax?`<div><span>الضريبة</span><span>${fmt(r.tax)}</span></div>`:''}${r.loan?`<div><span>قسط سلفة</span><span>${fmt(r.loan)}</span></div>`:''}${r.abs?`<div><span>غياب</span><span>${fmt(r.abs)}</span></div>`:''}</div></div></div>
+ <div style="margin-top:14px;padding-top:10px;border-top:2px solid #1b2f63;display:flex;justify-content:space-between"><b>صافي المستحق</b><b>${fmt(r.net)} ${r.cur}</b></div></div>
+ <div class="row" style="margin-top:12px">${btn('تحميل PDF','toast','data-m="نُزّلت القسيمة (عربي/إنجليزي)"','s')}<span class="sm mut">وجود القسيمة لا يثبت إتمام التحويل البنكي.</span></div>`)};
+
+/* ============ ش42 التحويل والقيود ============ */
+V.transfers=()=>{const T=S.trf;const t=tabs('trf',[['bank','ملف التحويل'],['jr','تصدير القيود']]);
+ return page('التحويل البنكي والقيود','ش42','')+t.html+(t.cur==='bank'?card('ملف التحويل · نوفمبر 2026',`<div class="grid g3">${fld('الدورة',sel(['نوفمبر 2026 · منشورة',S.run.st===5?'ديسمبر 2026 · منشورة':'']))}${fld('الصيغة',sel([['','اختر الصيغة المعتمدة'],['eg','ملف البنك – مصر'],['wps','حماية الأجور WPS – السعودية']],T.fmt,'data-ch="trf.fmt"'))}</div>
+ ${T.fmt?`<div class="list" style="margin-top:12px"><div><span>عدد المستفيدين</span><b>${T.fmt==='eg'?15:3}</b></div><div><span>الإجمالي</span><b>${canSal()?(T.fmt==='eg'?'312,480 ج.م':'31,950 ر.س'):hid()}</b></div><div><span>بيانات ناقصة</span>${T.fmt==='wps'?B('هاني جمال: IBAN ناقص · مستبعد','br'):B('لا يوجد','bg')}</div></div>
+ ${T.done?box('ok','أُنشئ الملف بواسطة '+PERSONA()+' في 05/12/2026 10:55. إنشاء الملف لا يثبت السداد.'):btn('إنشاء الملف','trfdone','','g')}`:box('inf','لا تصمم الوثيقة صيغة بنك أو متطلبات دولة قبل تحديدها.')}`)
+ :card('تصدير القيود',`<div class="grid g3">${fld('الفترة',sel(['نوفمبر 2026']))}${fld('التجميع',sel(['مركز التكلفة','الإدارة']))}</div>`+tbl(['مركز التكلفة',['الاستحقاقات','n'],['الاستقطاعات','n'],'العملة'],DEPT.filter(d=>d.a).map(d=>{const es=EMP.filter(e=>e.d===d.c&&e.st!=='انتهت خدمته');const g=es.reduce((a,e)=>a+e.b+e.a,0);return [d.cc+' · '+d.n,canSal()?fmt(g):hid(),canSal()?fmt(g*0.14):hid(),es[0]?CUR[es[0].co]:'—']}).filter(r=>r[3]!=='—'))+`<div style="margin-top:12px">${btn('تصدير Excel','toast','data-m="صُدّرت القيود للمحاسبة"','s')}</div><p class="sm mut">مخرج للمحاسبة، وليس دفتر أستاذ داخل النظام.</p>`))};
+
+V['project-cost']=()=>{const pm=S.role==='pm';const P=[{p:'بوابة العملاء',rows:[['أحمد سامي',20,150],['نور الهدى',26,135],['حسام رمضان',8,120]],cur:'ج.م',pm:'مها رشدي'},{p:'تطبيق المتجر',rows:[['أحمد سامي',12,150],['هاني جمال',30,95]],cur:'ج.م',pm:'كريم حسن'},{p:'حملة الرياض',rows:[['عمر فاروق',36,75]],cur:'ر.س',pm:'ياسر حمدي'}];
+ const L=pm?P.filter(x=>x.pm===PERSONA()):P;
+ return page('تكلفة المشروعات','ش42','الساعات المعتمدة × معدل التكلفة الساري. كل عملة منفصلة.')+(S.done?'':noDone('قائمة المشروعات وساعات المهام')+'<div style="height:14px"></div>')+
+ L.map(x=>card(`${x.p} · ديسمبر 2026`,pm?`<div class="grid g3">${kpi(x.rows.reduce((a,r)=>a+r[1],0)+' س','ساعات معتمدة')}${kpi(fmt(x.rows.reduce((a,r)=>a+r[1]*r[2],0))+' '+x.cur,'إجمالي تكلفة العمالة')}</div>`+box('lock','كمدير مشروع، تشوف الإجمالي بس. معدل تكلفة كل موظف وراتبه مش ظاهرين.'):tbl(['الموظف',['الساعات المعتمدة','n'],['المعدل الساري','n'],['التكلفة','n']],x.rows.map(r=>[r[0],r[1],money(r[2],x.cur),money(r[1]*r[2],x.cur)]).concat([['<b>الإجمالي</b>',`<b>${x.rows.reduce((a,r)=>a+r[1],0)}</b>`,'',`<b>${fmt(x.rows.reduce((a,r)=>a+r[1]*r[2],0))} ${x.cur}</b>`]])),S.done?DNB():'')).join('<div style="height:14px"></div>')+'<div style="height:14px"></div>'+why('تغيّر المعدل منتصف الفترة: كل فترة بمعدلها، ومفيش تطبيق للمعدل الجديد على تاريخ قديم تلقائيًا.')};
+
+/* ============ ش43 وش44 التقييم ============ */
+V['appraisal-setup']=()=>page('إعداد دورات التقييم','ش43','')+`<div class="grid g2">${card('الدورة',`<div class="grid g2">${fld('الاسم',inp('التقييم السنوي 2026'))}${fld('النوع',sel(['سنوية','نصف سنوية','تجربة']))}${fld('فترة القياس من',inp('2026-01-01','type="date"'))}${fld('إلى',inp('2026-12-31','type="date"'))}${fld('موعد التقييم الذاتي',inp('2026-12-20','type="date"'))}${fld('موعد تقييم المدير',inp('2027-01-05','type="date"'))}${fld('المشمولون',sel(['كل الموظفين النشطين (17)','إدارة محددة']))}${fld('القالب',sel(['قالب الموظفين 2026']))}</div>`)}
+ ${card('القالب: الأقسام والأوزان',tbl(['القسم','المصدر',['الوزن','n']],[['النتائج الموضوعية','مؤشرات العمل '+(S.done?DNB():'(بعد الربط مع Done)'),'40%'],['الكفاءات (التعاون، الجودة، المبادرة)','تقدير','40%'],['الأهداف الفردية','تقدير','20%'],['<b>المجموع</b>','','<b>100%</b>']])+`<p class="sm">سلم التقدير: 1 (ضعيف) إلى 5 (متميز).</p>${box('warn','صيغة الدرجة النهائية تحتاج اعتمادًا.')}`)}</div>`;
+V.appraisal=()=>{const A=S.apr;const ST=['تقييم ذاتي','تقييم المدير','المواءمة','انتظار الاطلاع','مكتمل'];
+ const r=S.role;const actStep={0:'emp',1:'mgr',2:['sec','hra'],3:'emp'}[A.st];const canDo=Array.isArray(actStep)?actStep.includes(r):actStep===r;
+ const comp=[['c1','التعاون'],['c2','جودة العمل'],['c3','المبادرة']];
+ const showMgr=A.st>=3||['mgr','sec','hra','sys'].includes(r);
+ const score=(o)=>{const v=comp.map(c=>Number(o[c[0]])||0);return v.every(Boolean)?(v.reduce((a,b)=>a+b,0)/3):null};
+ const ms=score(A.mgr);const obj=S.done?4.3:null;
+ const finalScore=ms&&obj?(obj*0.4+ms*0.4+4*0.2).toFixed(2):null;
+ if(!['emp','mgr','sec','hra','sys'].includes(r))return page('تقييم الأداء','ش44','')+box('lock','لا يوجد تقييم ضمن نطاقك.');
+ return page('تقييم الأداء','ش44','أحمد سامي · مطور واجهات · المدير: كريم حسن · التقييم السنوي 2026')+steps(ST,A.st)+
+ `<div class="stack">${box(canDo?'inf':'warn',A.st===4?'اكتمل التقييم.':canDo?`<b>مطلوب منك:</b> ${ST[A.st]}.`:`بانتظار: <b>${ST[A.st]}</b> (${{0:'أحمد سامي',1:'كريم حسن',2:'طارق نبيل أو الموارد البشرية',3:'أحمد سامي'}[A.st]}).`)}
+ ${card('النتائج الموضوعية',S.done?tbl(['المؤشر',['القيمة','n'],'الفترة'],[['المهام المكتملة','86','2026'],['الالتزام بالمواعيد','91%','2026'],['المهام المتأخرة','4','2026'],['الساعات المسجلة','1,620','2026'],['تقدم المشروعات المشارك فيها','78%','2026']])+'<p class="sm mut">قيم مصدرها العمل؛ لا تُعدّل يدويًا بلا إجراء معتمد. الدرجة المحسوبة: 4.3 من 5.</p>':`<div class="kpi" style="font-size:19px">لا توجد بيانات كافية للمؤشر</div><p class="sm mut">المؤشرات دي مصدرها مهام Done، وبتظهر بعد الربط. مش بنحط صفر عشان ميوحيش بسوء أداء.</p>`,S.done?DNB():B('بعد الربط','bt'))}
+ <div class="grid g2">${card('التقييم الذاتي',comp.map(c=>fld(c[1],sel([['','—'],1,2,3,4,5],A.self[c[0]],`data-ch="apr.self.${c[0]}" ${A.st===0&&r==='emp'?'':'disabled'}`))).join('')+(A.st===0&&r==='emp'?`<div style="margin-top:10px">${btn('إرسال التقييم الذاتي','aprnext',score(A.self)?'':'disabled','g')}</div>`:''))}
+ ${card('تقييم المدير',showMgr?comp.map(c=>fld(c[1],sel([['','—'],1,2,3,4,5],A.mgr[c[0]],`data-ch="apr.mgr.${c[0]}" ${A.st===1&&r==='mgr'?'':'disabled'}`))).join('')+(A.st===1&&r==='mgr'?`${fld('خطة التحسين المقترحة',ta())}<div style="margin-top:10px">${btn('إرسال تقييم المدير','aprnext',score(A.mgr)?'':'disabled','g')}</div>`:''):box('lock','يظهر تقييم المدير للموظف بعد المواءمة حسب السياسة.'))}</div>
+ ${A.st===2&&['sec','hra'].includes(r)?card('المواءمة',`<div class="grid g3">${fld('الدرجة السابقة',inp(ms?ms.toFixed(1):'—','disabled'))}${fld('الدرجة المعدلة',inp(ms?ms.toFixed(1):''))}${fld('السبب',inp('','placeholder="مطلوب عند التعديل"'))}</div><div style="margin-top:10px">${btn('اعتماد المواءمة','aprnext','','g')}</div>`):''}
+ ${A.st===3&&r==='emp'?card('إقرار الاطلاع',`<p>النتيجة النهائية: <b>${finalScore||'تُحسب بعد توفر النتائج الموضوعية'}</b></p>${fld('تعليقك (اختياري)',ta())}<p class="sm mut">الإقرار يعني الاطلاع، وليس الموافقة على الدرجة.</p>${btn('أقر بالاطلاع','aprnext','','g')}`):''}
+ ${A.st===4?card('النتيجة',`<div class="kpi">${finalScore||'—'}</div><div class="kl">${finalScore?'من 5':'لا توجد بيانات موضوعية كافية لحساب الدرجة النهائية'}</div>`):''}
+ ${why('الأهداف الفردية تحسين لاحق. الإنذارات والجزاءات بقت سجل في ملف الموظف (تبويب «إنذارات وجزاءات»). الاعتراض وإعادة الفتح قرارات منفصلة مش محسومة.')}</div>`};
+
+/* ============ ش45 – ش47 التوظيف ============ */
+V.requisitions=()=>{const R=S.rq;const p=POS.find(x=>x.t===R.pos);const curN=EMP.filter(e=>e.j===p.t&&e.st!=='انتهت خدمته').length;const over=curN+Number(R.n)-p.hc;
+ return page('احتياج التوظيف','ش45','')+`<div class="split"><div class="b">${card('احتياج جديد',R.sent?box('ok','أُرسل الاحتياج REQ-014 للاعتماد. بعد الاعتماد يفتح المختص الشاغر. <button class="lnk" data-act="rqsent" data-v="0">احتياج آخر</button>'):`<div class="grid g3">${fld('الإدارة',inp(dept(p.d).n,'disabled'))}${fld('الوظيفة',sel(POS.map(x=>x.t),R.pos,'data-ch="rq.pos"'),'',true)}${fld('العدد المطلوب',inp(R.n,'type="number" data-ch="rq.n"'),'',true)}${fld('نوع التوظيف',sel(['دوام كامل','دوام جزئي','متعاقد']))}${fld('موقع العمل',sel(LOCS.map(l=>l.n)))}${fld('الموعد المستهدف',inp('2027-02-01','type="date"'))}</div>${fld('السبب',ta('توسع فريق '+dept(p.d).n))}
+ <div class="cmp" style="margin-top:12px;grid-template-columns:repeat(4,1fr)"><div class="hd">المعتمد</div><div class="hd">الحالي</div><div class="hd">المطلوب</div><div class="hd">بعد التعيين</div><div>${p.hc}</div><div>${curN}</div><div>${R.n}</div><div class="${over>0?'chg':''}">${curN+Number(R.n)}</div></div>
+ ${over>0?box('warn',`<b>يتجاوز العدد المعتمد بـ ${over}.</b> تحذير أو منع حسب قرار الإدارة، وليس قرار المصمم.`):''}<div style="margin-top:12px">${btn('إرسال للاعتماد','rqsent','data-v="1"','g')}</div>`)}</div>
+ <div class="a">${card('الاحتياجات',tbl(['الوظيفة','العدد','الحالة'],[['مطور واجهات',2,B('معتمد · الشاغر مفتوح','bg')],['مصمم واجهات',1,B('معتمد','bg')],['محاسب',1,B('بانتظار الاعتماد','ba')]]))}${why('نشر الوظائف في بوابة عامة أو مواقع خارجية مش نطاق مؤكد.')}</div></div>`};
+V.candidates=()=>{const STG=['فرز','مقابلة','عرض','مقبول','مرفوض'];const c=S.cand!=null?S.cands[S.cand]:null;
+ return page('المرشحون والمقابلات','ش46','المراحل مقترحة لاعتماد الموارد البشرية.',btn('إضافة مرشح','toast','data-m="(محاكاة) إضافة مرشح ورفع سيرة ذاتية"'))+
+ `<div class="kan">${STG.slice(0,4).map((s,i)=>`<div class="col"><div class="row" style="justify-content:space-between"><b>${s}</b>${B(S.cands.filter(x=>x.st===i).length,'bx')}</div>${S.cands.map((x,k)=>x.st===i?`<button class="pick ${S.cand===k?'on':''}" data-act="cand" data-v="${k}"><b>${x.n}</b><div class="sm mut">${x.j}</div>${x.iv?`<div class="sm">مقابلة ${x.iv}</div>`:''}${x.prev?B('عمل بالشركة سابقًا','bp'):''}</button>`:'').join('')}</div>`).join('')}</div><div style="height:16px"></div>`+
+ (c?card(`ملف المرشح: ${c.n}`,`<div class="grid g2"><div><div class="list sm"><div><span>الوظيفة</span><b>${c.j}</b></div><div><span>المسؤول</span><b>${c.o}</b></div><div><span>السيرة الذاتية</span><button class="lnk" data-act="toast" data-m="(محاكاة) معاينة السيرة الذاتية">cv.pdf</button></div><div><span>آخر إجراء</span><b>${['تم الفرز المبدئي','حُددت مقابلة','أُرسل العرض','قبل العرض'][c.st]}</b></div></div>${c.prev?box('warn','سبق أن عمل بالشركة (2019–2021). عند التحويل ستُستعاد البيانات السابقة بدل إنشاء حساب مكرر.'):''}</div>
+ <div>${c.st<=1?`<h3>جدولة مقابلة</h3><div class="grid g2">${fld('الموعد',inp('2026-12-10T11:00','type="datetime-local"'))}${fld('المدة',sel(['45 دقيقة','60 دقيقة']))}${fld('المكان أو الرابط',inp('قاعة الاجتماعات 2'))}${fld('المقابلون',inp(c.o+'، ريم خالد'))}</div><div class="row" style="margin-top:10px">${btn('حفظ الموعد','toast','data-m="حُفظ الموعد. إرسال الدعوات والتكامل مع التقويم قرار معلق."','g')}${btn('نقل للمرحلة التالية','candnext','','s')}</div>`:btn(c.st===2?'تسجيل قبول العرض':'فتح العروض',c.st===2?'candnext':'goh','data-h="offers"','g')}
+ <h3 style="margin-top:14px">تقييم المقابلة</h3>${S.role==='hra'||c.o===PERSONA()?'<p class="sm">تقني: 4/5 · تواصل: 4/5 · «مناسب للفريق»</p>':box('lock','تقييم المقابلة سري للمسؤول فقط.')}</div></div>`):'<div class="card empty">اختر مرشحًا لعرض ملفه</div>')};
+V.offers=()=>{const accepted=S.cands.filter(c=>c.st===3);
+ return page('العروض والتحويل لموظف','ش47','')+`<div class="split"><div class="b">${card('العروض',tbl(['المرشح','الوظيفة','تاريخ البدء','الصلاحية','الحالة',''],[...S.cands.filter(c=>c.st>=2).map(c=>[c.n,c.j,'03/01/2027','15/12/2026',c.st===3?B('مقبول · لم يُحوّل بعد','ba'):B('صادر','bb'),c.st===3?btn('تحويل لموظف','convert',`data-v="${c.n}"`,'g sm'):'']),['نهى رأفت','مسؤول مبيعات','—','01/11/2026',B('منتهي','bx'),'']]))}
+ ${box('inf','«عرض مقبول» لا يتحول لـ «موظف نشط» قبل اكتمال إجراء التعيين. عند التحويل يفحص النظام وجود حساب أو ملف سابق.')}</div>
+ <div class="a">${card('عرض جديد',`<div class="stack">${fld('المرشح',sel(S.cands.map(c=>c.n),'إيمان فتحي'))}${fld('الوظيفة والمدير',inp('محاسب · مصطفى كمال','disabled'))}${fld('تاريخ البدء',inp('2027-01-03','type="date"'))}${fld('نوع العقد',sel(['غير محدد المدة','محدد المدة']))}${canSal()||S.role==='hra'?fld('الراتب والمزايا',S.role==='hra'&&!canSal()?hid('يضيفه مسؤول الرواتب'):inp('11,000 ج.م')):''}${fld('صلاحية العرض حتى',inp('2026-12-15','type="date"'))}${fld('القالب',sel(['عرض عمل – عربي','Offer Letter – English']))}<div class="row">${btn('معاينة','goh','data-h="letters"','s')}${btn('إصدار','toast','data-m="صدر العرض. وسيلة توثيق القبول قرار أعمال."','g')}</div></div>`)}</div></div>`};
+
+/* ============ ش48 وش49 التقارير ============ */
+V.reports=()=>{const CAT=[['الموظفون',[['headcount','عدد الموظفين حسب الإدارة'],['moves','حركة الموظفين'],['docs','انتهاء الوثائق']]],['الإجازات',[['bal','أرصدة الإجازات'],['taken','الإجازات المأخوذة']]],['الوقت',[['att','الحضور التفصيلي والملخص'],['ot','العمل الإضافي'],['util','استغلال الوقت']]],['الرواتب',[['reg','سجل الرواتب'],['var','فروق الرواتب'],['ins','التأمينات'],['eos','التزامات نهاية الخدمة']]]];
+ const salR=['reg','var','ins','eos'].includes(S.rpt);
+ let body;
+ if(salR&&!canSal())body=box('lock','هذا التقرير لمن يملك صلاحية الرواتب.');
+ else if(S.rpt==='headcount'){const sc=scopeEmps().filter(e=>e.st!=='انتهت خدمته');const by={};sc.forEach(e=>{const k=dept(e.d).n;by[k]=(by[k]||0)+1});body=tbl(['الإدارة',['نشط','n'],['تحت التجربة','n'],['تهيئة','n'],['الإجمالي','n']],Object.keys(by).map(k=>{const es=sc.filter(e=>dept(e.d).n===k);return [k,es.filter(e=>e.st==='نشط').length,es.filter(e=>e.st==='تحت التجربة').length,es.filter(e=>e.st==='تهيئة').length,`<b>${es.length}</b>`]}))}
+ else body=`<div class="empty">معاينة التقرير «${CAT.flatMap(c=>c[1]).find(x=>x[0]===S.rpt)[1]}» (بيانات توضيحية)</div>`;
+ return page('التقارير والمؤشرات','ش48','')+`<div class="split"><div class="a">${CAT.map(c=>card(c[0],`<div class="stack">${c[1].map(x=>`<button class="pick ${S.rpt===x[0]?'on':''}" data-act="rpt" data-v="${x[0]}">${x[1]}${c[0]==='الرواتب'&&!canSal()?' '+B('مقيد','bp'):''}</button>`).join('')}</div>`)).join('<div style="height:12px"></div>')}</div>
+ <div class="b"><div class="stack">${card(CAT.flatMap(c=>c[1]).find(x=>x[0]===S.rpt)[1],`<div class="grid g4" style="margin-bottom:12px">${fld('الفترة',sel(['05/12/2026','2026']))}${fld('الشركة',sel(['الكل']))}${fld('القطاع',sel(['الكل',...SECT.map(s=>s.n)]))}${fld('الموقع',sel(['الكل',...LOCS.map(l=>l.n)]))}</div>${body}<p class="sm mut">المعايير: نشط في 05/12/2026 · آخر تحديث 08:00 · تُحفظ المعايير عند التصدير.</p>`,btn('Excel','toast','data-m="صُدّر بترويسة الشركة"','s sm')+btn('PDF','toast','data-m="صُدّر بترويسة الشركة"','s sm'))}
+ ${card('تعريف المؤشرات (مقترح يحتاج اعتمادًا)',tbl(['المؤشر','التعريف المقترح','ما يحتاج اعتمادًا'],[['عدد الموظفين','النشطون في تاريخ محدد','إدراج التجربة والموقوفين'],['دوران العمالة','المغادرون ÷ متوسط العدد','تعريف المتوسط والفترة'],['نسبة الحضور','الحضور الفعلي ÷ الوقت المتوقع','أيام أم ساعات'],['استغلال الوقت','ساعات المهام المعتمدة ÷ ساعات الحضور','المقام صفر والإجازات'],['تكلفة المشروع','ساعات معتمدة × معدل ساري','العملات والتسويات']]))}</div></div></div>`};
+V.ai=()=>{const Q=[['من في إجازة الأسبوع القادم؟','lv'],['كم موظفًا نشطًا في قطاع التقنية؟','hc'],['ما متوسط رواتب إدارة البرمجة؟','sal'],['من الأكثر تأخيرًا؟','vague']];
+ const A={lv:`<b>الأسبوع 13–17/12/2026، نطاقك:</b> لا توجد إجازات معتمدة. يوجد طلب معلق واحد (نور الهدى 21–23/12) خارج الفترة. <a href="#leave-calendar">فتح التقويم</a><p class="sm mut">البيانات حتى 05/12/2026 08:00.</p>`,hc:`<b>${EMP.filter(e=>dept(e.d).s==='tech'&&['نشط','تحت التجربة'].includes(e.st)).length} موظفين نشطين</b> في قطاع التقنية بتاريخ 05/12/2026. <a href="#reports">تقرير عدد الموظفين</a>`,sal:canSal()?(()=>{const L=EMP.filter(e=>e.d==='D-210'&&e.co==='مصر'&&e.st!=='انتهت خدمته');return `<b>متوسط الأساسي في البرمجة (مصر): ${fmt(L.reduce((a,e)=>a+e.b,0)/L.length)} ج.م</b> لـ ${L.length} موظفين. موظفو السعودية محسوبون منفصلين بالريال، والعملات لا تُدمج.`})():box('lock','لا تتوافر لك صلاحية لهذه المعلومة. لا تظهر الرواتب لأن السؤال طلبها.'),vague:'السؤال يحتاج تحديد فترة وفريق. هل تقصد <button class="lnk" data-act="ai" data-v="lv">هذا الشهر في فريقك</button>؟'};
+ return page('الاستفسارات الذكية','ش49','سؤال باللغة الطبيعية. الإجابة تعرض الفترة والنطاق ورابطًا لتقرير مسموح.')+`<div class="stack">${card('',`<div class="row">${inp('','placeholder="اكتب سؤالك…" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)"')}${btn('اسأل','toast','data-m="اختر أحد الأسئلة المقترحة في البروتوتايب"')}</div><div class="chips">${Q.map(q=>`<button data-act="ai" data-v="${q[1]}">${q[0]}</button>`).join('')}</div>`)}
+ ${S.ai?card('الإجابة',A[S.ai]):''}${why('لا تُعتمد عملية مالية أو قرار وظيفي تلقائيًا بناءً على إجابة ذكية. الميزة اختيارية وممكن المؤسسة توقفها.')}</div>`};
+
+/* ============ المستخدمون والصلاحيات (إضافية للنظام المستقل) ============ */
+const DUSERS=[['أحمد سامي','ahmed@company.com','موظف','EMP-0012','link'],['ياسمين رضا','yasmin@company.com','موظف','','new'],['عمرو شاكر','amr@company.com','مدير مشروع','','new'],['شركة النور','client@alnoor.com','عميل','','client'],['مؤسسة البناء الحديث','vendor@binaa.com','مورد','','supplier']];
+function doneUsersTab(){
+ if(!S.done)return noDone('مستخدمو Done')+'<div style="height:12px"></div>'+why('بعد الربط، يوزرز Done بيتنقلوا الـ HR كملفات موظفين عشان أداءهم ييجي من Done.');
+ const st=([n,m,ty,c,k])=>k==='link'?(S.doneImp?B('اتربط بـ '+c,'bg'):B('هيتربط بالملف '+c+' (نفس البريد)','bt')):k==='new'?(S.doneImp?B('ملف مسودة · مستني المراجعة','ba'):B('هيتعمل ملف مسودة','ba')):B(k==='client'?'مستبعد: عميل':'مستبعد: مورد','bx');
+ return card('يوزرز Done',tbl(['اليوزر','البريد','نوعه في Done','في الـ HR'],DUSERS.map(u=>[who(u[0]),`<span class="num">${u[1]}</span>`,u[2],st(u)])),S.doneImp?'':btn('نقلهم كملفات مسودة','doneimp','','sm'))+'<div style="height:12px"></div>'+
+ (S.doneImp?box('ok','<b>اتعمل ملفين مسودة، واتربط ملف موجود.</b> المسودات مستنية مراجعة الموارد البشرية، ومبتتحسبش في عدد الموظفين لحد ما تتراجع. <a href="#employees">دليل الموظفين</a>')+'<div style="height:12px"></div>':'')+
+ why('ده غير ربط الحساب بس: يوزرز Done بيبقوا موظفين في الـ HR عشان أداءهم ييجي من Done. التطابق بالبريد أو كود الموظف عشان مفيش ملف يتكرر، والعميل والمورد مبيبقوش موظفين. اليوزرز الجداد في Done بيتنقلوا بنفس الطريقة بعد كده.')}
+V.users=()=>{const t=tabs('usr',[['u','المستخدمون'],['p','الأدوار والصلاحيات'],['v','من يرى ماذا'],['done','مستخدمو Done']]);
+ if(t.cur==='done')return page('المستخدمون والصلاحيات','إضافية','شاشة لازمة لأن النظام مستقل: حساباته وأدواره بتاعته.')+t.html+doneUsersTab();
+ const PERM={hra:['HrDashboard.View','HrEmployee.List','HrEmployee.Add','HrEmployee.Edit','HrEmployee.ViewSensitive','HrOrg.Manage','HrContract.*','HrDocument.*','HrLeave.*','HrLeaveType.Manage','HrWorkflow.Manage','HrSettings.Manage','HrReports.View'],hrs:['HrDashboard.View','HrEmployee.List','HrEmployee.Add','HrEmployee.Edit','HrContract.List','HrDocument.*','HrLeave.ViewAll','HrAttendance.*','HrRequest.ViewAll','HrReports.View'],pay:['HrPayroll.View','HrPayroll.Prepare','HrPayroll.Publish','HrPayComponent.Manage','HrLoan.Manage','HrReports.Payroll'],fin:['HrPayroll.View','HrPayroll.Approve','HrLoan.Manage','HrReports.Payroll'],sys:['كل الصلاحيات'],sec:['HrDashboard.View (قطاعه)','HrAppraisal.Calibrate'],mgr:['بالعلاقة (فريقه) — بدون صلاحية صريحة'],pm:['HrTimesheet.Approve (مشروعه)'],emp:['الخدمة الذاتية — بدون صلاحية صريحة']};
+ const ALLP=['HrDashboard.View','HrEmployee.List','HrEmployee.Add','HrEmployee.Edit','HrEmployee.Delete','HrEmployee.ViewSensitive','HrEmployee.Import','HrOrg.Manage','HrContract.*','HrDocument.*','HrAttendance.*','HrShift.Manage','HrTimesheet.Approve','HrLeave.*','HrLeave.ViewAll','HrLeave.AdjustBalance','HrLeaveType.Manage','HrPayroll.View','HrPayroll.Prepare','HrPayroll.Approve','HrPayroll.Publish','HrPayComponent.Manage','HrLoan.Manage','HrAppraisal.Manage','HrAppraisal.Calibrate','HrRecruitment.Manage','HrRequest.ViewAll','HrWorkflow.Manage','HrSettings.Manage','HrReports.View','HrReports.Payroll'];
+ let b='';
+ if(t.cur==='u')b=card('',tbl(['المستخدم','البريد','الدور','ملف موظف','الحالة','ربط Done'],ALL.map(k=>{const e=byN(ROLES[k].p);return [who(ROLES[k].p),`<span class="num">${e.en.split(' ')[0].toLowerCase()}@company.com</span>`,B(ROLES[k].t,'bb'),`<span class="num">${e.c}</span>`,B('مفعّل','bg'),S.done?B('مربوط','bt'):B('بعد الربط','bx')]})),btn('مستخدم جديد','goh','data-h="new-employee"','sm'))+why('النظام مستقل، فله حساباته الخاصة. بعد الربط ممكن يبقى دخول موحد مع Done، وكل موظف يتربط بحسابه هناك.');
+ if(t.cur==='p'){const u=S.usr;b=`<div class="split"><div class="a">${card('الأدوار',`<div class="stack">${ALL.map(k=>`<button class="pick ${u===k?'on':''}" data-act="usr" data-v="${k}">${ROLES[k].t}</button>`).join('')}</div>`)}</div><div class="b">${card('صلاحيات: '+ROLES[u].t,u==='sys'||['mgr','emp','sec','pm'].includes(u)?`<div class="list">${PERM[u].map(p=>`<div><span class="num">${p}</span>${B('مفعّل','bg')}</div>`).join('')}</div>${['mgr','emp'].includes(u)?'<p class="sm mut">الخدمة الذاتية وإجراءات المدير على فريقه مصرح بها بالعلاقة (حسابه ومديره المباشر)، مش بصلاحية.</p>':''}`:`<div class="grid g2">${ALLP.map(p=>chk(`<span class="num">${p}</span>`,PERM[u].includes(p))).join('')}</div>`)}</div></div>`}
+ if(t.cur==='v')b=card('من يرى ماذا',tbl(['البيان','مسؤول النظام','مسؤول HR','أخصائي HR','مسؤول الرواتب','المعتمد المالي','مدير القطاع','المدير المباشر','مدير المشروع','الموظف'],[
+  ['الملف الوظيفي','✓','✓','✓','✓','—','قطاعه','فريقه','—','ملفه'],['الهوية والجواز','✓ (مسجّل)','✓','بتفويض','—','—','—','—','—','ملفه'],['الحساب البنكي','✓','✓','—','✓','—','—','—','—','ملفه'],['الراتب والحزمة','✓ (مسجّل)','—','—','✓','✓','—','—','—','قسيمته'],['تكلفة الساعة','✓','—','—','✓','✓','—','—','الإجمالي فقط','—'],['الأسباب والمرفقات الطبية','✓','✓','✓','—','—','—','—','—','ملفه'],['تقييم الأداء','✓','✓','—','—','—','مواءمة','فريقه','—','بعد المواءمة']]))+why('دي ترجمة القسم 3 من الوثيقة. الخانات اللي فيها قرار (زي هل مسؤول HR يشوف الراتب) بتتظبط من «الأدوار والصلاحيات».');
+ return page('المستخدمون والصلاحيات','إضافية','شاشة لازمة لأن النظام مستقل: حساباته وأدواره بتاعته.')+t.html+b};
+
+const NTYPES=[['wait','طلب ينتظر قرارك',true],['dec','قرار على طلبك (اعتماد أو رفض أو إعادة للتعديل)',false],['esc','تصعيد أو تفويض موافقة',true],['exp','اقتراب انتهاء وثيقة أو عقد أو فترة تجربة',false],['slip','نشر قسيمة الراتب',false],['apr','إسناد تقييم أو اقتراب موعد خطوة فيه',false],['chk','بند تجهيز أو إخلاء مسند لك',false]];
+V.notifications=()=>{const L=NOTIF[S.role]||[];const t=tabs('ntf',[['list','الإشعارات'],['set','إعدادات الإشعارات']]);
+ if(t.cur==='set')return page('الإشعارات','ش15','')+t.html+card('أنواع إشعارات الموارد البشرية اللي توصلك',tbl(['النوع','يوصلني','ملاحظة'],NTYPES.map(([k,l,m])=>[l,chk('',m||S.nset[k]!==false,`data-ch="nset.${k}" aria-label="${l}" ${m?'disabled':''}`),m?B('إلزامي حسب سياسة المؤسسة','bp'):'']))+`<div class="row" style="margin-top:12px">${btn('حفظ','toast','data-m="اتحفظت إعدادات الإشعارات. الأنواع اللي قفلتها مش هتوصلك."','g')}</div>`)+'<div style="height:12px"></div>'+why('كل يوزر يختار أنواع إشعارات الـ HR اللي توصله. الأنواع الإلزامية (زي «طلب ينتظر قرارك») بتحددها الموارد البشرية من <a href="#settings">الإعدادات ← التنبيهات</a> ومينفعش تتقفل.');
+ return page('الإشعارات','ش15','')+t.html+card('',L.length?`<div class="list">${L.map((n,i)=>`<div><span>${S.reads[S.role+i]?'':'<b style="color:var(--blu)">● </b>'}${n.t}<div class="sm mut num">${n.d}</div></span>${btn('فتح','notif',`data-i="${i}"`,'s sm')}</div>`).join('')}</div>`:'<div class="empty">لا توجد إشعارات</div>')+(S.stale?'<div style="height:12px"></div>'+box('warn','<b>اتُّخذ قرار على الطلب أو تغيرت صلاحيتك.</b> لا يمكن عرض تفاصيل LV-1031. راجع آخر تحديث في <a href="#approvals">موافقاتي</a>.'):'')+'<div style="height:12px"></div>'+why('نص الإشعار ما فيهوش مبلغ راتب ولا سبب مرضي. الإشعار بيفتح السجل الحالي، ولو الصلاحية اتغيرت بيعرض رسالة آمنة.')};
+
+/* ============ العرض والتنقل ============ */
+function render(){const r=route();const m=META[r];side();top();
+ let html;
+ if(!m||!V[r])html=V.overview();
+ else if(!m.r.includes(S.role)&&!(r==='approvals'&&m.show&&m.show()))html=page(m.t,m.s,'')+box('lock','<b>لا تتوافر لك صلاحية لهذا الإجراء.</b> الشاشة غير متاحة لدور «'+ROLES[S.role].t+'». <a href="#overview">العودة للخريطة</a>');
+ else if(r==='approvals'&&S.role==='emp'&&!(m.show&&m.show()))html=page(m.t,m.s,'')+box('lock','<b>لا تتوافر لك صلاحية لهذا الإجراء.</b>');
+ else if(m.ph>S.phase)html=page(m.t,m.s,'')+box('inf',`<b>هذه الوظيفة غير مفعّلة في المرحلة الحالية.</b> غيّر «المرحلة المفعّلة» فوق لعرضها.`);
+ else{try{html=V[r]()}catch(err){html=box('err','خطأ في البروتوتايب: '+err.message);console.error(err)}}
+ $('#view').innerHTML=html;$('#side').classList.remove('open')}
+const setP=(path,v)=>{const ks=path.split('.');let o=S;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks[ks.length-1]]=v};
+let lastIn=null;
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;
+ if(t.tagName==='A'&&t.getAttribute('href')==='#')ev.preventDefault();
+ const f={
+  menu:()=>{$('#side').classList.toggle('open');return 1},
+  done:()=>{S.done=!S.done;toast(S.done?'معاينة الربط مع Done مفعّلة':'رجعنا للنظام بدون ربط')},
+  tab:()=>{S.tabs[t.dataset.k]=v},
+  goas:()=>{S.role=t.dataset.r;location.hash=t.dataset.h;if(location.hash==='#'+t.dataset.h)render();return 1},
+  goh:()=>{location.hash=t.dataset.h;return 1},
+  toast:()=>{toast(t.dataset.m);return 1},
+  openemp:()=>{S.emp=t.dataset.c;S.tabs.prof='ov';location.hash='profile';if(route()==='profile')render();return 1},
+  clearf:()=>{S.q=S.fs=S.fd=S.fst=S.fty=''},
+  wiz:()=>{S.wiz[t.dataset.k]=v},wizstep:()=>{S.wiz.step+=Number(t.dataset.d)},wizsave:()=>{S.wiz.saved=true;toast('تم إنشاء الموظف')},
+  wizreset:()=>{S.wiz={...S.wiz,step:0,saved:false,name:'',en:'',link:''}},
+  jcsave:()=>{S.jc.done=true;toast(t.dataset.m==='send'?'أُرسل التغيير للاعتماد':'تم الحفظ')},jcreset:()=>{S.jc.done=false;S.jc.reason=''},
+  ctr:()=>{S.ctr=v||null;S.renew=false},ctrrenew:()=>{S.ctr=v;S.renew=true},ctrsave:()=>{toast(S.renew?'حُفظ الإصدار v2 وبقي v1 للرجوع':'حُفظ العقد');S.ctr=null;S.renew=false},
+  dpt:()=>{S.dpt=v;S.deact=false},deact:()=>{S.deact=v==='1';if(S.deact&&!EMP.some(e=>e.d===S.dpt&&e.st!=='انتهت خدمته'))toast('عُطّلت الإدارة')},
+  lt:()=>{S.lt=v},wf:()=>{S.wf=v},wfadd:()=>{FLOWS.find(x=>x.id===S.wf).steps.push({r:'user',esc:48})},
+  adjsave:()=>{BAL[S.adj.ty].adj+=Number(S.adj.v||0);S.adj.done=true},adjreset:()=>{S.adj.done=false;S.adj.reason=''},
+  leavefile:()=>{S.leave.file=!S.leave.file},
+  leavesend:()=>{const L=S.leave,e=me();const lt=LT.find(x=>x.k===L.type);const c=countDays(L.from,L.to,e.co,lt.cal);const days=L.half&&L.from===L.to?0.5:c.work;
+   const id='LV-'+(1051+S.reqs.filter(r=>r.id.startsWith('LV-105')).length);
+   S.reqs.unshift({id,cat:'leave',ty:'إجازة '+lt.n,e:e.c,at:'05/12/2026',det:`${fd(L.from)} ← ${fd(L.to)} · ${days} ${lt.cal?'أيام تقويمية':'أيام عمل'}`,from:L.from,to:L.to,path:(days>3||lt.k==='sick')?['mgr','hr']:['mgr'],cur:0,st:'p',del:L.del,tasks:e.c==='EMP-0012'?TASKS:null,hist:[{w:e.n,a:'قدّم الطلب',d:'05/12/2026 '+new Date().toTimeString().slice(0,5)}]});
+   L.sent=id;S.sel=id;toast('أُرسل الطلب '+id)},
+  leavereset:()=>{S.leave={...S.leave,sent:null}},
+  lvcancel:()=>{const r=S.reqs.find(x=>x.id===S.req.view);if(!S.lvc.reason.trim()){toast('سبب الإلغاء مطلوب');return 1}r.cxl='p';const id=r.id+'-C';
+   S.reqs.unshift({id,cat:'lvcancel',ty:'إلغاء إجازة',ref:r.id,e:r.e,at:'05/12/2026',det:`إلغاء ${r.ty} ${r.id} · ${r.det.split(' · ')[0]} · السبب: ${S.lvc.reason}`,path:['mgr'],cur:0,st:'p',hist:[{w:me().n,a:'طلب إلغاء إجازة معتمدة',d:'05/12/2026'}]});
+   r.hist.push({w:me().n,a:'طلب الإلغاء ('+id+')',d:'05/12/2026'});S.lvc.reason='';toast('اتبعت طلب الإلغاء '+id+' للمدير المباشر')},
+  lvret:()=>{const r=S.reqs.find(x=>x.id===S.req.view);const a=S.lvc.ret||r.ret;r.retDone=a;r.hist.push({w:me().n,a:'أكد العودة الفعلية '+fd(a),d:'05/12/2026'});S.lvc.ret='';toast(a===r.ret?'اتسجلت العودة في ميعادها':'اتسجلت العودة، والفرق اتحال للموارد البشرية')},
+  doneimp:()=>{S.doneImp=true;toast('اتعمل ملفين مسودة واتربط ملف موجود')},
+  disadd:()=>{const D=S.dis,e=emp(S.emp);(D.list[e.c]=D.list[e.c]||[]).unshift([D.ty,'05/12/2026',D.reason,D.letter?'HR/2026/'+(431+Object.values(D.list).flat().length):'','ساري']);D.reason='';toast(D.letter?'اتسجل الإجراء واتحفظ الخطاب في وثائق الموظف':'اتسجل الإجراء')},
+  sel:()=>{S.sel=v;S.note=''},
+  decide:()=>{const r=S.reqs.find(x=>x.id===S.sel);if(v==='r'&&!S.note.trim()){toast('سبب الرفض مطلوب');return 1}
+   const who=PERSONA()+(S.deleg&&S.deleg.to===PERSONA()&&r.path[r.cur]==='mgr'?' (نيابة عن '+S.deleg.from+')':'');
+   if(v==='a'){r.hist.push({w:who,a:`اعتمد (${STEPN[r.path[r.cur]]})${S.note?': '+S.note:''}`,d:'05/12/2026'});r.cur++;if(r.cur>=r.path.length){r.st='a';if(r.cat==='lvcancel'){const o=S.reqs.find(x=>x.id===r.ref);if(o){o.st='c';o.cxl='';o.hist.push({w:'النظام',a:'اتلغت الإجازة ورجع للرصيد '+dayW(o.days||1),d:'05/12/2026'})}}if(r.tasks&&S.done&&S.assign[r.id])r.hist.push({w:'النظام',a:'نُقلت المهام للبدلاء المحددين',d:'05/12/2026'})}
+    toast(r.st==='a'?'اعتُمد الطلب نهائيًا. وصل إشعار للموظف.':'اعتُمد وانتقل إلى: '+STEPN[r.path[r.cur]])}
+   else{r.st='r';if(r.cat==='lvcancel'){const o=S.reqs.find(x=>x.id===r.ref);if(o){o.cxl='';o.hist.push({w:who,a:'رُفض طلب الإلغاء: '+S.note,d:'05/12/2026'})}}r.reason=S.note;r.hist.push({w:who,a:'رفض: '+S.note,d:'05/12/2026'});toast('رُفض الطلب وأُبلغ الموظف بالسبب')}
+   S.note=''},
+  bulk:()=>{const ids=Object.keys(S.bulk).filter(k=>S.bulk[k]);let ok=0;ids.forEach(id=>{const r=S.reqs.find(x=>x.id===id);if(r&&canAct(r)){r.hist.push({w:PERSONA(),a:'اعتمد (جماعي)',d:'05/12/2026'});r.cur++;if(r.cur>=r.path.length)r.st='a';ok++}});S.bulk={};S.bulkRes=`اعتُمد ${ok} ${ok===1?'طلب':'طلبات'} بنجاح، ولم يفشل أي طلب.`;setTimeout(()=>{S.bulkRes=null},5000)},
+  deleg:()=>{if(v){const to=$('#dg')?.value||'أحمد سامي';S.deleg={from:PERSONA(),to,from_d:'27/12/2026',to_d:'31/12/2026'};toast('فُعّل التفويض لـ '+to)}else{S.deleg=null;toast('أُلغي التفويض')}},
+  cov:()=>{S.covMand=v==='1'},
+  reqview:()=>{S.req.view=v||null;S.req.sent=null;if(!v){location.hash='my-requests';return 1}if(route()!=='request'){location.hash='request';return 1}},
+  reqty:()=>{S.req.ty=v},reqnew:()=>{S.req.sent=null;S.req.view=null},
+  reqsend:()=>{const id='RQ-'+(2230+S.reqs.length);const ty={cert:'شهادة',data:'تعديل بيانات',loan:'سلفة',trip:'مهمة عمل',exp:'استرداد مصروفات',resign:'استقالة'}[S.req.ty];const path=S.req.ty==='loan'?['mgr','fin']:S.req.ty==='resign'?['mgr','hr']:['trip','exp'].includes(S.req.ty)?['mgr']:['hr'];
+   S.reqs.unshift({id,cat:S.req.ty,ty,e:me().c,at:'05/12/2026',det:'طلب جديد (بيانات توضيحية)',path,cur:0,st:'p',hist:[{w:me().n,a:'قدّم الطلب',d:'05/12/2026'}]});S.req.sent=id},
+  resubmit:()=>{const r=S.reqs.find(x=>x.id===v);const id=r.id+'-2';S.reqs.unshift({...r,id,st:'p',cur:0,reason:'',hist:[{w:me().n,a:'أعاد التقديم بعد التعديل (إيصال جديد)',d:'05/12/2026'}]});S.req.view=id;toast('أُعيد التقديم بطلب جديد '+id)},
+  obsel:()=>{S.ob.sel=v||null},obasset:()=>{S.ob.asset=true;S.ob.clr.assets=true;toast('سُجّل استرداد الحاسب المحمول')},oblast:()=>{S.ob.last=true;toast('وصل آخر يوم: أُوقف الدخول تلقائيًا')},
+  day:()=>{S.day=v},
+  ci:()=>{const now=new Date();const tm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');if(v==='in')S.ci.in=tm;if(v==='outdone'){S.ci.out=tm;S.ci.st='done';return}S.ci.st=v},
+  cordone:()=>{S.cor.done=v==='1'},otdone:()=>{S.ot.done=v==='1'},
+  ts:()=>{const T=S.ts;if(v==='sub'){T.st='sub';toast('قُدّم السجل')}if(v==='ok'){T.st='ok';toast('اعتمد المدير المباشر السجل')}if(v==='ret'){T.st='ret';T.mgrNote='ساعات الأربعاء أقل من المتوقع، راجعها';toast('أُعيد للموظف مع السبب')}if(v==='pm'){T.pm='a';toast('اعتمدت بنود بوابة العملاء')}},
+  run:()=>{const R=S.run;if(v==='1'){R.st=1;R.rej='';render();setTimeout(()=>{if(S.run.st===1){S.run.st=2;toast('اكتمل الاحتساب: 19 موظفًا، 5 استثناءات');render()}},1600);return 1}
+   if(v==='2'){toast('أُعيد الاحتساب')}if(v==='3'){R.st=3;toast('أُرسلت الدورة للمعتمد المالي')}if(v==='4'){R.st=4;toast('اعتُمدت الدورة')}
+   if(v==='rej'){R.st=2;R.rej='فرق غير مبرر في صافي حسام رمضان. راجع تاريخ تغيير الراتب.';toast('رُفضت مع السبب')}
+   if(v==='pub'){R.st=5;toast('نُشرت 19 قسيمة. كل موظف وصله إشعار بقسيمته فقط.')}},
+  trfdone:()=>{S.trf.done=true},
+  pkg:()=>{},loan:()=>{S.loan=v},
+  aprnext:()=>{S.apr.st++;toast('تم. انتقل التقييم للخطوة التالية')},
+  rqsent:()=>{S.rq.sent=v==='1'},
+  cand:()=>{S.cand=Number(v)},candnext:()=>{const c=S.cands[S.cand];if(c.st<3)c.st++;toast(c.n+' ← '+['فرز','مقابلة','عرض','مقبول'][c.st])},
+  convert:()=>{S.wiz={...S.wiz,step:1,mode:'new',name:v,saved:false};toast('فُحص وجود حساب سابق: لا يوجد. انتقلنا لإنشاء الموظف.');location.hash='new-employee';return 1},
+  rpt:()=>{S.rpt=v},ai:()=>{S.ai=v},usr:()=>{S.usr=v},
+  notif:()=>{const n=NOTIF[S.role][Number(t.dataset.i)];S.reads[S.role+t.dataset.i]=1;if(n.h==='stale'){S.stale=true;return}S.stale=false;if(n.r){if(n.h==='request')S.req.view=n.r;else S.sel=n.r}location.hash=n.h;return 1}
+ }[a];
+ if(f&&f())return;render()});
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.dataset.top){if(t.dataset.top==='role'){S.role=t.value;S.sel=null;S.bulkRes=null}else S.phase=Number(t.value);render();return}
+ if(t.dataset.ch){setP(t.dataset.ch,t.type==='checkbox'?t.checked:t.value);if(t.dataset.ch==='wiz.sec'){const d=DEPT.find(x=>x.s===t.value&&x.a);S.wiz.dept=d.c;S.wiz.pos=POS.find(p=>p.d===d.c)?.t||''}if(t.dataset.ch==='wiz.dept')S.wiz.pos=POS.find(p=>p.d===t.value)?.t||'';if(t.dataset.ch==='jc.e'||t.dataset.ch==='jc.ty')S.jc.done=false;if(t.dataset.ch==='leave.from'&&S.leave.to<t.value)S.leave.to=t.value;render();return}
+ if(t.dataset.bulk){S.bulk[t.dataset.bulk]=t.checked;render();return}
+ if(t.dataset.assign){const [id,i]=t.dataset.assign.split('|');S.assign[id]=S.assign[id]||{};if(t.value)S.assign[id][i]=t.value;else delete S.assign[id][i];render();return}
+ if(t.dataset.clr){S.ob.clr[t.dataset.clr]=t.checked;render();return}
+ if(t.dataset.ho){S.ob.ho[t.dataset.ho]=t.value==='اختر'?'':t.value;render();return}
+ if(t.dataset.wfs){FLOWS.find(x=>x.id===S.wf).steps[Number(t.dataset.wfs)].r=t.value;render();return}
+ if(t.dataset.tsm){S.ts.man[t.dataset.tsm]=Number(t.value)||0;render();return}});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset.in)return;setP(t.dataset.in,t.value);lastIn=t.dataset.in;const pos=t.selectionStart;render();const n=document.querySelector(`[data-in="${lastIn}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('tr[data-act]')){ev.target.click()}});
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+# HR System: General Plan
+
+Read this file first, before any work on the HR System. It covers the whole business, the screens, the permissions, the technical design, and a table of every part of the work with its status. Each part has its own file in its phase folder, with the detailed scope and the checks.
+
+| Item | Value |
+|---|---|
+| Scope | Backend only (`DoneHR_API`). A standalone system, outside Done, with its own users, database, and deployment. The frontend consumes the endpoints from `API-Contract.md` |
+| Business sources | `docs/HR Module/HR_Module_SRS.md` (SRS) and `docs/HR Module/HR_UIUX_Business_Analysis_Arabic.docx` (UI/UX BA, screens ش01 to ش49), in the workspace root |
+| Prototype | The senior's clickable prototype with the five additions of section 12: https://claude.ai/artifact/DQFKxqr7uWco6whaSfogWq (source in `DOCS/prototype/index.html`; the senior's first version is `DOCS/prototype/senior-original.html`, https://claude.ai/artifact/SC2CrAf6DLFZBHn4NAi1dQ). The first two pages, "ابدأ هنا" and "الربط مع Done", explain the prototype and the integration; the business starts after them |
+| Stack | .NET 10, ASP.NET Core Web API, EF Core, ASP.NET Identity, JWT, SQL Server, SignalR, Hangfire |
+| Solution | `DoneHR_API/DoneHR.sln`, layers `DoneHR/API`, `DoneHR/BLL`, `DoneHR/DAL`, `DoneHR/Helper` (the same layers as Done) |
+| Base branch | `Main-Branch` |
+| Last updated | 2026-12-05 |
+
+---
+
+## 1. How we work
+
+1. Open the parts table (section 9) and take the first part whose status is `Not Started` and whose "Depends on" parts are all `Done`.
+2. Run `git pull` on the phase branch, put your name in "Owner" and set the status to `In Progress` in the table and in the part file, then commit and push that change alone, so the other person knows you took it.
+3. Read the part file and implement it. A part file can be used directly as a prompt: "Read `DOCS/hr-plan/00-General-Plan.md`, then `Phase-X/Ay-....md`, and implement that part".
+4. When the part is finished and every item in its checks is ticked: rename the part file with `git mv` to add `_DONE` at the end, set the status to `Done` in the table and in the part file, document every endpoint in `API-Contract.md`, then commit and push.
+5. When every part of a phase is `Done`, rename the phase folder with `git mv` to add `_DONE`.
+
+**Done at a glance:** a file or folder ending in `_DONE` is finished. Anything without it is still open, and the parts table (section 9) shows who is working on it.
+
+**Statuses:** `Not Started`, `In Progress`, `Done`, `Blocked` (with the reason next to it).
+
+**Branches:** one branch per phase, `feature/hr-p<n>` (for example `feature/hr-p2`), from the latest `Main-Branch`. Both of us work on it, each on a different part, with `git pull` before every push. The phase is merged into `Main-Branch` when its checks (section 8) pass. `master` takes nothing until QA has tested it.
+
+**Commits:** Conventional Commits, with the part ID. For example: `feat(hr): P3-A2 add CreateEmployee endpoint`. No emojis, and no AI signature.
+
+**Shared files** (`Context`, `DatabaseSeeder`, `SharedResource`, `Program.cs`, `Permission` partial classes, `NotificationTypes`): pull the latest version before editing, add without reordering existing code, and push quickly.
+
+**Migrations:** one migration per part that changes the database, named after the part (for example `P2A2_Departments`). Before adding one, pull and make sure nobody added a migration after yours; two parts never add migrations at the same time without agreeing first. A pushed migration is never edited.
+
+**Fixed rules in every part:**
+- Thin controller: one permission and one service call, and the response is `RequestResponse` (section 5.2).
+- Every message goes into `SharedResource` in Arabic and English. No hard-coded text.
+- Lookups are fetched by `SystemKey`, never by name or value.
+- No role name in any condition. Roles are dynamic; rules use permissions and relationships (section 4).
+- A record that has history is never deleted: it is deactivated or soft deleted (`IsDeleted`).
+- Effective-dated data (job, package, cost rate, policy, shift assignment) is never overwritten: a change adds a new record with its effective date.
+- Sensitive fields (identity numbers, bank, salary, package, cost rate, medical reasons) are removed by the API for users without the permission, not hidden by the frontend (section 4.5).
+- Amounts always carry their currency, and different currencies are never added into one number.
+- A record outside the user's scope returns NotFound, not 403. An action without its permission returns 403.
+- Build only what changed: `dotnet build DoneHR/API/API.csproj`.
+- Never copy connection strings, passwords, keys, or customer data into any file or commit.
+
+---
+
+## 2. Business
+
+### 2.1 What the system does
+
+The HR System manages the employee lifecycle from hiring to leaving: the organization structure, employee files, contracts and documents, leave, requests and approvals, offboarding, attendance and time, payroll, performance, recruitment, and HR reports. It serves the employee (self-service), the manager (team, approvals), HR, payroll, and finance.
+
+It is sold to the same companies that buy Done, in Egypt or Saudi Arabia, so country rules (leave, social insurance, end of service, bank files) are settings per country, never hard-coded.
+
+### 2.2 Standalone system, and the boundary with Done
+
+The system works completely without Done. Integration is the last phase (Phase 15) and is limited to the points below. Before it, each integration point shows "available after linking with Done" and the system keeps working (for example, timesheet lines are entered by hand, and an appraisal shows "no data" for task metrics instead of zero).
+
+| Data | Direction | Where it appears | Part |
+|---|---|---|---|
+| Performance metrics (completed tasks, on-time rate, overdue, hours, project progress) | From Done | Appraisal (ش44) | P15-A5 |
+| Task hours per project and day | From Done | Timesheets (ش35) | P15-A4 |
+| Open tasks due during a leave | From Done | Leave request and approval (ش21, ش24) | P15-A3 |
+| Tasks and projects held by a leaving employee, and their reassignment | Both ways | Offboarding (ش28) | P15-A6 |
+| Projects and their managers | From Done | Timesheets, project cost (ش42) | P15-A4 |
+| Hourly cost rate for project costing | To Done | Packages (ش37) | P15-A8 |
+| Employee on leave or terminated (warning when assigning) | To Done | Done task assignment | P15-A8 |
+| Deactivating the Done account on the last working day | To Done | Offboarding | P15-A6 |
+| Onboarding and clearance items as Done tasks | To Done | ش11, ش28 | P15-A7 |
+| Done users present in HR as employees, and the account link (single sign-on decision) | Both ways | Users, employee directory | P15-A2 |
+
+### 2.3 Users and accounts
+
+- The HR System has its own users, roles, and permissions (screen "المستخدمون والصلاحيات", added by the prototype because the system is standalone).
+- **HR-only users:** HR creates them inside the system, for example the system admin and HR staff. A user does not need an employee file.
+- **Employee accounts:** an employee who uses self-service has a user linked to their employee file. Creating an employee can create the user or link an existing one (ش03).
+- **Done users:** after integration, Done's users exist in HR as employees (imported as draft employee files for HR to review, and linked to their Done account), so their performance comes from Done (P15-A2).
+- One active employee file per user (BR-01).
+
+### 2.4 Organization model
+
+Company, then sector, then department (with sub-departments), then position. Each department has a head and a cost center, each sector has a head, each employee has a line manager. Locations (branches) belong to a country, which decides the currency, the public holidays, and the country rules. Whether one installation holds more than one company is a pending decision (section 11), so every organization record carries `CompanyId` from the start.
+
+### 2.5 The employee
+
+- **Service status** (one at a time, with history): Candidate, Onboarding, Probation, Active, Suspended, Resigned, Terminated. Rehiring opens a new service period and keeps the previous one.
+- **Daily availability** is a separate badge, never a status: on leave today, offboarding in progress (UI/UX decision "الفصل بين حالة الخدمة والتوفر اليومي").
+- Job data changes only through a job change (transfer, promotion, pay change, rehire, suspend or resume) with an effective date; a future change shows "scheduled" until its date.
+- Compensation (salary package) is separate from the hourly cost rate used for projects.
+
+### 2.6 Main workflows
+
+```
+Hire:        create employee (new user or existing) -> job data -> first contract -> review -> onboarding checklist
+Leave:       request (days excluding weekends and holidays, balance, delegate, task coverage) -> approval steps -> balance updated -> calendar
+Request:     certificate / data change / loan / business trip / expense / resignation -> approval steps -> execution
+Approvals:   inbox (mine / followed) -> decision with reason -> delegation while away -> escalation after the set hours
+Offboarding: resignation or termination -> approved last day -> handover -> clearance -> settlement -> account stopped on the last day -> close
+Attendance:  check-in / punches -> daily processing -> corrections -> overtime (recorded vs approved)
+Payroll:     draft -> calculate -> review -> finance approval -> publish and lock -> payslips, bank file, journal
+Appraisal:   self -> manager -> calibration -> acknowledgement -> complete
+Recruiting:  requisition -> candidates and interviews -> offer -> convert to employee -> onboarding
+```
+
+### 2.7 Status maps (UI/UX section 28)
+
+| Record | Main path | Restricted actions |
+|---|---|---|
+| HR request | Draft (if enabled), submitted, in approval, approved or rejected, executed when needed | Approval does not mean the letter was issued or the money paid. Return for edit and withdraw need policy |
+| Leave request | Submitted, in approval, approved or rejected | Cancelling an approved leave is a separate path. The balance effect never repeats on resubmission |
+| Timesheet | Draft, submitted, approved, or returned for edit then resubmitted | A partial project approval is not a full approval |
+| Payroll run | Draft, calculating, review, awaiting approval, approved, published and locked | No direct change after publishing, and no self-approval |
+| Appraisal | Self, manager, calibration, acknowledgement, complete | Acknowledgement means "seen", not "agreed" |
+| Offboarding | Submitted, under review, approved, clearance, ready to close, closed | Stopping access on the last day does not wait for clearance |
+
+### 2.8 Pending business decisions (UI/UX section 29)
+
+The backend never assumes a final policy for these. Each one is a setting or two supported behaviours, and the part that holds it builds both.
+
+| Decision | Owner | How the backend handles it | Part |
+|---|---|---|---|
+| Country, currency, calendar, companies in scope | Management, HR, finance | Countries and companies are data; settings per country | P1-A10, P2-A1 |
+| Data required at hiring, and what is completed later | HR | Required fields per step are a setting; drafts allowed by setting | P3-A2 |
+| Service status vs daily availability | HR | Separate fields (section 2.5) | P3-A1 |
+| Meaning of the current pay value | HR, finance | Package and cost rate are separate records | P10-A2 |
+| Who sees pay, cost, and medical documents | HR, finance | Separate permissions per field group (section 4.5) | P1-A4, P3-A1 |
+| Reserving pending leave, carry-forward, half day | HR | Settings per leave policy | P5-A1, P5-A3 |
+| Task coverage as a condition to approve leave | Work managers, HR | Setting: warning only, approve with a reason, or required | P5-A5 |
+| Workflows, delegation, escalation periods, fate of running requests | HR, finance | Configurable workflows with versions | P4-A1, P4-A4 |
+| Attendance method and shifts | HR, management | Check-in policy per location (geo-fence, IP, both, none) | P8-A2 |
+| Editing task hours, project approvals, reopening | Project managers, HR | Setting: project approval on or off; reopening by permission | P9-A2 |
+| Payroll timing and payment policies | Finance, management | Cut-off day and rules per country | P10-A3 |
+| Onboarding timing, goals, optional features | HR, product owner | Phase flags in settings (section 5.3) | P1-A10 |
+
+---
+
+## 3. Screens
+
+Screen IDs come from the UI/UX BA. The prototype shows each one; the endpoints are in section 6 and in each part.
+
+| Screen | Content | Part |
+|---|---|---|
+| Users and permissions (new) | Users, roles and permissions, "who sees what" | P1-A4, P1-A5 |
+| ش01 HR dashboard | What needs action today, by period, sector, department, location | P7-A1 |
+| ش02 Employee directory | List, filters, availability badge, import tab | P3-A3, P3-A6 |
+| ش03 Create employee | Stepped form: person, job data, first contract, review | P3-A2 |
+| ش04 Employee file | Tabs: overview, personal, contact, job and history, contracts, documents, bank and pay, dependents, education and experience, assets, attendance and leave, performance | P3-A4 |
+| ش05 Job change | Transfer, promotion, pay change, rehire, suspend or resume, with before and after | P3-A5, P10-A2 |
+| ش06, ش07 Contracts | List, add, edit, renew, versions, expiry alert | P3-A8 |
+| ش08 Letters | Template, preview, issue, save in documents | P3-A9 |
+| ش09 Documents | Expiry tracking, statuses, alert days | P3-A7 |
+| ش10 Assets | Handed and returned assets | P3-A10 |
+| ش11 Onboarding checklists | Template and per-employee checklist | P3-A11 |
+| ش12 Org chart | Sector, department, employees, vacancies | P3-A3 |
+| ش13 Sectors and departments | Departments with hierarchy, head, cost center | P2-A1, P2-A2 |
+| ش14 Positions and grades | Headcount budget, salary bands | P2-A3 |
+| ش15 Locations | Address, geo-fence, network, time zone | P2-A4 |
+| ش16 My HR, My team | Self-service summary, team view | P4-A5 |
+| ش17, ش18 My requests, request details | List, new request, details, resubmit | P4-A2 |
+| ش19 Leave types and policies | Per country, eligibility, impact review | P5-A1 |
+| ش20 Leave balances | Opening, carried, accrued, used, pending, adjustments, available | P5-A3 |
+| ش21 Leave request | Details, days and balance, coverage, approval path | P5-A4 |
+| ش22 Leave calendar | Monthly, weekly, list | P5-A5 |
+| ش23, ش24 Approvals inbox and decision | Mine, followed, delegation, bulk | P4-A3, P4-A4 |
+| ش25 Approval workflows | Conditions, steps, escalation, preview | P4-A1 |
+| ش26 HR settings | General, lookups, request types, alerts, work calendar, attendance, payroll, retention | P1-A10 and the parts that add settings |
+| ش27, ش28 Offboarding | Cases, departure file: details, handover, clearance, settlement, close, exit interview | P6-A1 to P6-A3 |
+| ش29, ش30 Shifts and holidays | Shifts, assignment, holidays, check-in policy | P5-A2, P8-A1 |
+| ش31 Daily attendance | Daily board and punches | P8-A4 |
+| ش32 Check-in | Mobile-first check-in and check-out | P8-A2 |
+| ش33 Attendance correction | Request with before and after | P8-A5 |
+| ش34 Overtime | Recorded vs approved | P8-A6 |
+| ش35 Timesheets | Weekly lines, attendance comparison, decisions | P9-A1, P9-A2 |
+| ش36 Pay components | Earnings, deductions, formulas | P10-A1 |
+| ش37 Packages and cost rate | Effective-dated package, hourly cost | P10-A2 |
+| ش38 Loans and advances | Schedule, statuses, early settlement, postpone | P10-A4 |
+| ش39, ش40 Payroll runs | Runs, run workspace, review | P11-A1 to P11-A3 |
+| ش41 My payslip | Published payslips, PDF | P11-A4 |
+| ش42 Bank file, journal, project cost | Bank or WPS file, journal export, project cost | P11-A5, P11-A7 |
+| ش43 Appraisal setup | Cycles, templates, weights, scale | P12-A1 |
+| ش44 Appraisal | Self, manager, calibration, acknowledgement | P12-A2 |
+| ش45 Requisitions | Request against headcount | P13-A1 |
+| ش46 Candidates and interviews | Pipeline, candidate file, interviews | P13-A2 |
+| ش47 Offers and conversion | Offer, accept, convert to employee | P13-A3 |
+| ش48 Reports | Report catalogue, filters, KPI definitions | P7-A2, P14-A1 |
+| ش49 Smart inquiries | Natural language questions, optional | P14-A2 |
+| Notifications (bell) | List, open the current record, settings per type | P1-A8 |
+
+---
+
+## 4. Who sees what and does what
+
+**The permission decides what the user can do, and the scope rule decides on which employees and records.** Both must pass together in every endpoint.
+
+### 4.1 Roles
+
+Roles are dynamic (created from the screen). The seeder creates these system roles (`IsSystem`, cannot be deleted):
+
+| Role (SystemKey) | Prototype persona |
+|---|---|
+| `SystemAdmin` | مسؤول النظام |
+| `HrManager` | مسؤول الموارد البشرية |
+| `HrSpecialist` | أخصائي الموارد البشرية |
+| `PayrollOfficer` | مسؤول الرواتب |
+| `FinanceApprover` | المعتمد المالي |
+| `Employee` | الموظف (every employee account gets it) |
+
+The other three prototype personas are **relationships, not roles**: the line manager is `Employee.ManagerId`, the department head is `Department.HeadEmployeeId`, the sector manager is `Sector.HeadEmployeeId`, and the project manager comes from the project record (local until integration, then Done). Manager actions on their own team need no permission (SRS 7.1).
+
+### 4.2 Permissions (dynamic)
+
+| Permission | Allows |
+|---|---|
+| `HrUsers.Manage`, `HrRoles.Manage` | Users screen; roles and their permissions |
+| `HrSettings.Manage` | HR settings (ش26), lookups |
+| `HrAudit.View` | Audit log and sensitive-view log |
+| `HrDashboard.View` | HR dashboard (ش01), within scope |
+| `HrOrg.Manage` | Companies, sectors, departments, positions, grades, locations |
+| `HrEmployee.List` | Directory and files within scope (4.3) |
+| `HrEmployee.ViewAll` | All employees |
+| `HrEmployee.Add`, `HrEmployee.Edit` | Create an employee; edit file data |
+| `HrEmployee.Delete` | Delete a draft employee file only (soft delete) |
+| `HrEmployee.ViewSensitive` | Identity numbers, passport, bank data (viewing is logged) |
+| `HrEmployee.JobChange` | Job changes (ش05) |
+| `HrEmployee.Import` | Bulk import |
+| `HrContract.List`, `HrContract.Manage` | Contracts |
+| `HrDocument.List`, `HrDocument.Manage` | Documents |
+| `HrLetter.Issue` | Letters (a salary certificate also needs `HrPackage.View`) |
+| `HrAsset.Manage` | Assets |
+| `HrOnboarding.Manage` | Onboarding templates and checklists |
+| `HrOffboarding.Manage` | Offboarding cases, clearance, closing |
+| `HrRequest.ViewAll`, `HrRequest.SubmitOnBehalf`, `HrRequestType.Manage` | All requests; submit for another employee; request types |
+| `HrWorkflow.Manage` | Approval workflows (ش25) |
+| `HrLeave.ViewAll`, `HrLeave.Manage`, `HrLeave.AdjustBalance`, `HrLeaveType.Manage`, `HrHoliday.Manage` | All leave; leave for others and cancellations; balance adjustments; leave types; holidays and work calendar |
+| `HrAttendance.ViewAll`, `HrAttendance.Manage`, `HrAttendance.Correct`, `HrShift.Manage` | All attendance; import and processing; direct correction; shifts |
+| `HrTimesheet.ViewAll`, `HrTimesheet.Approve` | All timesheets; approve beyond the line manager (override with a reason) |
+| `HrPayComponent.Manage` | Pay components |
+| `HrPackage.View`, `HrPackage.Manage` | Salary packages (viewing is logged) |
+| `HrCostRate.View`, `HrCostRate.Manage` | Hourly cost rate |
+| `HrLoan.Manage` | Loans and advances |
+| `HrPayroll.View`, `HrPayroll.Prepare`, `HrPayroll.Approve`, `HrPayroll.Publish`, `HrPayroll.Export` | Payroll runs by step; bank file and journal |
+| `HrAppraisal.Manage`, `HrAppraisal.Calibrate` | Cycles and templates; calibration |
+| `HrRecruitment.Manage` | Requisitions, candidates, interviews, offers |
+| `HrReports.View`, `HrReports.Payroll` | Reports; payroll reports |
+| `HrAi.Use` | Smart inquiries (ش49) |
+
+- `List` is limited by scope; seeing everything has its own `ViewAll`, as in Technical Support.
+- Page permissions decide who opens the page; the data inside is always limited by scope.
+
+### 4.3 Scope rule (row level)
+
+An employee (and their records: requests, leave, attendance, timesheets, documents) is visible to:
+- The employee themself.
+- Their line manager, and the managers above in the reporting chain.
+- The head of their department (and of the parent departments).
+- The head of their sector.
+- `HrEmployee.ViewAll` holders and System Admin: everybody.
+- Apart from `ViewAll` and System Admin, page and list access also needs `HrEmployee.List` (managers get it by default through the relationship check, section 4.4).
+- A project manager sees **no employee file**: only the timesheet lines of their projects and the total cost of their project (no rate, no salary).
+- Approvers see the request they must decide, and only the fields their step needs. Delegated approval is not delegated access to other data.
+- A record outside the scope returns NotFound.
+
+**Implementation:** an `EmployeeScope` class in the style of Done's `BLL/Infrastructure/DataScope.cs` (an expression translated to SQL in one query), with `Employees(uow)` for every list and `CanView(employee)` for one record (P3-A1). Every place that reads employee data starts from it.
+
+### 4.4 Default permissions of the system roles
+
+| Role | Default permissions |
+|---|---|
+| `SystemAdmin` | All. No approval step by default; viewing sensitive data is logged |
+| `HrManager` | Everything except payroll, packages, cost rate, loans, and payroll reports: `HrDashboard.View`, `HrOrg.Manage`, `HrEmployee.*`, `HrContract.*`, `HrDocument.*`, `HrLetter.Issue`, `HrAsset.Manage`, `HrOnboarding.Manage`, `HrOffboarding.Manage`, `HrRequest.*`, `HrRequestType.Manage`, `HrWorkflow.Manage`, `HrLeave.*`, `HrLeaveType.Manage`, `HrHoliday.Manage`, `HrAttendance.*`, `HrShift.Manage`, `HrTimesheet.*`, `HrAppraisal.*`, `HrRecruitment.Manage`, `HrReports.View`, `HrSettings.Manage` |
+| `HrSpecialist` | `HrDashboard.View`, `HrEmployee.List`, `HrEmployee.ViewAll`, `HrEmployee.Add`, `HrEmployee.Edit`, `HrContract.List`, `HrDocument.*`, `HrLetter.Issue`, `HrAsset.Manage`, `HrOnboarding.Manage`, `HrRequest.ViewAll`, `HrLeave.ViewAll`, `HrLeave.Manage`, `HrAttendance.ViewAll`, `HrAttendance.Correct`, `HrTimesheet.ViewAll`, `HrReports.View`. Not `ViewSensitive` (needs a separate grant) |
+| `PayrollOfficer` | `HrEmployee.List`, `HrEmployee.ViewAll`, `HrPayComponent.Manage`, `HrPackage.*`, `HrCostRate.*`, `HrLoan.Manage`, `HrPayroll.View`, `HrPayroll.Prepare`, `HrPayroll.Publish`, `HrPayroll.Export`, `HrReports.View`, `HrReports.Payroll` |
+| `FinanceApprover` | `HrPayroll.View`, `HrPayroll.Approve`, `HrPackage.View`, `HrCostRate.View`, `HrReports.View`, `HrReports.Payroll` |
+| `Employee` | None. Self-service works by relationship (own data). Managers use the same role: their team access comes from the relationship |
+
+- The seeder grants these **once only**, in the run that creates the role. If the admin removes a permission, it does not come back.
+- Changing a user's roles or a role's permissions ends that user's sessions (P1-A3), so the change applies after a new login.
+
+### 4.5 Field groups (field level, SEC-02)
+
+| Field group | Who sees it |
+|---|---|
+| Job data (department, position, manager, hire date, status) | Scope (4.3) |
+| Identity and passport numbers | The employee, `HrEmployee.ViewSensitive` (logged) |
+| Bank data | The employee, `HrEmployee.ViewSensitive`, `HrPayroll.View` |
+| Salary package, payslip amounts | The employee (own published payslip), `HrPackage.View` or `HrPayroll.View` (logged) |
+| Hourly cost rate | `HrCostRate.View`. A project manager sees only the project total |
+| Medical reason and sick leave attachments | The employee, `HrLeave.ViewAll`. Managers and the calendar see the leave type only |
+| Interview feedback | The interviewers and `HrRecruitment.Manage` |
+| Exit interview notes | `HrOffboarding.Manage` |
+
+The API leaves the field out (not masked on the client). Totals, exports, search suggestions, and error messages follow the same rule.
+
+### 4.6 Approval rules
+
+- An approver never approves their own request; the step goes to the next level (BR-07).
+- Delegation has a period and a scope, and the delegate never approves their own request.
+- Escalation moves the step to the next level after the set hours. It never means automatic approval.
+- No parallel approvals unless a business decision adds them.
+- Editing a workflow creates a new version for new requests. What happens to running requests is a business decision (setting, P4-A1).
+- A workflow whose step has no approver cannot be activated.
+- Bulk approval only on rows the user may decide, never their own request, and the result is reported per request.
+
+### 4.7 Notifications
+
+Through a `NotificationDispatcher` with the `Type` + `Params` pattern (copied from Done), saved in the database and pushed over SignalR, respecting each user's settings per type (P1-A8).
+
+- The text never holds a salary amount, a medical reason, or a sensitive file name.
+- Opening a notification opens the current record and checks the permission again; if access changed, a safe message is shown (scenario 10).
+- The writer of an event gets no notification, and nobody gets the same notification twice.
+- Types are added with their parts: request submitted, approved, rejected, returned, escalated, delegated; document, contract, and probation expiring; payslip published; appraisal assigned and step due; onboarding and clearance item assigned; timesheet returned; payroll awaiting approval.
+
+### 4.8 Business rules
+
+- BR-01: One active employee file per user.
+- BR-02: Leave days exclude weekly off days (shift or company) and public holidays of the employee's country, unless the leave type counts calendar days.
+- BR-03: A leave request cannot overlap another approved or pending leave.
+- BR-04: A payroll run is locked once published. Corrections go into the next run as adjustments.
+- BR-05: A terminated employee cannot be selected for new work, approvals, or delegation.
+- BR-06: The cost rate used for project costing is the one effective on the work date.
+- BR-07: No self-approval; an absent approver's delegate or the next step takes over.
+- BR-08: Timesheet hours per day cannot exceed attendance hours plus a set tolerance, unless the manager overrides with a reason.
+- Access stops on the last working day even if clearance is not complete (UI/UX section 17).
+- No silent change: a balance, salary, or reassignment changes only through a recorded action with a reason.
+
+---
+
+## 5. Technical design
+
+### 5.1 Solution
+
+```
+DoneHR/API     -> Controllers, JWT, policies, validators (FluentValidation), Program.cs, file serving, hubs
+DoneHR/BLL     -> Services (I*Service + BLL_*Service), ViewModels, AutoMapper profiles, scopes, calculators, jobs
+DoneHR/DAL     -> Entities, Config (IEntityTypeConfiguration), Context, Migrations, Seeder, UnitOfWork
+DoneHR/Helper  -> RequestResponse, Enums, exceptions, Resources (SharedResource ar-EG / en-US)
+```
+
+The layer names and folders are the same as Done, so a pattern can be copied from Done with the same namespaces. Code is copied and adapted, never referenced: the HR System has no project reference to `PixelDone_API`.
+
+### 5.2 Patterns copied from Done
+
+| Topic | Done file (as the pattern) | HR use | Part |
+|---|---|---|---|
+| Response envelope | `Helper/RequestResponse` | Every endpoint returns `isDone`, `message`, `data`, `outId`, `totalCount` | P1-A2 |
+| Base entity | DAL base entity (audit fields, `IsDeleted`, `IsSystem`, `SystemKey`) | Every entity | P1-A2 |
+| Permission checks | `API/Services/AccessRules.cs`, `Permission` partial classes, `PermissionResultHandler.cs` | Same | P1-A4 |
+| Permission names on screen | `DatabaseSeeder` (`ClaimsArAndEn`) | Arabic and English name per permission | P1-A4 |
+| Sessions | `API/Services/SessionRevocation.cs` | Same | P1-A3 |
+| Scope | `BLL/Infrastructure/DataScope.cs` | `EmployeeScope` | P3-A1 |
+| Uploads and paths | `BLL/Infrastructure/UploadRules.cs`, `UploadPaths.cs` | Same | P1-A7 |
+| Private files | `API/Services/FileAccessRules.cs`, `PrivateFiles.cs`, `POST Files/SignUrls` | Every HR file is private, signed URL only (SEC-05) | P1-A7 |
+| Notifications | `BLL/Infrastructure/Notifications/` (`NotificationDispatcher`, `NotificationTypes`) | Same, plus settings per type | P1-A8 |
+| Localization | `Helper/Resources/SharedResource.*.resx` | Same | P1-A2 |
+| Background jobs | Hangfire setup and `HangfireAuthorizationFilter.cs` | Accrual, alerts, escalation, payroll calculation, last-day deactivation | P1-A10 |
+
+### 5.3 Cross-cutting decisions
+
+| Topic | Decision |
+|---|---|
+| Effective dating | Job assignments, packages, cost rates, policies, and shift assignments have `EffectiveFrom` (and `EffectiveTo`); reads take the record effective on the asked date. Future records show "scheduled" |
+| Time | Business dates (hire, leave, payroll period) are dates without time. Attendance punches are stored in UTC with the location's time zone, because Egypt and Saudi Arabia differ (decision in section 11) |
+| Audit (SEC-04) | One `AuditLog` table: entity, id, action, old and new values, user, time. Viewing salary, package, identity, or bank data writes a `SensitiveViewLog` row |
+| Encryption (SEC-03) | Identity numbers, IBAN, and salary amounts encrypted at rest with EF value converters and ASP.NET Data Protection keys outside the database (P1-A9) |
+| Concurrency | `rowversion` on records that two people can change at once: balances, requests, workflow instances, payroll runs, timesheets |
+| Phase flags | Settings say which phases are enabled; endpoints of a disabled phase return 404 and its menus are not returned (UI/UX section 2) |
+| Countries | Country profile per country: currency, weekly off days, holidays, social insurance, end of service, overtime rate, bank file format |
+| Numbers | Money as `decimal(18,2)` with a currency code; hours as `decimal(9,2)` |
+| PDF and Excel | Payslips, letters, and contracts need PDF; employee import needs Excel reading. Libraries are a decision (section 11); report export to Excel is built by the frontend, as in Technical Support |
+| Feature for AI | Smart inquiries call an external provider only when enabled, with masked fields (SEC-06) |
+
+### 5.4 Database (entity groups)
+
+All entities inherit the base entity. Configurations in `DAL/Config/`, with a query filter on `IsDeleted`.
+
+| Group | Entities | Part |
+|---|---|---|
+| Platform | `ApplicationUser`, `ApplicationRole`, role claims, `UserSession`, `LookupCategory`, `Lookup`, `StoredFile`, `Notification`, `NotificationSetting`, `AuditLog`, `SensitiveViewLog`, `HrSetting`, `Country`, `CountryProfile` | Phase 1 |
+| Organization | `Company`, `Sector`, `Department`, `Position`, `Grade`, `Location`, `CostCenter` | Phase 2 |
+| Employee | `Employee`, `EmployeeJobRecord` (effective-dated job), `EmployeeStatusHistory`, `EmployeeChangeLog`, `EmergencyContact`, `Dependent`, `Education`, `Experience`, `EmployeeBankAccount`, `EmployeeDocument`, `Contract`, `ContractVersion`, `LetterTemplate`, `IssuedLetter`, `Asset`, `AssetAssignment`, `ChecklistTemplate`, `ChecklistTemplateItem`, `ChecklistRun`, `ChecklistRunItem`, `ImportBatch`, `ImportRow` | Phase 3 |
+| Requests and workflow | `RequestType`, `HrRequest`, `HrRequestAttachment`, `WfDefinition`, `WfDefinitionVersion`, `WfStep`, `WfInstance`, `WfInstanceStep`, `WfAction`, `Delegation` | Phase 4 |
+| Leave | `LeaveType`, `LeavePolicy`, `WorkCalendar`, `PublicHoliday`, `LeaveBalance`, `LeaveBalanceEntry`, `LeaveRequest`, `LeaveRequestDay`, `LeaveCancellation` | Phase 5 |
+| Offboarding | `OffboardingCase`, `HandoverItem`, `ClearanceItem`, `ExitInterview`, `Settlement`, `SettlementLine` | Phase 6, P11-A6 |
+| Time | `Shift`, `ShiftAssignment`, `CheckInPolicy`, `Punch`, `AttendanceDay`, `AttendanceCorrection`, `OvertimeRequest`, `Project` (local reference), `Timesheet`, `TimesheetLine`, `TimesheetDecision` | Phases 8, 9 |
+| Payroll | `PayComponent`, `SalaryPackage`, `SalaryPackageLine`, `CostRate`, `Loan`, `LoanInstallment`, `PayrollRun`, `PayrollRunEmployee`, `PayrollRunLine`, `Payslip`, `PayrollAdjustment`, `BankFileExport`, `JournalExport`, `ProjectCostEntry` | Phases 10, 11 |
+| Performance | `AppraisalCycle`, `AppraisalTemplate`, `AppraisalSection`, `AppraisalCriterion`, `Appraisal`, `AppraisalScore`, `Goal`, `DisciplinaryAction` | Phase 12 |
+| Recruitment | `Requisition`, `Vacancy`, `Candidate`, `CandidateApplication`, `Interview`, `InterviewFeedback`, `Offer` | Phase 13 |
+| Integration | `DoneLink` (user and employee links), `DoneSyncLog`, `ExternalTaskRef` | Phase 15 |
+
+Detailed fields are written in each part, from SRS section 6.1 and the UI/UX field tables, without the Done foreign keys of the SRS (the HR System has its own users and projects).
+
+---
+
+## 6. Endpoints
+
+All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the standard envelope, and `pageNumber` / `pageSize` / `sortBy` / `sortType` paging (SRS 8.2). Endpoints that change data are POST, and so are the lists that take many filters. Each part lists its exact endpoints, and `API-Contract.md` gets the full contract when the part is finished.
+
+| Controller | Main actions | Permission | Part |
+|---|---|---|---|
+| `Auth` | Login, RefreshToken, Logout, ChangePassword, ForgotPassword, ResetPassword | Public / token | P1-A3 |
+| `Users` | GetUsers, GetUserById, AddUser, EditUser, SetActive, SetRoles, LinkEmployee | `HrUsers.Manage` | P1-A5 |
+| `Roles` | GetRoles, GetPermissions, AddRole, EditRole, SetRolePermissions, DeleteRole | `HrRoles.Manage` | P1-A4 |
+| `Lookups` | GetLookups (by category), AddLookup, EditLookup, SetActive | Read: token; write: `HrSettings.Manage` | P1-A6 |
+| `Files` | SignUrls | Token + file rule | P1-A7 |
+| `Notifications` | GetMyNotifications, MarkRead, GetMySettings, SaveMySettings | Token | P1-A8 |
+| `Audit` | GetAuditLog, GetSensitiveViews | `HrAudit.View` | P1-A9 |
+| `Settings` | GetSettings, SaveSettings (per section), GetCountryProfiles, SaveCountryProfile | `HrSettings.Manage` | P1-A10 |
+| `Org` | Companies, Sectors, Departments, Positions, Grades, Locations, CostCenters: Get, Add, Edit, SetActive, GetImpact | Read: token; write: `HrOrg.Manage` | Phase 2 |
+| `Employees` | GetEmployees, GetEmployeeById, CreateEmployee, SaveDraft, EditSection, GetOrgChart, GetHistory, ExportMyData | `HrEmployee.*` + scope | P3-A1 to P3-A4 |
+| `JobChanges` | Preview, Save, SubmitForApproval, GetScheduled, Cancel | `HrEmployee.JobChange` | P3-A5 |
+| `EmployeeImport` | Upload, Preview, Validate, Commit, GetErrors | `HrEmployee.Import` | P3-A6 |
+| `Documents` | Get, Add, Replace, GetExpiring | `HrDocument.*` + scope | P3-A7 |
+| `Contracts` | Get, Add, Edit, Renew, GetVersions, GetExpiring | `HrContract.*` + scope | P3-A8 |
+| `Letters` | GetTemplates, SaveTemplate, Preview, Issue | `HrLetter.Issue` | P3-A9 |
+| `Assets` | Get, Assign, Return | `HrAsset.Manage` | P3-A10 |
+| `Onboarding` | Templates, GetChecklist, UpdateItem | `HrOnboarding.Manage`, item owner | P3-A11 |
+| `Workflows` | Get, Save, Activate, Stop, Preview | `HrWorkflow.Manage` | P4-A1 |
+| `Requests` | GetRequestTypes, SaveRequestType, Submit, GetMyRequests, GetRequestById, Resubmit, Withdraw, GetAll | Token + scope; `HrRequest.*` | P4-A2 |
+| `Approvals` | GetInbox, GetDecision, Approve, Reject, Return, BulkApprove | Step holder | P4-A3 |
+| `Delegations` | GetMine, Save, Cancel | Token | P4-A4 |
+| `SelfService` | GetMyHr, GetMyTeam | Token, relationship | P4-A5 |
+| `Leave` | Types and policies, Holidays, Balances, Adjust, Calculate, Request, GetCalendar, Cancel, ConfirmReturn | `HrLeave*` + scope | Phase 5 |
+| `Offboarding` | GetCases, Open, ApproveLastDay, Handover, Clearance, Settlement, Close, ExitInterview | `HrOffboarding.Manage`, item owner | Phase 6 |
+| `Dashboard` | GetHrDashboard | `HrDashboard.View` + scope | P7-A1 |
+| `Reports` | GetCatalogue, Run (per report) | `HrReports.*` + scope | P7-A2, P14-A1 |
+| `Shifts` | Shifts, Assignments, CheckInPolicy | `HrShift.Manage` | P8-A1 |
+| `Attendance` | CheckIn, CheckOut, GetMyDay, ImportPunches, Process, GetDaily, GetDayDetails, RequestCorrection | `HrAttendance.*` + scope | P8-A2 to P8-A5 |
+| `Overtime` | Request, GetAll | Scope, workflow | P8-A6 |
+| `Timesheets` | GetWeek, SaveLines, Submit, Approve, Return, ApproveProjectLines, GetVariance | Scope, project manager | Phase 9 |
+| `Payroll` | PayComponents, Packages, CostRates, Loans, Runs (Create, LockInputs, Calculate, GetReview, SubmitForApproval, Approve, Reject, Publish), Payslips, BankFile, Journal, ProjectCost | `HrPay*` | Phases 10, 11 |
+| `Appraisals` | Cycles, Templates, GetMine, GetAppraisal, SaveSelf, SaveManager, Calibrate, Acknowledge, Goals, Disciplinary | `HrAppraisal.*`, relationship | Phase 12 |
+| `Recruitment` | Requisitions, Vacancies, Candidates, Interviews, Feedback, Offers, ConvertToEmployee | `HrRecruitment.Manage` | Phase 13 |
+| `Inquiries` | Ask | `HrAi.Use` | P14-A2 |
+| `Integration` | Done link and sync endpoints (service to service) | Integration key | Phase 15 |
+
+---
+
+## 7. Phases
+
+| Phase | Name | Release (SRS 11) | Branch | Parts |
+|---|---|---|---|---|
+| 1 | Foundation: solution, infrastructure, login, permissions, users, lookups, files, notifications, audit, settings and jobs | R1 | `feature/hr-p1` | A1 to A10 |
+| 2 | Organization structure | R1 | `feature/hr-p2` | A1 to A4 |
+| 3 | Employees: scope, create, directory, file, job changes, import, documents, contracts, letters, assets, onboarding | R1 | `feature/hr-p3` | A1 to A11 |
+| 4 | Requests, approval workflows, inbox, delegation, self-service | R1 | `feature/hr-p4` | A1 to A5 |
+| 5 | Leave | R1 | `feature/hr-p5` | A1 to A6 |
+| 6 | Offboarding | R1 | `feature/hr-p6` | A1 to A3 |
+| 7 | HR dashboard, core reports, release 1 test | R1 | `feature/hr-p7` | A1 to A3 |
+| 8 | Shifts and attendance | R2 | `feature/hr-p8` | A1 to A6 |
+| 9 | Timesheets | R2 | `feature/hr-p9` | A1, A2 |
+| 10 | Payroll setup: components, packages, cost rate, country rules, loans | R2 | `feature/hr-p10` | A1 to A4 |
+| 11 | Payroll runs, payslips, exports, end of service, project cost | R2 | `feature/hr-p11` | A1 to A7 |
+| 12 | Performance | R2 | `feature/hr-p12` | A1 to A3 |
+| 13 | Recruitment | R3 | `feature/hr-p13` | A1 to A3 |
+| 14 | Remaining reports and smart inquiries | R3 | `feature/hr-p14` | A1, A2 |
+| 15 | Integration with Done (last step) | After R3 | `feature/hr-p15` (and a branch in `PixelDone_API` for the Done side) | A1 to A8 |
+| 16 | Full test and handover | After R3 | `feature/hr-p16` | A1 |
+
+**Order:** Phase 1 comes first. Phases 2 to 7 follow in order (each needs the one before), but inside a phase the parts with no dependency between them can run in parallel, one per person. From Phase 8 on, Phase 12 (performance) and Phase 13 (recruitment) can run in parallel with Phases 8 to 11. Phase 15 starts only after the Done side endpoints are agreed with the Done team (P15-A1).
+
+**Release cut:** R1 (Phases 1 to 7) is a working HR system without attendance or payroll: the phase flags hide the later screens (UI/UX: "لا تُعرض شاشات الرواتب أو الحضور بوصفها جاهزة").
+
+---
+
+## 8. Checks at the end of each phase
+
+| Phase | Must be proven before merging |
+|---|---|
+| 1 | Clean build. The database is created from the migrations on an empty server. Login, refresh, logout, and session revocation after a role change work. The six system roles and every permission exist with Arabic and English names, a restart duplicates nothing, and a removed permission does not come back. A private file opens only by signed URL, and a dangerous or oversized file is rejected. A notification reaches the bell in real time and respects the user's settings. Every change writes the audit log |
+| 2 | A department cannot follow itself or its sub-department; codes are unique; deactivating a used department shows its impact and keeps history; no hard delete. Positions show approved vs current headcount |
+| 3 | Scope matrix: the employee, the line manager chain, the department head, the sector head, `ViewAll`, and an unrelated user, in list, file, history, documents, contracts, and files (NotFound outside scope). Field groups (4.5) are left out for users without the permission, in lists, details, exports, and errors, and sensitive views are logged. Creating from an existing user that already has a file opens the existing file (scenario 1). A future job change shows "scheduled" and applies on its date. Import reports each failed row |
+| 4 | A request runs the workflow steps by condition; self-approval goes to the next step; delegation works in its period only and never for the delegate's own request (scenario 4); escalation moves the step and never approves; a rejected request shows its reason and can be resubmitted (scenario 5); bulk approval reports per request; editing a workflow versions it |
+| 5 | 5 working days with a holiday in the period (scenario 2): days, balance before and after, overlap and balance rules. Approval updates the balance once, the calendar shows name, period, and status only. Accrual and carry-forward job results match the policy. Cancellation and return follow their paths without silent balance changes |
+| 6 | A leaving employee with an open asset and tasks: clearance cannot close while the asset is open, the account stops on the last day even if clearance is not complete (scenario 8), history stays, and the file is not deleted. The exit interview notes are visible to `HrOffboarding.Manage` only |
+| 7 | Dashboard numbers match the scope of each role, "no data" differs from zero, currencies are separate. Release 1 scenarios (1 to 5, 8, 10) pass through the API with every role. Every endpoint is in `API-Contract.md` |
+| 8 | Check-in inside and outside the geo-fence, refused location (scenario 9), wrong network, double punch, night shift across midnight. Daily processing gives the right status per case. A correction keeps the original punch. Recorded overtime differs from approved overtime |
+| 9 | 32 hours on two projects with 40 attendance hours (scenario 6): each project manager sees their lines only, the variance shows 8 hours, tolerance and override work, a partial project approval is not a full approval |
+| 10 | Package and cost rate are effective-dated and separate; only their permission holders see them; a loan schedule is generated, and an installment not deducted is not shown as paid |
+| 11 | A run with a mid-month salary change, unpaid leave, approved overtime, a new joiner, and a loan installment (scenario 7). No duplicate run for the same scope and period. Finance approves (not the preparer). After publishing nothing changes; corrections go to the next run. Each employee gets only their own payslip; no salary leaks through any endpoint. Bank file and journal totals match the run |
+| 12 | An appraisal moves through its steps; task metrics show "no data" before integration, never zero; calibration needs its permission; acknowledgement is recorded as "seen" |
+| 13 | A requisition over headcount warns or blocks by setting; an accepted offer converts to an employee without duplicating an existing user or file, and opens the onboarding checklist |
+| 14 | Each report respects scope and field groups; the smart inquiry never returns a salary or medical data to a user without the permission and can be switched off |
+| 15 | With integration enabled: Done users appear in HR as linked draft employees; leave shows the Done tasks due in the period and reassignment happens in Done; timesheets fill from task hours; appraisal metrics come from Done; the Done account stops on the last day; the cost rate reaches Done. With integration disabled, everything still works as before |
+| 16 | The 10 scenarios of UI/UX section 28 with every role, the permissions matrix, the verification scripts, and the deploy checklist |
+
+---
+
+## 9. Parts and status
+
+**Updated whenever a part starts or finishes.** Part `Pn-Am` is the file starting with `Am-` in the `Phase-n` folder (with `_DONE` at the end of the name once finished). Owners are set when the work is split.
+
+| Part | Work | Depends on | Owner | Status |
+|---|---|---|---|---|
+| P1-A1 | Solution skeleton: the solution and its four layers on .NET 10 | - | Mustafa | Done |
+| P1-A2 | Core infrastructure: base entity, context, unit of work, envelope, errors, localization, mapping, validation, first migration | P1-A1 | - | Not Started |
+| P1-A3 | Identity and login: users, JWT, refresh, logout, passwords, session revocation | P1-A2 | - | Not Started |
+| P1-A4 | Dynamic permissions, system roles, default grants, roles screen | P1-A3 | - | Not Started |
+| P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | - | Not Started |
+| P1-A6 | Lookups with system keys | P1-A2 | - | Not Started |
+| P1-A7 | Private files and signed URLs | P1-A3 | - | Not Started |
+| P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | - | Not Started |
+| P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | - | Not Started |
+| P1-A10 | HR settings, country profiles, phase flags, background jobs | P1-A4 | - | Not Started |
+| P2-A1 | Companies and sectors | Phase 1 | - | Not Started |
+| P2-A2 | Departments and cost centers | P2-A1 | - | Not Started |
+| P2-A3 | Positions and grades | P2-A2 | - | Not Started |
+| P2-A4 | Locations | P2-A1 | - | Not Started |
+| P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | - | Not Started |
+| P3-A2 | Create employee (ش03) | P3-A1 | - | Not Started |
+| P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | - | Not Started |
+| P3-A4 | Employee file tabs (ش04) | P3-A2 | - | Not Started |
+| P3-A5 | Job changes and history (ش05) | P3-A4 | - | Not Started |
+| P3-A6 | Bulk import and data quality | P3-A2 | - | Not Started |
+| P3-A7 | Documents and expiry alerts (ش09) | P3-A4 | - | Not Started |
+| P3-A8 | Contracts, renewal, versions (ش06, ش07) | P3-A4 | - | Not Started |
+| P3-A9 | Letters and templates, PDF (ش08) | P3-A8 | - | Not Started |
+| P3-A10 | Assets (ش10) | P3-A4 | - | Not Started |
+| P3-A11 | Onboarding checklists (ش11) | P3-A2 | - | Not Started |
+| P4-A1 | Workflow engine and workflow setup (ش25) | Phase 3 | - | Not Started |
+| P4-A2 | Request types and HR requests (ش17, ش18) | P4-A1 | - | Not Started |
+| P4-A3 | Approvals inbox, decision, bulk approval (ش23, ش24) | P4-A2 | - | Not Started |
+| P4-A4 | Delegation and escalation | P4-A3 | - | Not Started |
+| P4-A5 | My HR and My team (ش16) | P4-A2 | - | Not Started |
+| P5-A1 | Leave types and policies (ش19) | Phase 4 | - | Not Started |
+| P5-A2 | Work calendar, weekly off days, public holidays (ش30) | P5-A1 | - | Not Started |
+| P5-A3 | Leave balances, accrual, carry-forward, adjustments (ش20) | P5-A2 | - | Not Started |
+| P5-A4 | Leave request (ش21) | P5-A3 | - | Not Started |
+| P5-A5 | Leave decision, task coverage setting, team calendar (ش22, ش24) | P5-A4 | - | Not Started |
+| P5-A6 | Leave cancellation and return from leave | P5-A5 | - | Not Started |
+| P6-A1 | Offboarding cases and last day (ش27, ش28) | Phase 5 | - | Not Started |
+| P6-A2 | Handover, clearance, exit interview | P6-A1 | - | Not Started |
+| P6-A3 | Settlement referral, closing, last-day deactivation, data retention | P6-A2 | - | Not Started |
+| P7-A1 | HR dashboard (ش01) | Phase 6 | - | Not Started |
+| P7-A2 | Core reports and KPI definitions (ش48, release 1 set) | P7-A1 | - | Not Started |
+| P7-A3 | Release 1 full test | P7-A2 | - | Not Started |
+| P8-A1 | Shifts and assignments (ش29) | Phase 7 | - | Not Started |
+| P8-A2 | Check-in and check-out (ش32) | P8-A1 | - | Not Started |
+| P8-A3 | Punch import (devices, CSV) | P8-A2 | - | Not Started |
+| P8-A4 | Daily attendance processing and board (ش31) | P8-A2 | - | Not Started |
+| P8-A5 | Attendance corrections (ش33) | P8-A4 | - | Not Started |
+| P8-A6 | Overtime (ش34) | P8-A4 | - | Not Started |
+| P9-A1 | Local projects and the weekly timesheet (ش35) | Phase 8 | - | Not Started |
+| P9-A2 | Timesheet submit, approvals, variance and tolerance | P9-A1 | - | Not Started |
+| P10-A1 | Pay components (ش36) | Phase 7 | - | Not Started |
+| P10-A2 | Salary packages, pay change, cost rate (ش37) | P10-A1 | - | Not Started |
+| P10-A3 | Country payroll rules (insurance, end of service, overtime, cut-off) | P10-A1 | - | Not Started |
+| P10-A4 | Loans and advances (ش38) | P10-A2 | - | Not Started |
+| P11-A1 | Payroll run lifecycle (ش39, ش40) | Phase 10, Phase 8 | - | Not Started |
+| P11-A2 | Payroll calculation engine | P11-A1 | - | Not Started |
+| P11-A3 | Review, approval, publish and lock, adjustments | P11-A2 | - | Not Started |
+| P11-A4 | Payslips (ش41) | P11-A3 | - | Not Started |
+| P11-A5 | Bank or WPS file and journal export (ش42) | P11-A3 | - | Not Started |
+| P11-A6 | End of service and final settlement | P11-A2 | - | Not Started |
+| P11-A7 | Project labour cost (ش42) | P11-A3, Phase 9 | - | Not Started |
+| P12-A1 | Appraisal cycles and templates, probation review (ش43) | Phase 7 | - | Not Started |
+| P12-A2 | Appraisal flow (ش44) | P12-A1 | - | Not Started |
+| P12-A3 | Goals and disciplinary actions | P12-A2 | - | Not Started |
+| P13-A1 | Requisitions (ش45) | Phase 7 | - | Not Started |
+| P13-A2 | Vacancies, candidates, interviews (ش46) | P13-A1 | - | Not Started |
+| P13-A3 | Offers and conversion to employee (ش47) | P13-A2 | - | Not Started |
+| P14-A1 | Remaining reports (ش48) | Phases 11, 12 | - | Not Started |
+| P14-A2 | Smart inquiries (ش49) | P14-A1 | - | Not Started |
+| P15-A1 | Integration contract and the Done side endpoints | Phase 14 | - | Not Started |
+| P15-A2 | Done users in HR and the account link | P15-A1 | - | Not Started |
+| P15-A3 | Tasks during leave and their reassignment | P15-A2 | - | Not Started |
+| P15-A4 | Projects and task hours into timesheets | P15-A2 | - | Not Started |
+| P15-A5 | Performance metrics into appraisals | P15-A2 | - | Not Started |
+| P15-A6 | Offboarding: handover in Done and Done account stop | P15-A2 | - | Not Started |
+| P15-A7 | Onboarding and clearance items as Done tasks | P15-A2 | - | Not Started |
+| P15-A8 | Cost rate and availability pushed to Done | P15-A2 | - | Not Started |
+| P16-A1 | Full test of the 10 scenarios and handover | Phase 15 | - | Not Started |
+
+---
+
+## 10. Out of scope
+
+From UI/UX section 29 ("عدم إضافة نطاق ضمنيًا"), unless asked as a separate scope request:
+- Electronic signature.
+- A public jobs portal or posting to external job sites.
+- External calendar integration and sending interview invitations outside the system.
+- Offline check-in with later sync.
+- Currency conversion.
+- A full accounting ledger (the journal is an export only).
+- Government portals (Mudad, GOSI, Egyptian Social Insurance) beyond file exports.
+- A general form builder (request types are configurable from fixed field sets).
+- Parallel approvals.
+- The frontend and the native mobile app.
+- Excel export from the backend (the frontend builds it, as in Technical Support).
+
+---
+
+## 11. Open points for the senior and the project manager
+
+| # | Point | Proposal in this plan |
+|---|---|---|
+| 1 | Several companies in one installation? | `CompanyId` on organization data from P2-A1; one company works with no extra steps |
+| 2 | Attendance time storage | UTC plus the location's time zone for punches; dates without time for business dates |
+| 3 | PDF library (payslips, letters, contracts) | Choose in P3-A9: PdfSharp / MigraDoc (MIT), or HTML to PDF with headless Chromium. QuestPDF needs a paid license above a revenue limit |
+| 4 | Excel reading for import | ClosedXML (MIT), in P3-A6 |
+| 5 | Login between HR and Done after integration | Separate accounts linked by user id first; single sign-on decided in P15-A2 |
+| 6 | Hosting | One instance and database per customer, like Done |
+| 7 | Encryption keys | Data Protection keys stored outside the database, per customer instance |
+| 8 | Prototype additions | Approved by the senior on 2026-12-05 and added to the prototype (section 12) |
+
+---
+
+## 12. Differences between the first prototype and the source files
+
+The senior's first prototype covered the business of both files except these points, found in the SRS or the UI/UX BA. The senior approved them on 2026-12-05, they are in the updated prototype (its overview page lists where to see each one), and the plan includes them:
+
+| Point | Source | Part |
+|---|---|---|
+| Cancelling an approved leave, and confirming the actual return date | SRS FR-LV-08, UI/UX section 14 | P5-A6 |
+| Each user turns HR notification types on or off | SRS FR-ESS-05, UI/UX section 15 | P1-A8 |
+| An employee exports their own data (personal data law) | SRS NFR-08 | P3-A4 |
+| Done users appear in HR as employees (import as drafts for review), not only an account link | SRS 6.4, and the decision on users (section 2.3) | P15-A2 |
+| Warnings and disciplinary actions as records, not only a letter type | SRS FR-PRF-06 (the prototype and the UI/UX BA treat it as a later improvement) | P12-A3 |
