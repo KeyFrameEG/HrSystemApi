@@ -38,6 +38,16 @@ The shared building blocks every part uses are in place, and the database is cre
 - [x] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors.
 - [x] Every new endpoint is in `API-Contract.md`, every new message is in both `SharedResource` files, and every new permission has its Arabic and English name: `GET api/Health` and the refused-request envelope are documented; 5 messages in both files; no permissions in this part.
 
+- [x] The building blocks work at runtime (temporary entity, view models, and service on a throwaway database, not committed; 33 of 33 checks passed):
+  - Model: base column sizes on the root entity, the `IsDeleted` filter, configurations from the assembly, and no tracking by default.
+  - Audit: `CreatedBy` and `CreatedAt` on add; `UpdatedBy` and `UpdatedAt` on update; `CreatedBy` and `CreatedAt` cannot be changed by an update.
+  - Soft delete: the row is hidden from `IQueryable`, `GetByIdAsync`, and `FindEntityByAsync`, and stays in the table. A derived type shares the filter and the audit.
+  - Transactions: rollback undoes a save; a nested begin joins the open transaction; commit and rollback with no transaction do nothing.
+  - AutoMapper: `IMapFrom<>` maps both ways, `IHaveCustomMapping` works, and the configuration is valid.
+  - Services: an `IScopedService` interface gives one instance per scope; `BLL_*` classes, `IRepository<>`, and `IUnitOfWork` resolve.
+  - Also checked: 409 from `ConflictException` and `PagingParameters` from the query (values and defaults), in both languages.
+- [x] Model binding errors use our own messages: a wrong type in the body, a nested field, broken JSON, an empty body, and a wrong type in the query all return 400 with localized messages per field, and no framework text or type names.
+
 **Notes for the next parts:**
 - Packages: EF Core 10.0.15, FluentValidation 12.2.0, AutoMapper 14.0.0. `nuget.config` at the repo root uses nuget.org only, and `dotnet-tools.json` pins `dotnet-ef` 10.0.15: run `dotnet tool restore`, then `dotnet tool run dotnet-ef migrations add <Name> --project DoneHR/DAL --startup-project DoneHR/API`.
 - Local database: `dotnet user-secrets set "ConnectionStrings:HrDb" "<your local connection string>" --project DoneHR/API`.

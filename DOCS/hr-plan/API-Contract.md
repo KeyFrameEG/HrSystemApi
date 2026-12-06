@@ -27,7 +27,7 @@ Every refusal returns the same envelope with `isDone: false` and a localized `me
 | 409 | 4 | A business rule refused the action | `message` names the rule |
 | 500 | 1 | Unexpected error | General message only; the detail is in the server log |
 
-`errors` is left out of the response when there are none. Example of a 400:
+`errors` is left out of the response when there are none. A value of the wrong type (in the body or the query) gives the field "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة."; nested fields are named with dots (`address.floor`). A missing or unreadable body gives the key `body`. Example of a 400 from a validation rule:
 
 ```json
 { "isDone": false, "message": "The submitted data is not valid.", "data": null, "outId": 0, "totalCount": null, "statusCode": 3,

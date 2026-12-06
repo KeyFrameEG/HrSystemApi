@@ -24,6 +24,12 @@
   <data name="BusinessConflict" xml:space="preserve">
     <value>This action cannot be completed.</value>
   </data>
+  <data name="InvalidFieldValue" xml:space="preserve">
+    <value>The value of this field is not valid.</value>
+  </data>
+  <data name="RequestBodyInvalid" xml:space="preserve">
+    <value>The request body is missing or cannot be read.</value>
+  </data>
   <data name="HealthOk" xml:space="preserve">
     <value>The service is running.</value>
   </data>

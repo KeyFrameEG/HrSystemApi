@@ -10,6 +10,7 @@ using Helper;
 using Helper.Resources;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 
@@ -38,11 +39,10 @@ builder.Services
         options.InvalidModelStateResponseFactory = context =>
         {
             var localizer = context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();
-            var errors = context.ModelState
-                .Where(entry => entry.Value?.Errors.Count > 0)
-                .ToDictionary(
-                    entry => ErrorResponses.FieldName(entry.Key),
-                    entry => entry.Value!.Errors.Select(e => e.ErrorMessage).ToArray());
+            var bodyParameterNames = context.ActionDescriptor.Parameters
+                .Where(p => p.BindingInfo?.BindingSource == BindingSource.Body)
+                .Select(p => p.Name);
+            var errors = ErrorResponses.BindingErrors(context.ModelState, bodyParameterNames, localizer);
             return new BadRequestObjectResult(ErrorResponses.ValidationFailed(localizer, errors));
         };
     });

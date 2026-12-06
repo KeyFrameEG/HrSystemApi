@@ -24,6 +24,12 @@
   <data name="BusinessConflict" xml:space="preserve">
     <value>لا يمكن تنفيذ هذا الإجراء.</value>
   </data>
+  <data name="InvalidFieldValue" xml:space="preserve">
+    <value>قيمة هذا الحقل غير صحيحة.</value>
+  </data>
+  <data name="RequestBodyInvalid" xml:space="preserve">
+    <value>بيانات الطلب غير موجودة أو غير مقروءة.</value>
+  </data>
   <data name="HealthOk" xml:space="preserve">
     <value>الخدمة تعمل.</value>
   </data>
