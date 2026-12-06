@@ -2,8 +2,8 @@
 
 | Item | Value |
 |---|---|
-| Status | Not Started |
-| Owner | - |
+| Status | In Progress |
+| Owner | Mustafa |
 | Depends on | P1-A1 |
 | Branch | `feature/hr-p1` |
 | Screens | - |

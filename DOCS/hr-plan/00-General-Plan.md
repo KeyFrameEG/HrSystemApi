@@ -527,7 +527,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | Part | Work | Depends on | Owner | Status |
 |---|---|---|---|---|
 | P1-A1 | Solution skeleton: the solution and its four layers on .NET 10 | - | Mustafa | Done |
-| P1-A2 | Core infrastructure: base entity, context, unit of work, envelope, errors, localization, mapping, validation, first migration | P1-A1 | - | Not Started |
+| P1-A2 | Core infrastructure: base entity, context, unit of work, envelope, errors, localization, mapping, validation, first migration | P1-A1 | Mustafa | In Progress |
 | P1-A3 | Identity and login: users, JWT, refresh, logout, passwords, session revocation | P1-A2 | - | Not Started |
 | P1-A4 | Dynamic permissions, system roles, default grants, roles screen | P1-A3 | - | Not Started |
 | P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | - | Not Started |
