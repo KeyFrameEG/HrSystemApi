@@ -1,4 +1,4 @@
-# P2-A1: Companies and sectors
+# P2-A1: Company and sectors
 
 | Item | Value |
 |---|---|
@@ -13,18 +13,19 @@ Read `00-General-Plan.md` first.
 
 ## Goal
 
-Companies and sectors exist, so departments can be built under them.
+The company and its sectors exist, so departments can be built under them.
 
 ## Scope
 
-1. **Company:** names in both languages, country, logo (private file, used in letters and payslips), print header and footer text, active. One company is created by the seeder from settings; more can be added if the decision allows (section 11).
-2. **Sector:** names in both languages, code (unique per company), company, head employee (set after P3-A1), active.
-3. **Endpoints** under `Org`: `GetCompanies`, `AddCompany`, `EditCompany`, `GetSectors`, `AddSector`, `EditSector`, `SetSectorActive` (write: `HrOrg.Manage`; read: token).
+1. **Company:** one per installation (decision 2026-12-06): names in both languages, country (from setup, read only), logo (private file, used in letters and payslips), print header and footer text. Created by the seeder; HR edits it and can never add a second one.
+2. **Sector:** names in both languages, code (unique), head employee (set after P3-A1), active.
+3. **Endpoints** under `Org`: `GetCompany`, `EditCompany`, `GetSectors`, `AddSector`, `EditSector`, `SetSectorActive` (write: `HrOrg.Manage`; read: token).
 4. No hard delete; deactivation shows the number of departments and employees linked (impact) first.
 
 ## Checks
 
-- [ ] Codes are unique per company; names required in both languages if the setting says so.
+- [ ] No endpoint creates a second company.
+- [ ] Sector codes are unique; names required in both languages if the setting says so.
 - [ ] Deactivating a sector with departments shows the impact and keeps the history.
 - [ ] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors.
 - [ ] Every new endpoint is in `API-Contract.md`, every new message is in both `SharedResource` files, and every new permission has its Arabic and English name.

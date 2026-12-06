@@ -17,13 +17,13 @@ The final settlement of a leaving employee is calculated with its sources and re
 
 ## Scope
 
-1. Settlement lines: remaining salary for the last month, leave encashment from the balance, end-of-service benefit by the country rule (service years, termination reason), loan recovery, other dues.
+1. Settlement lines: remaining salary for the last month, leave encashment from the balance, end-of-service benefit by the payroll rules of P10-A3 (service years, termination reason), loan recovery, other dues.
 2. Visible only to `HrPayroll.View` and `HrOffboarding.Manage` holders with `HrPackage.View`.
 3. The settlement is included in the run of its month or paid off-cycle by setting.
 
 ## Checks
 
-- [ ] Documented cases (Egypt and Saudi examples) give the expected end-of-service amount.
+- [ ] The cases finance wrote give the expected end-of-service amount.
 - [ ] The settlement is not visible to the line manager.
 - [ ] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors.
 - [ ] Every new endpoint is in `API-Contract.md`, every new message is in both `SharedResource` files, and every new permission has its Arabic and English name.

@@ -20,7 +20,7 @@ Users ask questions in natural language and get answers within their permissions
 1. `POST Inquiries/Ask` (`HrAi.Use`, and the feature enabled in settings): the answer shows period, scope, data date, and a link to an allowed report; ambiguous questions ask for a period or team; "not enough data" when needed.
 2. The provider gets only data the user may see, with sensitive fields removed unless the user is allowed and the company enabled it (SEC-06).
 3. No financial or job decision is executed from an answer.
-4. Provider choice and cost are a decision before the part starts.
+4. Provider choice and cost are decided later with Eng. Zaro (decision 2026-12-06); this is the last phase and the part waits for that decision.
 
 ## Checks
 

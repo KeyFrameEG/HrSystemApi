@@ -21,7 +21,7 @@ The calculation runs in the background with progress and gives an explained line
 2. **Per employee:** period days, basic and allowances from the package effective on each day (proration for joiners, leavers, and mid-month changes), absence, late and unpaid leave deductions, approved overtime, loan installments, social insurance, tax, adjustments from previous runs, net.
 3. Each line records its source (package, attendance day, overtime request, loan installment, adjustment).
 4. **Exceptions:** missing bank data, unapproved input, joiner or leaver, mid-month change, negative net, missing policy data; finance decides by setting which ones block publishing.
-5. Unit tests for proration, insurance, overtime, and loan deduction with documented cases per country (NFR-11).
+5. Unit tests for proration, insurance, overtime, and loan deduction with the cases finance wrote with examples (P10-A3, NFR-11).
 6. 1,000 employees calculate in under 60 seconds (NFR-01).
 
 ## Checks

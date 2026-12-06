@@ -17,7 +17,7 @@ Each employee sees only their own published payslips and downloads them as bilin
 
 ## Scope
 
-1. `GET Payroll/GetMyPayslips` (published months), `GET Payroll/GetMyPayslip?runId=` (earnings, deductions, net, explanation, adjustments from earlier periods), `GET Payroll/DownloadPayslip` (PDF in Arabic and English with the company logo, generated with the P3-A9 library).
+1. `GET Payroll/GetMyPayslips` (published months), `GET Payroll/GetMyPayslip?runId=` (earnings, deductions, net, explanation, adjustments from earlier periods), `GET Payroll/GetPayslipPrint?runId=` (the filled HTML in Arabic and English with the company logo; the frontend turns it into a PDF in the browser, as in P3-A9).
 2. States: "not published yet", "no payslips". A payslip is not proof of bank transfer.
 3. Notification "your payslip is published" without any amount.
 4. HR and payroll read other payslips only with `HrPayroll.View` (logged).
