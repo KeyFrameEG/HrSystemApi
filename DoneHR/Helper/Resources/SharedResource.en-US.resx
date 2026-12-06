@@ -85,7 +85,7 @@
     <value>The password is incorrect.</value>
   </data>
   <data name="InvalidUserName" xml:space="preserve">
-    <value>The user name may contain only letters, digits, and the characters - . _ @ +</value>
+    <value>The user name may contain only English letters, digits, and the characters - . _</value>
   </data>
   <data name="InvalidEmail" xml:space="preserve">
     <value>The email is not valid.</value>
@@ -194,5 +194,35 @@
   </data>
   <data name="FieldGroupExitInterviewWho" xml:space="preserve">
     <value>Holders of Manage offboarding.</value>
+  </data>
+  <data name="UserAdded" xml:space="preserve">
+    <value>The user was added successfully.</value>
+  </data>
+  <data name="UserEdited" xml:space="preserve">
+    <value>The user was updated successfully.</value>
+  </data>
+  <data name="UserActivated" xml:space="preserve">
+    <value>The user was activated and can log in.</value>
+  </data>
+  <data name="UserDeactivated" xml:space="preserve">
+    <value>The user was deactivated and signed out.</value>
+  </data>
+  <data name="UserRolesSaved" xml:space="preserve">
+    <value>The user's roles were saved. The user needs to log in again.</value>
+  </data>
+  <data name="EmployeeLinked" xml:space="preserve">
+    <value>The user was linked to the employee file.</value>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>One or more roles are not known.</value>
+  </data>
+  <data name="CannotDeactivateSelf" xml:space="preserve">
+    <value>You cannot deactivate your own account.</value>
+  </data>
+  <data name="CannotRemoveOwnUsersManage" xml:space="preserve">
+    <value>You cannot remove your own permission to manage users.</value>
+  </data>
+  <data name="LastSystemAdmin" xml:space="preserve">
+    <value>The system must keep at least one active System Admin.</value>
   </data>
 </root>

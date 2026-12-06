@@ -40,9 +40,14 @@ builder.Services.AddDbContext<Context>(options => options
     .UseSqlServer(connectionString)
     .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
 
-// Identity: users, roles and tokens only (no cookies; the API signs in with JWT).
+// Identity: users, roles and tokens only (no cookies; the API signs in with JWT). A user name has no
+// "@", so the login box (user name or email) can never match two users.
 builder.Services
-    .AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
+    .AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._";
+    })
     .AddRoles<ApplicationRole>()
     .AddEntityFrameworkStores<Context>()
     .AddDefaultTokenProviders()

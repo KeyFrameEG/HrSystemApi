@@ -11,6 +11,10 @@ namespace BLL.MangmentOpreation
         Task BeginTransactionAsync();
         Task CommitAsync();
         Task RollbackAsync();
+
+        /// <summary>Runs the work in a transaction: commits when it finishes, rolls back and rethrows when it fails.</summary>
+        Task InTransactionAsync(Func<Task> work);
+
         Task<bool> SaveChangesAsync();
         bool SaveChanges();
         IRepository<TEntity> Repository<TEntity>() where TEntity : class;
@@ -64,6 +68,21 @@ namespace BLL.MangmentOpreation
             finally
             {
                 await ClearTransactionAsync();
+            }
+        }
+
+        public async Task InTransactionAsync(Func<Task> work)
+        {
+            await BeginTransactionAsync();
+            try
+            {
+                await work();
+                await CommitAsync();
+            }
+            catch
+            {
+                await RollbackAsync();
+                throw;
             }
         }
 

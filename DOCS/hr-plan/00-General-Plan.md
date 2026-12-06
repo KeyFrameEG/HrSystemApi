@@ -311,6 +311,7 @@ An employee (and their records: requests, leave, attendance, timesheets, documen
 - The seeder grants these **once only**: in the run that creates the role, or in the run that adds the permission (a later part). If the admin removes a permission, it does not come back.
 - System Admin always holds every permission: its list cannot be changed from the screen, so nobody can remove `HrRoles.Manage` from every admin and lock the roles screen.
 - Changing a user's roles or a role's permissions ends that user's sessions (P1-A3), so the change applies after a new login.
+- Only a System Admin gives or takes the System Admin role, or changes a user who holds it (P1-A5), so a holder of `HrUsers.Manage` cannot raise themself above it. Nobody deactivates themself or takes `HrUsers.Manage` away from themself (users or roles screen), and the last active System Admin cannot be deactivated or lose the role.
 
 ### 4.5 Field groups (field level, SEC-02)
 
@@ -534,7 +535,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P1-A2 | Core infrastructure: base entity, context, unit of work, envelope, errors, localization, mapping, validation, first migration | P1-A1 | Mustafa | Done |
 | P1-A3 | Identity and login: users, JWT, refresh, logout, passwords, session revocation | P1-A2 | Mustafa | Done |
 | P1-A4 | Dynamic permissions, system roles, default grants, roles screen | P1-A3 | Mustafa | Done |
-| P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | - | Not Started |
+| P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | Mustafa | Done |
 | P1-A6 | Lookups with system keys | P1-A2 | - | Not Started |
 | P1-A7 | Private files and signed URLs | P1-A3 | - | Not Started |
 | P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | - | Not Started |

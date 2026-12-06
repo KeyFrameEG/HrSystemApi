@@ -19,5 +19,7 @@ namespace API.Services
         public string? UserId => Principal?.FindFirstValue(HrClaimTypes.UserId);
 
         public int? SessionId => int.TryParse(Principal?.FindFirstValue(HrClaimTypes.SessionId), out var id) ? id : null;
+
+        public bool IsSystemAdmin => Principal?.IsSystemAdmin() == true;
     }
 }

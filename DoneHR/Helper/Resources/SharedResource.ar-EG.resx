@@ -85,7 +85,7 @@
     <value>كلمة المرور غير صحيحة.</value>
   </data>
   <data name="InvalidUserName" xml:space="preserve">
-    <value>اسم المستخدم يقبل الحروف والأرقام والرموز - . _ @ + فقط.</value>
+    <value>اسم المستخدم يقبل الحروف الإنجليزية والأرقام والرموز - . _ فقط.</value>
   </data>
   <data name="InvalidEmail" xml:space="preserve">
     <value>البريد الإلكتروني غير صحيح.</value>
@@ -194,5 +194,35 @@
   </data>
   <data name="FieldGroupExitInterviewWho" xml:space="preserve">
     <value>من لديه صلاحية إدارة إنهاء الخدمة.</value>
+  </data>
+  <data name="UserAdded" xml:space="preserve">
+    <value>تمت إضافة المستخدم بنجاح.</value>
+  </data>
+  <data name="UserEdited" xml:space="preserve">
+    <value>تم تعديل المستخدم بنجاح.</value>
+  </data>
+  <data name="UserActivated" xml:space="preserve">
+    <value>تم تفعيل المستخدم ويمكنه تسجيل الدخول.</value>
+  </data>
+  <data name="UserDeactivated" xml:space="preserve">
+    <value>تم إيقاف المستخدم وتسجيل خروجه.</value>
+  </data>
+  <data name="UserRolesSaved" xml:space="preserve">
+    <value>تم حفظ أدوار المستخدم. يحتاج المستخدم إلى تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="EmployeeLinked" xml:space="preserve">
+    <value>تم ربط المستخدم بملف الموظف.</value>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>يوجد دور غير معروف.</value>
+  </data>
+  <data name="CannotDeactivateSelf" xml:space="preserve">
+    <value>لا يمكنك إيقاف حسابك.</value>
+  </data>
+  <data name="CannotRemoveOwnUsersManage" xml:space="preserve">
+    <value>لا يمكنك إزالة صلاحية إدارة المستخدمين من حسابك.</value>
+  </data>
+  <data name="LastSystemAdmin" xml:space="preserve">
+    <value>يجب أن يبقى في النظام مسؤول نظام واحد مفعّل على الأقل.</value>
   </data>
 </root>

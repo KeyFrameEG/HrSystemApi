@@ -3,6 +3,7 @@ using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Roles;
 using DAL.Entities.Identity;
+using Helper;
 using Helper.Auth;
 using Helper.Exceptions;
 using Helper.Resources;
@@ -15,7 +16,8 @@ namespace BLL.Business
     /// <summary>
     /// Roles and their permissions. A role created here has an internal Name equal to its id; only system
     /// roles have a readable Name (their SystemKey). System Admin always holds every permission, so its list
-    /// cannot be changed and the admin cannot lock everyone out of this screen.
+    /// cannot be changed and the admin cannot lock everyone out of this screen. Nobody takes HrUsers.Manage
+    /// away from themself here either.
     /// </summary>
     public class BLL_RolesService : IRolesService
     {
@@ -24,17 +26,20 @@ namespace BLL.Business
         private readonly IUnitOfWork _uow;
         private readonly RoleManager<ApplicationRole> _roles;
         private readonly ISessionRevocation _sessions;
+        private readonly ICurrentUser _currentUser;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
         public BLL_RolesService(
             IUnitOfWork uow,
             RoleManager<ApplicationRole> roles,
             ISessionRevocation sessions,
+            ICurrentUser currentUser,
             IStringLocalizer<SharedResource> localizer)
         {
             _uow = uow;
             _roles = roles;
             _sessions = sessions;
+            _currentUser = currentUser;
             _localizer = localizer;
         }
 
@@ -82,7 +87,7 @@ namespace BLL.Business
             await EnsureNamesFreeAsync(role.NameAr, role.NameEn, exceptRoleId: null);
             var permissions = await KnownPermissionsAsync(model.Permissions);
 
-            await InTransactionAsync(async () =>
+            await _uow.InTransactionAsync(async () =>
             {
                 EnsureSucceeded(await _roles.CreateAsync(role));
                 await GrantAsync(role.Id, permissions);
@@ -114,8 +119,10 @@ namespace BLL.Business
             var current = await PermissionClaims(role.Id).Select(rc => rc.ClaimValue!).ToListAsync();
             if (current.ToHashSet().SetEquals(requested))
                 return;
+            if (current.Contains(Permission.HrUsers.Manage) && !requested.Contains(Permission.HrUsers.Manage))
+                await EnsureCurrentUserKeepsUsersManageAsync(role.Id);
 
-            await InTransactionAsync(async () =>
+            await _uow.InTransactionAsync(async () =>
             {
                 EnsureSucceeded(await _roles.UpdateAsync(role));
                 await PermissionClaims(role.Id).Where(rc => !requested.Contains(rc.ClaimValue!)).ExecuteDeleteAsync();
@@ -153,6 +160,20 @@ namespace BLL.Business
         private IQueryable<IdentityRoleClaim<string>> PermissionClaims(string roleId) =>
             _uow.DbContext.RoleClaims.Where(rc => rc.RoleId == roleId && rc.ClaimType == HrClaimTypes.Permission);
 
+        /// <summary>The role is losing HrUsers.Manage: refused when it is the only one of the signed-in user's roles that gives it.</summary>
+        private async Task EnsureCurrentUserKeepsUsersManageAsync(string roleId)
+        {
+            var context = _uow.DbContext;
+            var myRoleIds = context.UserRoles.Where(ur => ur.UserId == _currentUser.UserId).Select(ur => ur.RoleId);
+            if (!await myRoleIds.AnyAsync(id => id == roleId))
+                return;
+
+            var keptByAnotherRole = await context.RoleIdsGranting(Permission.HrUsers.Manage)
+                .AnyAsync(id => id != roleId && myRoleIds.Contains(id));
+            if (!keptByAnotherRole)
+                throw new ConflictException("CannotRemoveOwnUsersManage");
+        }
+
         private async Task EnsureNamesFreeAsync(string nameAr, string nameEn, string? exceptRoleId)
         {
             var taken = await _uow.DbContext.Roles
@@ -185,21 +206,6 @@ namespace BLL.Business
             _uow.DbContext.RoleClaims.AddRange(permissions.Select(p =>
                 new IdentityRoleClaim<string> { RoleId = roleId, ClaimType = HrClaimTypes.Permission, ClaimValue = p }));
             await _uow.SaveChangesAsync();
-        }
-
-        private async Task InTransactionAsync(Func<Task> work)
-        {
-            await _uow.BeginTransactionAsync();
-            try
-            {
-                await work();
-                await _uow.CommitAsync();
-            }
-            catch
-            {
-                await _uow.RollbackAsync();
-                throw;
-            }
         }
 
         /// <summary>A role saved by someone else in the meantime is a conflict; any other Identity failure is a bug.</summary>

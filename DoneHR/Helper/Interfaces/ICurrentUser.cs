@@ -8,5 +8,8 @@ namespace Helper
     {
         string? UserId { get; }
         int? SessionId { get; }
+
+        /// <summary>Holds the System Admin role; read from the token, which ends when the user's roles change.</summary>
+        bool IsSystemAdmin { get; }
     }
 }

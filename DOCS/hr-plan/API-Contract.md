@@ -170,7 +170,7 @@ The `SystemAdmin` role always has every permission and its list cannot be change
 - Permission: `HrRoles.Manage`
 - Request: `roleId` (string, required), `permissions` (array of permission keys: the full list after the change; an empty array removes all)
 - Response data: `null`; `message` "The role's permissions were saved. The users of this role need to log in again." The users of the role are signed out (401 on their next request); sending the same list again changes nothing and signs nobody out
-- Errors: 400 `errors.permissions` for an unknown key; 404 when the role does not exist; 409 "The System Admin role always has every permission; its permissions cannot be changed."; 409 on a save at the same moment (as in `EditRole`)
+- Errors: 400 `errors.permissions` for an unknown key; 404 when the role does not exist; 409 "The System Admin role always has every permission; its permissions cannot be changed."; 409 "You cannot remove your own permission to manage users." when the role loses `HrUsers.Manage` and it is the only one of the signed-in user's roles that gives it; 409 on a save at the same moment (as in `EditRole`)
 - Status: Ready on `feature/hr-p1`
 
 ### DeleteRole
@@ -194,6 +194,75 @@ The `SystemAdmin` role always has every permission and its list cannot be change
   "whoSees": "The employee, and holders of View identity, passport, and bank data. Every view is logged.",
   "permissions": ["HrEmployee.ViewSensitive"], "viewIsLogged": true }
 ```
+
+## Users
+
+Every `Users` endpoint needs the `HrUsers.Manage` permission (403 without it). Users are never deleted, only deactivated. Rules for everyone, System Admin included: nobody deactivates themself or takes `HrUsers.Manage` away from themself, and the system always keeps one active System Admin. Only a System Admin gives or takes the `SystemAdmin` role or changes a user who holds it: anyone else gets 403 (use the `systemKey` of `roles` to disable those buttons).
+
+The user object (`UserVM`), in `GetUsers` and `GetUserById`: `id` (string), `userName`, `email`, `nameAr`, `nameEn`, `preferredLanguage` (`ar` / `en`), `isActive`, `isLockedOut` (too many wrong passwords; ends by itself or with a password reset), `createdAt` (UTC, without an offset), `employeeId` (int or `null`: no employee file, an HR-only user), `employeeCode` (`null` until the employee files part), `doneLink` (`null` until the Done integration: show "after integration"), `roles` (array of `id`, `nameAr`, `nameEn`, `systemKey`, system roles first).
+
+```json
+{ "id": "3f2a...", "userName": "sara.hr", "email": "sara@company.com", "nameAr": "سارة", "nameEn": "Sara",
+  "preferredLanguage": "ar", "isActive": true, "isLockedOut": false, "createdAt": "2026-12-07T09:12:44.513",
+  "employeeId": null, "employeeCode": null, "doneLink": null,
+  "roles": [ { "id": "7b1e...", "nameAr": "أخصائي الموارد البشرية", "nameEn": "HR Specialist", "systemKey": "HrSpecialist" } ] }
+```
+
+### GetUsers
+- Verb / Route: `POST api/Users/GetUsers`
+- Permission: `HrUsers.Manage`
+- Request: all optional: `search` (in user name, email, Arabic and English name), `roleId`, `isActive` (bool), `hasEmployee` (bool: linked to an employee file or not), `pageNumber` (from 1, default 1), `pageSize` (1 to 100, default 10), `sortBy` (`userName`, `email`, `nameAr`, `nameEn`, `createdAt`; default newest first), `sortType` (`asc` / `desc`)
+- Response data: array of `UserVM`; `totalCount` is the count of all matches (for the pager)
+- Errors: 400 `errors.pageNumber` / `errors.pageSize` / `errors.sortType` / `errors.sortBy` "The value of this field is not valid."
+- Status: Ready on `feature/hr-p1`
+
+### GetUserById
+- Verb / Route: `GET api/Users/GetUserById?id={id}`
+- Permission: `HrUsers.Manage`
+- Request: `id` (string, query)
+- Response data: `UserVM`
+- Errors: 404 when the user does not exist
+- Status: Ready on `feature/hr-p1`
+
+### AddUser
+- Verb / Route: `POST api/Users/AddUser`
+- Permission: `HrUsers.Manage`
+- Request: `userName` (string, required, up to 100: English letters, digits, `-` `.` `_`; it is the login and cannot change later), `email` (string, required, up to 256, unique: the user can log in with it too), `nameAr`, `nameEn` (string, required, up to 200), `password` (string, required: at least 8 characters with upper case, lower case, a digit, and a symbol; the admin gives it to the user, who changes it after logging in), `preferredLanguage` (`ar` or `en`, default `ar`), `roleIds` (array of role ids, optional: empty gives none)
+- Response data: the new user's `id` (string); `message` "The user was added successfully." / "تمت إضافة المستخدم بنجاح."
+- Errors: 400 per field "This field is required."; 400 `errors.userName` "The user name may contain only English letters, digits, and the characters - . _"; 400 `errors.email` "The email is not valid."; 400 `errors.password` with each password rule not met; 400 `errors.preferredLanguage`; 400 `errors.roleIds` "One or more roles are not known." (`errors.roleIds[0]` for an empty id); 403 when `roleIds` has the System Admin role and the caller is not a System Admin; 409 "This user name is already used."; 409 "This email is already used."
+- Status: Ready on `feature/hr-p1`
+
+### EditUser
+- Verb / Route: `POST api/Users/EditUser`
+- Permission: `HrUsers.Manage`
+- Request: `id` (string, required), `email`, `nameAr`, `nameEn`, `preferredLanguage` (as in `AddUser`). The user name and the password are not changed here; the user changes the password from `Auth/ChangePassword` or `Auth/ForgotPassword`
+- Response data: `null`; `message` "The user was updated successfully." / "تم تعديل المستخدم بنجاح." The user stays signed in
+- Errors: 400 as in `AddUser`; 403 when the user is a System Admin and the caller is not; 404; 409 "This email is already used."; 409 "The record was changed by someone else. Reload it and try again."
+- Status: Ready on `feature/hr-p1`
+
+### SetActive
+- Verb / Route: `POST api/Users/SetActive`
+- Permission: `HrUsers.Manage`
+- Request: `id` (string, required), `isActive` (bool)
+- Response data: `null`; `message` "The user was deactivated and signed out." / "تم إيقاف المستخدم وتسجيل خروجه." or "The user was activated and can log in." / "تم تفعيل المستخدم ويمكنه تسجيل الدخول." A deactivated user is signed out at once (401 on the next request) and the login answers "This account is deactivated. Contact the system administrator." Sending the current state changes nothing
+- Errors: 400 `errors.id`; 403 when the user is a System Admin and the caller is not; 404; 409 "You cannot deactivate your own account."; 409 "The system must keep at least one active System Admin."
+- Status: Ready on `feature/hr-p1`
+
+### SetRoles
+- Verb / Route: `POST api/Users/SetRoles`
+- Permission: `HrUsers.Manage`
+- Request: `userId` (string, required), `roleIds` (array: the full list after the change; empty removes all)
+- Response data: `null`; `message` "The user's roles were saved. The user needs to log in again." / "تم حفظ أدوار المستخدم. يحتاج المستخدم إلى تسجيل الدخول مرة أخرى." The user is signed out (401 on the next request; that includes the caller when they change their own roles). The same list again changes nothing and signs nobody out
+- Errors: 400 `errors.roleIds` "One or more roles are not known."; 403 when the change gives or takes the System Admin role, or the user is a System Admin, and the caller is not a System Admin; 404; 409 "You cannot remove your own permission to manage users."; 409 "The system must keep at least one active System Admin."; 409 on a save at the same moment
+- Status: Ready on `feature/hr-p1`
+
+### LinkEmployee
+- Verb / Route: `POST api/Users/LinkEmployee`
+- Permission: `HrUsers.Manage`
+- Request: `userId` (string, required), `employeeId` (int, required, above 0)
+- Response data: `null`; `message` "The user was linked to the employee file." / "تم ربط المستخدم بملف الموظف."
+- Errors: 400 `errors.employeeId`; 403 when the user is a System Admin and the caller is not; 404 when the user or the employee does not exist. Employee files come with the employee part (P3-A1): until then the answer is always 404
+- Status: Ready on `feature/hr-p1` (works from P3-A1)
 
 ## Health
 
