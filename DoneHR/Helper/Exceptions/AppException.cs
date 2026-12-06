@@ -46,6 +46,15 @@ namespace Helper.Exceptions
         }
     }
 
+    /// <summary>The user lacks the permission a rule inside an endpoint asked for (HTTP 403, the same body as a policy refusal).</summary>
+    public class ForbiddenException : AppException
+    {
+        public ForbiddenException()
+            : base(CustomErrorStatusCode.Forbidden, null)
+        {
+        }
+    }
+
     /// <summary>Invalid input found inside a service (HTTP 400), with the errors per field.</summary>
     public class InputValidationException : AppException
     {

@@ -15,9 +15,14 @@ namespace Helper.Auth
         public const string SecurityStamp = "ss";
     }
 
-    /// <summary>SystemKey values of the seeded system roles.</summary>
+    /// <summary>SystemKey values of the seeded system roles (plan section 4.1); a system role's Name is its SystemKey.</summary>
     public static class SystemRoleKeys
     {
         public const string SystemAdmin = "SystemAdmin";
+        public const string HrManager = "HrManager";
+        public const string HrSpecialist = "HrSpecialist";
+        public const string PayrollOfficer = "PayrollOfficer";
+        public const string FinanceApprover = "FinanceApprover";
+        public const string Employee = "Employee";
     }
 }

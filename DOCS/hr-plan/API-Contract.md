@@ -24,6 +24,7 @@ Every refusal returns the same envelope with `isDone: false` and a localized `me
 |---|---|---|---|
 | 400 | 3 | Invalid input (validation, or a body that cannot be read) | `errors`: an object with one entry per field (camelCase), each an array of messages |
 | 401 | 5 | Not signed in: no token, an expired or ended session, or a refused login | `message` says why on the `Auth` endpoints; "Please log in to continue." elsewhere |
+| 403 | 6 | Signed in, but without the permission the action needs | Always the same body: "You do not have permission to perform this action." / "ليس لديك صلاحية لتنفيذ هذا الإجراء." |
 | 404 | 2 | The record does not exist or is outside the user's scope | - |
 | 409 | 4 | A business rule refused the action | `message` names the rule |
 | 500 | 1 | Unexpected error | General message only; the detail is in the server log |
@@ -115,6 +116,84 @@ The access token is a JWT with these claims: `sub` (user id), `role` (one per ro
 - Response data: `null`; `message` "The password was reset. Please log in with the new password." Every session of the user ends and a lockout is cleared
 - Errors: 400 with `errors.token` "The reset link is invalid or has expired." (also for a link already used), or `errors.newPassword` with the password rules
 - Status: Ready on `feature/hr-p1`
+
+## Roles
+
+Every `Roles` endpoint needs the `HrRoles.Manage` permission (403 without it). The user's permissions are the `permissions` of the login answer (`AuthResult.user.permissions`) and the `perm` claims of the token: show a page or a button only when its permission is there. A change of a role's permissions ends the sessions of the role's users (401 on their next request, then a new login).
+
+### GetRoles
+- Verb / Route: `GET api/Roles/GetRoles`
+- Permission: `HrRoles.Manage`
+- Request: -
+- Response data: array of roles, system roles first: `id` (string), `nameAr`, `nameEn`, `isSystem` (bool: cannot be deleted), `systemKey` (`SystemAdmin`, `HrManager`, `HrSpecialist`, `PayrollOfficer`, `FinanceApprover`, `Employee`, or `null` for a role made on screen), `usersCount` (int), `permissions` (array of permission keys). `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 401, 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "id": "7b1e...", "nameAr": "مسؤول الرواتب", "nameEn": "Payroll Officer", "isSystem": true, "systemKey": "PayrollOfficer",
+  "usersCount": 0, "permissions": ["HrEmployee.List", "HrPayroll.View", "..."] }
+```
+
+The `SystemAdmin` role always has every permission and its list cannot be changed: show it read only ("all permissions").
+
+### GetPermissions
+- Verb / Route: `GET api/Roles/GetPermissions`
+- Permission: `HrRoles.Manage`
+- Request: -
+- Response data: array of groups in screen order: `key`, `nameAr`, `nameEn`, `permissions` (array of `key`, `nameAr`, `nameEn`). 14 groups and 54 permissions today; show the name in the user's language and send the `key`
+- Errors: 401, 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "key": "Administration", "nameAr": "الإدارة والصلاحيات", "nameEn": "Administration",
+  "permissions": [ { "key": "HrUsers.Manage", "nameAr": "إدارة المستخدمين", "nameEn": "Manage users" } ] }
+```
+
+### AddRole
+- Verb / Route: `POST api/Roles/AddRole`
+- Permission: `HrRoles.Manage`
+- Request: `nameAr` (string, required, up to 200), `nameEn` (string, required, up to 200), `permissions` (array of permission keys, optional: the new role gets only these; empty or missing gives none)
+- Response data: the new role's `id` (string); `message` "The role was added successfully." / "تمت إضافة الدور بنجاح."
+- Errors: 400 `errors.nameAr` / `errors.nameEn` "This field is required." (or "The value of this field is not valid." when longer than 200); 400 `errors.permissions` "One or more permissions are not known." for a key that does not exist (`errors.permissions[0]` for an empty key); 409 "Another role already has this Arabic or English name."
+- Status: Ready on `feature/hr-p1`
+
+### EditRole
+- Verb / Route: `POST api/Roles/EditRole`
+- Permission: `HrRoles.Manage`
+- Request: `id` (string, required), `nameAr` (string, required, up to 200), `nameEn` (string, required, up to 200). System roles can be renamed too; their `systemKey` does not change
+- Response data: `null`; `message` "The role was updated successfully." / "تم تعديل الدور بنجاح."
+- Errors: 400 as in `AddRole`; 404 when the role does not exist; 409 "Another role already has this Arabic or English name."; 409 "The record was changed by someone else. Reload it and try again." when someone saved the role at the same moment
+- Status: Ready on `feature/hr-p1`
+
+### SetRolePermissions
+- Verb / Route: `POST api/Roles/SetRolePermissions`
+- Permission: `HrRoles.Manage`
+- Request: `roleId` (string, required), `permissions` (array of permission keys: the full list after the change; an empty array removes all)
+- Response data: `null`; `message` "The role's permissions were saved. The users of this role need to log in again." The users of the role are signed out (401 on their next request); sending the same list again changes nothing and signs nobody out
+- Errors: 400 `errors.permissions` for an unknown key; 404 when the role does not exist; 409 "The System Admin role always has every permission; its permissions cannot be changed."; 409 on a save at the same moment (as in `EditRole`)
+- Status: Ready on `feature/hr-p1`
+
+### DeleteRole
+- Verb / Route: `POST api/Roles/DeleteRole`
+- Permission: `HrRoles.Manage`
+- Request: `id` (string, required)
+- Response data: `null`; `message` "The role was deleted successfully." / "تم حذف الدور بنجاح."
+- Errors: 400 `errors.id` when empty; 404 when the role does not exist; 409 "A system role cannot be deleted."; 409 "A role assigned to users cannot be deleted. Remove it from the users first." (use `usersCount` to disable the button)
+- Status: Ready on `feature/hr-p1`
+
+### GetFieldAccessMatrix
+- Verb / Route: `GET api/Roles/GetFieldAccessMatrix`
+- Permission: `HrRoles.Manage`
+- Request: -
+- Response data: the rows of the read-only "who sees what" tab (plan section 4.5), in the request language: `key` (`Job`, `Identity`, `Bank`, `Salary`, `CostRate`, `Medical`, `InterviewFeedback`, `ExitInterview`), `name`, `whoSees` (text), `permissions` (the keys that open this field group), `viewIsLogged` (bool: each view is recorded)
+- Errors: 401, 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "key": "Identity", "name": "Identity and passport numbers",
+  "whoSees": "The employee, and holders of View identity, passport, and bank data. Every view is logged.",
+  "permissions": ["HrEmployee.ViewSensitive"], "viewIsLogged": true }
+```
 
 ## Health
 

@@ -21,6 +21,7 @@ namespace DAL
         }
 
         public DbSet<UserSession> UserSessions => Set<UserSession>();
+        public DbSet<PermissionDefinition> PermissionDefinitions => Set<PermissionDefinition>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

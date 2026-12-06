@@ -11,5 +11,6 @@ namespace Helper.Enums
         InputValidationError = 3,
         BusinessConflict = 4,
         NotAuthenticated = 5,
+        Forbidden = 6,
     }
 }

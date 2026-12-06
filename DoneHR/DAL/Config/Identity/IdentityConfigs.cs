@@ -25,6 +25,22 @@ namespace DAL.Config.Identity
             builder.Property(r => r.NameEn).HasMaxLength(200).IsRequired();
             builder.Property(r => r.SystemKey).HasMaxLength(100);
             builder.HasIndex(r => r.SystemKey).IsUnique().HasFilter("[SystemKey] IS NOT NULL");
+            builder.HasIndex(r => r.NameAr).IsUnique();
+            builder.HasIndex(r => r.NameEn).IsUnique();
+        }
+    }
+
+    public class PermissionDefinitionConfig : IEntityTypeConfiguration<PermissionDefinition>
+    {
+        public void Configure(EntityTypeBuilder<PermissionDefinition> builder)
+        {
+            builder.Property(p => p.Key).HasMaxLength(100).IsRequired();
+            builder.Property(p => p.NameAr).HasMaxLength(200).IsRequired();
+            builder.Property(p => p.NameEn).HasMaxLength(200).IsRequired();
+            builder.Property(p => p.GroupKey).HasMaxLength(100).IsRequired();
+            builder.Property(p => p.GroupNameAr).HasMaxLength(200).IsRequired();
+            builder.Property(p => p.GroupNameEn).HasMaxLength(200).IsRequired();
+            builder.HasIndex(p => p.Key).IsUnique();
         }
     }
 

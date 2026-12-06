@@ -26,7 +26,6 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// The local connection string is in appsettings.json (like Done); a server sets its own ConnectionStrings__HrDb.
 var connectionString = builder.Configuration.GetConnectionString("HrDb")
     ?? throw new InvalidOperationException("Connection string 'HrDb' is not configured.");
 
@@ -99,9 +98,14 @@ builder.Services
         };
     });
 
-// Every endpoint needs a signed-in user unless it says [AllowAnonymous].
+// Every endpoint needs a signed-in user unless it says [AllowAnonymous], and each permission key is a policy.
 builder.Services.AddAuthorization(options =>
-    options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+    foreach (var permission in Permission.All)
+        options.AddPolicy(permission, policy => policy.RequireClaim(HrClaimTypes.Permission, permission));
+});
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, PermissionResultHandler>();
 
 builder.Services.AddLocalization();
 builder.Services.AddConventionalServices();

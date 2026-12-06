@@ -2,11 +2,7 @@ using System.Text;
 
 namespace BLL.Infrastructure.Auth
 {
-    /// <summary>
-    /// Access token settings: section "Jwt". The signing key is in appsettings.json like Done's
-    /// (the user's decision of 2026-12-06); a customer installation should override it through its
-    /// own configuration (for example the environment variable Jwt__SigningKey).
-    /// </summary>
+    /// <summary>Access token settings: section "Jwt".</summary>
     public class JwtOptions
     {
         public const string Section = "Jwt";

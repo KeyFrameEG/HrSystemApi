@@ -9,7 +9,7 @@ namespace API.Middleware
 {
     /// <summary>
     /// Turns every exception into the envelope with a localized message. A refusal (AppException)
-    /// keeps its status: 401 not signed in, 404 not found, 400 invalid input, 409 business conflict. Anything else is
+    /// keeps its status: 401 not signed in, 403 no permission, 404 not found, 400 invalid input, 409 business conflict. Anything else is
     /// logged with its detail and answered 500 with the general message only. 401 refusals
     /// (wrong credentials, ended session) are logged without the exception.
     /// </summary>
@@ -57,6 +57,7 @@ namespace API.Middleware
             {
                 InputValidationException e => (StatusCodes.Status400BadRequest, ErrorResponses.ValidationFailed(localizer, e.Errors, e.MessageKey)),
                 NotAuthenticatedException e => (StatusCodes.Status401Unauthorized, ErrorResponses.Failed(localizer, e.StatusCode, e.MessageKey)),
+                ForbiddenException e => (StatusCodes.Status403Forbidden, ErrorResponses.Failed(localizer, e.StatusCode)),
                 NotFoundException e => (StatusCodes.Status404NotFound, ErrorResponses.Failed(localizer, e.StatusCode, e.MessageKey)),
                 ConflictException e => (StatusCodes.Status409Conflict, ErrorResponses.Failed(localizer, e.StatusCode, e.MessageKey)),
                 _ => (StatusCodes.Status500InternalServerError, ErrorResponses.Failed(localizer, CustomErrorStatusCode.InternalServerError)),

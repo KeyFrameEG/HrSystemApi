@@ -114,4 +114,85 @@
   <data name="PasswordRequiresUpper" xml:space="preserve">
     <value>يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير واحد على الأقل.</value>
   </data>
+  <data name="Forbidden" xml:space="preserve">
+    <value>ليس لديك صلاحية لتنفيذ هذا الإجراء.</value>
+  </data>
+  <data name="RequestSucceeded" xml:space="preserve">
+    <value>تمت العملية بنجاح.</value>
+  </data>
+  <data name="RoleAdded" xml:space="preserve">
+    <value>تمت إضافة الدور بنجاح.</value>
+  </data>
+  <data name="RoleEdited" xml:space="preserve">
+    <value>تم تعديل الدور بنجاح.</value>
+  </data>
+  <data name="RolePermissionsSaved" xml:space="preserve">
+    <value>تم حفظ صلاحيات الدور. يحتاج مستخدمو هذا الدور إلى تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="RoleDeleted" xml:space="preserve">
+    <value>تم حذف الدور بنجاح.</value>
+  </data>
+  <data name="RoleNameExists" xml:space="preserve">
+    <value>يوجد دور آخر بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="SystemRoleCannotBeDeleted" xml:space="preserve">
+    <value>لا يمكن حذف دور من أدوار النظام.</value>
+  </data>
+  <data name="RoleHasUsers" xml:space="preserve">
+    <value>لا يمكن حذف دور مسند لمستخدمين. أزل الدور من المستخدمين أولاً.</value>
+  </data>
+  <data name="SystemAdminPermissionsFixed" xml:space="preserve">
+    <value>دور مسؤول النظام يملك كل الصلاحيات دائماً، ولا يمكن تعديل صلاحياته.</value>
+  </data>
+  <data name="UnknownPermission" xml:space="preserve">
+    <value>توجد صلاحية غير معروفة.</value>
+  </data>
+  <data name="FieldGroupJob" xml:space="preserve">
+    <value>البيانات الوظيفية (الإدارة والوظيفة والمدير وتاريخ التعيين والحالة)</value>
+  </data>
+  <data name="FieldGroupJobWho" xml:space="preserve">
+    <value>حسب نطاق الرؤية: الموظف نفسه، ومديروه، ورئيس إدارته وقطاعه، ومن لديه صلاحية عرض كل الموظفين.</value>
+  </data>
+  <data name="FieldGroupIdentity" xml:space="preserve">
+    <value>أرقام الهوية والجواز</value>
+  </data>
+  <data name="FieldGroupIdentityWho" xml:space="preserve">
+    <value>الموظف نفسه، ومن لديه صلاحية عرض الهوية والجواز والبيانات البنكية. يُسجَّل كل عرض.</value>
+  </data>
+  <data name="FieldGroupBank" xml:space="preserve">
+    <value>البيانات البنكية</value>
+  </data>
+  <data name="FieldGroupBankWho" xml:space="preserve">
+    <value>الموظف نفسه، ومن لديه صلاحية عرض الهوية والجواز والبيانات البنكية أو عرض مسيرات الرواتب. يُسجَّل كل عرض.</value>
+  </data>
+  <data name="FieldGroupSalary" xml:space="preserve">
+    <value>حزمة الراتب ومبالغ القسيمة</value>
+  </data>
+  <data name="FieldGroupSalaryWho" xml:space="preserve">
+    <value>الموظف نفسه (قسيمته المنشورة فقط)، ومن لديه صلاحية عرض حزم الرواتب أو عرض مسيرات الرواتب. يُسجَّل كل عرض.</value>
+  </data>
+  <data name="FieldGroupCostRate" xml:space="preserve">
+    <value>تكلفة الساعة</value>
+  </data>
+  <data name="FieldGroupCostRateWho" xml:space="preserve">
+    <value>من لديه صلاحية عرض تكلفة الساعة. مدير المشروع يرى إجمالي تكلفة مشروعه فقط.</value>
+  </data>
+  <data name="FieldGroupMedical" xml:space="preserve">
+    <value>السبب الطبي ومرفقات الإجازة المرضية</value>
+  </data>
+  <data name="FieldGroupMedicalWho" xml:space="preserve">
+    <value>الموظف نفسه، ومن لديه صلاحية عرض كل الإجازات. المديرون والتقويم يرون نوع الإجازة فقط.</value>
+  </data>
+  <data name="FieldGroupInterviewFeedback" xml:space="preserve">
+    <value>تقييمات المقابلات</value>
+  </data>
+  <data name="FieldGroupInterviewFeedbackWho" xml:space="preserve">
+    <value>أعضاء لجنة المقابلة، ومن لديه صلاحية إدارة التوظيف.</value>
+  </data>
+  <data name="FieldGroupExitInterview" xml:space="preserve">
+    <value>ملاحظات مقابلة نهاية الخدمة</value>
+  </data>
+  <data name="FieldGroupExitInterviewWho" xml:space="preserve">
+    <value>من لديه صلاحية إدارة إنهاء الخدمة.</value>
+  </data>
 </root>
