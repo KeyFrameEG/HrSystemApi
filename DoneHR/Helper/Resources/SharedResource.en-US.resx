@@ -33,4 +33,85 @@
   <data name="HealthOk" xml:space="preserve">
     <value>The service is running.</value>
   </data>
+  <data name="NotAuthenticated" xml:space="preserve">
+    <value>Please log in to continue.</value>
+  </data>
+  <data name="WrongCredentials" xml:space="preserve">
+    <value>The user name or password is incorrect.</value>
+  </data>
+  <data name="AccountInactive" xml:space="preserve">
+    <value>This account is deactivated. Contact the system administrator.</value>
+  </data>
+  <data name="AccountLocked" xml:space="preserve">
+    <value>This account is locked after repeated failed attempts. Try again later.</value>
+  </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>Your session has ended. Please log in again.</value>
+  </data>
+  <data name="LoginSucceeded" xml:space="preserve">
+    <value>Logged in successfully.</value>
+  </data>
+  <data name="TokenRefreshed" xml:space="preserve">
+    <value>The session was renewed.</value>
+  </data>
+  <data name="LoggedOut" xml:space="preserve">
+    <value>Logged out successfully.</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>The password was changed. Other devices were logged out.</value>
+  </data>
+  <data name="ResetLinkSent" xml:space="preserve">
+    <value>If the email is registered, a link to reset the password has been sent to it.</value>
+  </data>
+  <data name="PasswordReset" xml:space="preserve">
+    <value>The password was reset. Please log in with the new password.</value>
+  </data>
+  <data name="ResetLinkInvalid" xml:space="preserve">
+    <value>The reset link is invalid or has expired.</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>This field is required.</value>
+  </data>
+  <data name="ResetPasswordEmailSubject" xml:space="preserve">
+    <value>Reset your password</value>
+  </data>
+  <data name="ResetPasswordEmailBody" xml:space="preserve">
+    <value>Use this link to set a new password: {0}. The link expires in {1} minutes. If you did not ask for it, ignore this email.</value>
+  </data>
+  <data name="ConcurrencyFailure" xml:space="preserve">
+    <value>The record was changed by someone else. Reload it and try again.</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>The password is incorrect.</value>
+  </data>
+  <data name="InvalidUserName" xml:space="preserve">
+    <value>The user name may contain only letters, digits, and the characters - . _ @ +</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>The email is not valid.</value>
+  </data>
+  <data name="DuplicateUserName" xml:space="preserve">
+    <value>This user name is already used.</value>
+  </data>
+  <data name="DuplicateEmail" xml:space="preserve">
+    <value>This email is already used.</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>The password must be at least {0} characters.</value>
+  </data>
+  <data name="PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>The password must contain at least {0} different characters.</value>
+  </data>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>The password must contain at least one symbol (such as ! @ #).</value>
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>The password must contain at least one digit.</value>
+  </data>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value>The password must contain at least one lower-case letter.</value>
+  </data>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value>The password must contain at least one upper-case letter.</value>
+  </data>
 </root>

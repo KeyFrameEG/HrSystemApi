@@ -403,6 +403,8 @@ The layer names and folders are the same as Done, so a pattern can be copied fro
 | Numbers | Money as `decimal(18,2)` with a currency code; hours as `decimal(9,2)` |
 | PDF and Excel | PDF: like the Reqaba project, the backend builds the filled HTML and the frontend turns it into a PDF in the browser; no PDF library on the server (decision 2026-12-06, P3-A9). Excel reading for import: ClosedXML. Report export to Excel is built by the frontend, as in Technical Support |
 | Feature for AI | Smart inquiries call an external provider only when enabled, with masked fields (SEC-06) |
+| Database updates | The API applies pending migrations and then runs the seeder on every start, before it serves requests (`DatabaseStartup`, pattern of Done's `ApplyPendingMigrations`, P1-A3). A failure stops the start. Nobody sends a database copy: a fresh checkout creates or updates its own database |
+| Local setup (exception) | Like Done, by the user's decision of 2026-12-06, so a fresh checkout runs with no setup: the local connection string (`Server=.`, Windows login, `DoneHR_Dev`, no password) and the JWT signing key are in `appsettings.json`, and the first admin (`admin`) is fixed in `DatabaseSeeder`, all committed. A customer installation sets its own `ConnectionStrings__HrDb` and `Jwt__SigningKey` through its configuration and changes the admin password after the first login. Passwords of servers, encryption keys, and SMTP settings stay out of committed files |
 | Mapping (AutoMapper 14.0.0) | The last free version; it has known deep-recursion advisories (GHSA-rvv3-g6hj-g44x, GHSA-gpwp-5797-mjff, GHSA-6vhm-j9h7-f9gh) fixed only in the licensed versions, so the build shows `NU1903` warnings for it. Rules that keep it safe: never map from a dictionary, `ExpandoObject`, or `object`/interface-typed members; never use a positional record or a constructor-only type as a map destination; a type that points to itself (parent and children) gets `MaxDepth`, or is mapped by hand |
 
 ### 5.4 Database (entity groups)
@@ -529,7 +531,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 |---|---|---|---|---|
 | P1-A1 | Solution skeleton: the solution and its four layers on .NET 10 | - | Mustafa | Done |
 | P1-A2 | Core infrastructure: base entity, context, unit of work, envelope, errors, localization, mapping, validation, first migration | P1-A1 | Mustafa | Done |
-| P1-A3 | Identity and login: users, JWT, refresh, logout, passwords, session revocation | P1-A2 | Mustafa | In Progress |
+| P1-A3 | Identity and login: users, JWT, refresh, logout, passwords, session revocation | P1-A2 | Mustafa | Done |
 | P1-A4 | Dynamic permissions, system roles, default grants, roles screen | P1-A3 | - | Not Started |
 | P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | - | Not Started |
 | P1-A6 | Lookups with system keys | P1-A2 | - | Not Started |

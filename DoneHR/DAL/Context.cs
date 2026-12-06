@@ -1,11 +1,13 @@
 using System.Linq.Expressions;
 using DAL.Entities;
+using DAL.Entities.Identity;
 using Helper;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace DAL
 {
-    public class Context : DbContext
+    public class Context : IdentityDbContext<ApplicationUser, ApplicationRole, string>
     {
         private const int UserIdMaxLength = 450;
         private const int SystemKeyMaxLength = 100;
@@ -17,6 +19,8 @@ namespace DAL
         {
             _currentUser = currentUser;
         }
+
+        public DbSet<UserSession> UserSessions => Set<UserSession>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

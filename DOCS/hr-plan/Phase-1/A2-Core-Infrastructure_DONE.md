@@ -50,7 +50,7 @@ The shared building blocks every part uses are in place, and the database is cre
 
 **Notes for the next parts:**
 - Packages: EF Core 10.0.15, FluentValidation 12.2.0, AutoMapper 14.0.0. `nuget.config` at the repo root uses nuget.org only, and `dotnet-tools.json` pins `dotnet-ef` 10.0.15: run `dotnet tool restore`, then `dotnet tool run dotnet-ef migrations add <Name> --project DoneHR/DAL --startup-project DoneHR/API`.
-- Local database: `dotnet user-secrets set "ConnectionStrings:HrDb" "<your local connection string>" --project DoneHR/API`.
+- Local database: since P1-A3 the local connection string (`Server=.`, Windows login, database `DoneHR_Dev`, no password) is in `appsettings.json` like Done, by the user's decision of 2026-12-06; a server sets its own `ConnectionStrings__HrDb`.
 - Queries are not tracked by default (set on the context); `IRepository.Update` attaches the entity.
 - Services: an interface that inherits `IScopedService` is registered with its class, and every `BLL_*` class is registered on its own.
 - Messages come from `SharedResource` by key; throw `NotFoundException`, `ConflictException(key)`, or `InputValidationException(errors)` from a service, and the middleware builds the envelope.

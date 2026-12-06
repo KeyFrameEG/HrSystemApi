@@ -10,5 +10,6 @@ namespace Helper.Enums
         NotFoundEntity = 2,
         InputValidationError = 3,
         BusinessConflict = 4,
+        NotAuthenticated = 5,
     }
 }

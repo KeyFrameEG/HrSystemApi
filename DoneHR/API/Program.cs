@@ -3,28 +3,105 @@ using API.Infrastructure;
 using API.Middleware;
 using API.Services;
 using BLL.Infrastructure;
+using BLL.Infrastructure.Auth;
 using BLL.Infrastructure.AutoMapper;
 using DAL;
+using DAL.Entities.Identity;
+using DAL.Seeder;
 using FluentValidation;
 using Helper;
+using Helper.Auth;
+using Helper.Enums;
 using Helper.Resources;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// The connection string comes from user secrets locally and from the host's configuration on a server.
+// The local connection string is in appsettings.json (like Done); a server sets its own ConnectionStrings__HrDb.
 var connectionString = builder.Configuration.GetConnectionString("HrDb")
     ?? throw new InvalidOperationException("Connection string 'HrDb' is not configured.");
+
+var jwtOptions = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOptions>() ?? new JwtOptions();
+jwtOptions.EnsureValid();
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.Section));
+builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection(AuthOptions.Section));
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddDbContext<Context>(options => options
     .UseSqlServer(connectionString)
     .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
+
+// Identity: users, roles and tokens only (no cookies; the API signs in with JWT).
+builder.Services
+    .AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
+    .AddRoles<ApplicationRole>()
+    .AddEntityFrameworkStores<Context>()
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<LocalizedIdentityErrorDescriber>();
+builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection("Identity"));
+builder.Services.AddOptions<DataProtectionTokenProviderOptions>()
+    .Configure<IOptions<AuthOptions>>((options, auth) => options.TokenLifespan = TimeSpan.FromMinutes(auth.Value.ResetTokenMinutes));
+builder.Services.AddScoped<DatabaseSeeder>();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(jwtOptions.SigningKeyBytes()),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            NameClaimType = HrClaimTypes.UserId,
+            RoleClaimType = HrClaimTypes.Role,
+            ClockSkew = TimeSpan.FromSeconds(30),
+        };
+        options.Events = new JwtBearerEvents
+        {
+            // A token whose session ended, whose user was deactivated, or whose user's stamp changed
+            // (roles, permissions, password) stops here and the request answers 401.
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal;
+                var userId = principal?.FindFirst(HrClaimTypes.UserId)?.Value;
+                var stampHash = principal?.FindFirst(HrClaimTypes.SecurityStamp)?.Value;
+                var validator = context.HttpContext.RequestServices.GetRequiredService<ISessionValidator>();
+                if (userId == null || stampHash == null
+                    || !int.TryParse(principal!.FindFirst(HrClaimTypes.SessionId)?.Value, out var sessionId)
+                    || !await validator.IsValidAsync(userId, sessionId, stampHash))
+                {
+                    context.Fail("The session has ended.");
+                }
+            },
+            // 401 with the same envelope as every other refusal.
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                if (context.Response.HasStarted)
+                    return;
+
+                var localizer = context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsJsonAsync(ErrorResponses.Failed(localizer, CustomErrorStatusCode.NotAuthenticated));
+            },
+        };
+    });
+
+// Every endpoint needs a signed-in user unless it says [AllowAnonymous].
+builder.Services.AddAuthorization(options =>
+    options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 builder.Services.AddLocalization();
 builder.Services.AddConventionalServices();
@@ -49,6 +126,8 @@ builder.Services
 
 var app = builder.Build();
 
+await app.MigrateAndSeedAsync();
+
 var localization = new RequestLocalizationOptions()
     .SetDefaultCulture(AcceptLanguageCultureProvider.Arabic)
     .AddSupportedCultures(AcceptLanguageCultureProvider.Arabic, AcceptLanguageCultureProvider.English)
@@ -60,6 +139,7 @@ app.UseMiddleware<ErrorHandlerMiddleware>();
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

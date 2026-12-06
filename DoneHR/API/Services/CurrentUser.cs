@@ -1,9 +1,10 @@
 using System.Security.Claims;
 using Helper;
+using Helper.Auth;
 
 namespace API.Services
 {
-    /// <summary>The signed-in user of the request, read from the token claims (none before login exists).</summary>
+    /// <summary>The signed-in user of the request, read from the access token claims.</summary>
     public class CurrentUser : ICurrentUser
     {
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -13,6 +14,10 @@ namespace API.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public string? UserId => _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        private ClaimsPrincipal? Principal => _httpContextAccessor.HttpContext?.User;
+
+        public string? UserId => Principal?.FindFirstValue(HrClaimTypes.UserId);
+
+        public int? SessionId => int.TryParse(Principal?.FindFirstValue(HrClaimTypes.SessionId), out var id) ? id : null;
     }
 }

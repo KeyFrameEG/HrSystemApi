@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Helper;
 using Helper.Enums;
 using Helper.Resources;
@@ -24,10 +23,6 @@ namespace API.Infrastructure
             return response;
         }
 
-        /// <summary>Field names as the frontend sends them: "Address.City" becomes "address.city".</summary>
-        public static string FieldName(string name) =>
-            string.Join('.', name.Split('.').Select(part => JsonNamingPolicy.CamelCase.ConvertName(part)));
-
         /// <summary>
         /// The model binding errors with our own localized messages (the framework's text is English
         /// and names internal types). A JSON path key ("$.age") becomes the field name ("age"). The
@@ -45,7 +40,7 @@ namespace API.Infrastructure
 
             var message = localizer["InvalidFieldValue"].Value;
             return fieldKeys
-                .Select(key => FieldName(key.TrimStart('$').TrimStart('.')))
+                .Select(key => FieldNames.ToJson(key.TrimStart('$').TrimStart('.')))
                 .Distinct()
                 .ToDictionary(field => field.Length == 0 ? "body" : field, _ => new[] { message });
         }

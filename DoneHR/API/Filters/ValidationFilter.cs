@@ -1,5 +1,6 @@
 using API.Infrastructure;
 using FluentValidation;
+using Helper;
 using Helper.Resources;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -46,7 +47,7 @@ namespace API.Filters
             }
 
             var errors = failures
-                .GroupBy(f => ErrorResponses.FieldName(f.PropertyName))
+                .GroupBy(f => FieldNames.ToJson(f.PropertyName))
                 .ToDictionary(g => g.Key, g => g.Select(f => f.ErrorMessage).Distinct().ToArray());
             context.Result = new BadRequestObjectResult(ErrorResponses.ValidationFailed(_localizer, errors));
         }

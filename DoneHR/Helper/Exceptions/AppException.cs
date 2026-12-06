@@ -37,6 +37,15 @@ namespace Helper.Exceptions
         }
     }
 
+    /// <summary>The caller could not be signed in or their session is over (HTTP 401).</summary>
+    public class NotAuthenticatedException : AppException
+    {
+        public NotAuthenticatedException(string? messageKey = null)
+            : base(CustomErrorStatusCode.NotAuthenticated, messageKey)
+        {
+        }
+    }
+
     /// <summary>Invalid input found inside a service (HTTP 400), with the errors per field.</summary>
     public class InputValidationException : AppException
     {
