@@ -2,11 +2,14 @@ using API.Filters;
 using API.Infrastructure;
 using API.Middleware;
 using API.Services;
+using API.Hubs;
 using API.Services.Files;
+using API.Services.Notifications;
 using BLL.Infrastructure;
 using BLL.Infrastructure.Auth;
 using BLL.Infrastructure.AutoMapper;
 using BLL.Infrastructure.Files;
+using BLL.Infrastructure.Notifications;
 using DAL;
 using DAL.Entities.Identity;
 using DAL.Seeder;
@@ -22,6 +25,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Localization;
@@ -92,6 +96,13 @@ builder.Services
         };
         options.Events = new JwtBearerEvents
         {
+            // Browsers cannot set a header on a WebSocket, so the SignalR client sends the token in the query.
+            OnMessageReceived = context =>
+            {
+                if (context.HttpContext.Request.Path.StartsWithSegments(NotificationHub.Path))
+                    context.Token = context.Request.Query["access_token"];
+                return Task.CompletedTask;
+            },
             // A token whose session ended, whose user was deactivated, or whose user's stamp changed
             // (roles, permissions, password) stops here and the request answers 401.
             OnTokenValidated = async context =>
@@ -134,6 +145,9 @@ builder.Services.AddLocalization();
 builder.Services.AddConventionalServices();
 builder.Services.AddScoped<FileAccessRules>();
 builder.Services.AddScoped<PrivateFiles>();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IUserIdProvider, HubUserIdProvider>();
+builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddAutoMapper(typeof(AutoMapperProfile).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
@@ -179,5 +193,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<NotificationHub>(NotificationHub.Path);
 
 app.Run();

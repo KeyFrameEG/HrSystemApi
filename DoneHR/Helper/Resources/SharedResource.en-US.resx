@@ -276,4 +276,34 @@
   <data name="RequestTooLarge" xml:space="preserve">
     <value>The request is larger than allowed. The largest file allowed is {0} MB.</value>
   </data>
+  <data name="NotificationsMarkedRead" xml:space="preserve">
+    <value>The notifications were marked as read.</value>
+  </data>
+  <data name="NotificationSettingsSaved" xml:space="preserve">
+    <value>The notification settings were saved.</value>
+  </data>
+  <data name="NotificationGroupMandatory" xml:space="preserve">
+    <value>This notification type is mandatory and cannot be turned off.</value>
+  </data>
+  <data name="NotificationGroup_AwaitingDecision" xml:space="preserve">
+    <value>A request awaiting your decision</value>
+  </data>
+  <data name="NotificationGroup_RequestDecision" xml:space="preserve">
+    <value>A decision on your request (approved, rejected, or returned for changes)</value>
+  </data>
+  <data name="NotificationGroup_EscalationAndDelegation" xml:space="preserve">
+    <value>An escalated or delegated approval</value>
+  </data>
+  <data name="NotificationGroup_Expiry" xml:space="preserve">
+    <value>A document, contract, or probation period about to end</value>
+  </data>
+  <data name="NotificationGroup_Payslip" xml:space="preserve">
+    <value>A payslip published</value>
+  </data>
+  <data name="NotificationGroup_Appraisal" xml:space="preserve">
+    <value>An appraisal assigned or one of its steps due</value>
+  </data>
+  <data name="NotificationGroup_ChecklistItem" xml:space="preserve">
+    <value>An onboarding or clearance item assigned to you</value>
+  </data>
 </root>

@@ -3,6 +3,7 @@ using DAL.Entities;
 using DAL.Entities.Files;
 using DAL.Entities.Identity;
 using DAL.Entities.Lookups;
+using DAL.Entities.Notifications;
 using Helper;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +28,8 @@ namespace DAL
         public DbSet<LookupCategory> LookupCategories => Set<LookupCategory>();
         public DbSet<Lookup> Lookups => Set<Lookup>();
         public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+        public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<NotificationSetting> NotificationSettings => Set<NotificationSetting>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

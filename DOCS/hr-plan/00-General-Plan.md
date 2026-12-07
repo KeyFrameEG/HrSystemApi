@@ -340,7 +340,7 @@ The API leaves the field out (not masked on the client). Totals, exports, search
 
 ### 4.7 Notifications
 
-Through a `NotificationDispatcher` with the `Type` + `Params` pattern (copied from Done), saved in the database and pushed over SignalR, respecting each user's settings per type (P1-A8).
+Through a `NotificationDispatcher` with the `Type` + `Params` pattern (copied from Done), saved in the database and pushed over SignalR (`/hubs/notifications`), respecting each user's settings. Settings are per group of types, the 7 rows of the settings screen; a mandatory group is always delivered (P1-A8).
 
 - The text never holds a salary amount, a medical reason, or a sensitive file name.
 - Opening a notification opens the current record and checks the permission again; if access changed, a safe message is shown (scenario 10).
@@ -540,7 +540,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | Mustafa | Done |
 | P1-A6 | Lookups with system keys | P1-A2 | Mustafa | Done |
 | P1-A7 | Private files and signed URLs | P1-A3 | Mustafa | Done |
-| P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | - | Not Started |
+| P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | Mustafa | Done |
 | P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | - | Not Started |
 | P1-A10 | HR settings, company settings and country templates, phase flags, background jobs | P1-A4 | - | Not Started |
 | P2-A1 | Company and sectors | Phase 1 | - | Not Started |

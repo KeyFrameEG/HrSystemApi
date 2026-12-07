@@ -367,6 +367,57 @@ A request larger than the largest file plus 1 MB cannot be read: 400 with `error
 - Errors (envelope): 401 "The file link has expired. Open the file from the page again." / "انتهت صلاحية رابط الملف. افتح الملف من الصفحة مرة أخرى." (sign again); 401 "The file link is not valid." / "رابط الملف غير صالح." (a changed URL, or the user was deactivated or their permissions changed since signing: sign again); 404 when the file was removed
 - Status: Ready on `feature/hr-p1`
 
+## Notifications
+
+The bell and its settings. Every endpoint needs a token and works on the signed-in user's own notifications only.
+
+**Real time:** connect the SignalR client to `/hubs/notifications` with the access token (`accessTokenFactory`; the client sends it as `?access_token=`). The server calls two methods on the client:
+- `ReceiveNotification` with a `NotificationVM` (below), in the user's own language (`preferredLanguage`). Add it to the bell and raise the unread count by one.
+- `NotificationsRead` with `{ "unreadCount": 3 }` after the user marks notifications read in another tab: set the count.
+
+The client calls nothing on the hub. Reconnect with a fresh token after a refresh; a connection is refused (401) for an ended session.
+
+The notification object (`NotificationVM`): `id` (int), `type` (string, such as `HrRequestApproved`; types are added with their parts), `text` (ready to show, in the request language for the list and the user's language for a push), `params` (object of strings used in the text, such as `{ "request": "LV-1031" }`), `entityType` and `entityId` (the record to open, or `null`; open it through its own endpoint, which checks access again, and show a safe message on 403 or 404), `actorName` (the user whose action raised it, or `null` for a scheduled job), `isRead`, `createdAt` (UTC, without an offset).
+
+```json
+{ "id": 812, "type": "HrRequestApproved", "text": "System Admin approved the request LV-1031", "params": { "request": "LV-1031" },
+  "entityType": "HrRequest", "entityId": 1031, "actorName": "System Admin", "isRead": false, "createdAt": "2026-12-07T09:12:44.513" }
+```
+
+### GetMyNotifications
+- Verb / Route: `POST api/Notifications/GetMyNotifications`
+- Permission: token
+- Request: `pageNumber` (from 1, default 1), `pageSize` (1 to 100, default 10), `unreadOnly` (bool, default `false`). Always newest first
+- Response data: `notifications` (array of `NotificationVM`), `unreadCount` (all the user's unread, for the bell's badge); `totalCount` is the number of notifications in the list (all, or unread with `unreadOnly`); `message` "Request completed successfully."
+- Errors: 400 `errors.pageNumber`, `errors.pageSize` "The value of this field is not valid."; 401
+- Status: Ready on `feature/hr-p1`
+
+### MarkRead
+- Verb / Route: `POST api/Notifications/MarkRead`
+- Permission: token
+- Request: `ids` (array of notification ids, up to 500) or `all: true` (every unread notification of the user). Ids of notifications that are already read or not the user's are ignored
+- Response data: `null`; the unread count left in `outId`; `message` "The notifications were marked as read." / "تم تعليم الإشعارات كمقروءة."
+- Errors: 400 `errors.ids` "This field is required." when neither is sent; 401
+- Status: Ready on `feature/hr-p1`
+
+### GetMySettings
+- Verb / Route: `GET api/Notifications/GetMySettings`
+- Permission: token
+- Request: -
+- Response data: the 7 groups of the settings screen in order: `group` (key), `name` (request language), `isEnabled`, `isMandatory` (show the switch on and disabled, with "Mandatory by company policy")
+- Errors: 401
+- Status: Ready on `feature/hr-p1`
+
+Groups: `AwaitingDecision` (a request awaiting your decision, mandatory), `RequestDecision` (a decision on your request), `EscalationAndDelegation` (an escalated or delegated approval, mandatory), `Expiry` (a document, contract, or probation period about to end), `Payslip`, `Appraisal`, `ChecklistItem` (an onboarding or clearance item assigned to you). Which groups are mandatory is an HR setting.
+
+### SaveMySettings
+- Verb / Route: `POST api/Notifications/SaveMySettings`
+- Permission: token
+- Request: `settings` (array, required): `group` (a key above), `isEnabled` (bool). Send only the groups that changed, or all; a group not sent keeps its value
+- Response data: `null`; `message` "The notification settings were saved." / "تم حفظ إعدادات الإشعارات."
+- Errors: 400 `errors.settings` "This field is required."; 400 `errors["settings[0].group"]` "The value of this field is not valid." for an unknown group; 409 "This notification type is mandatory and cannot be turned off." / "هذا النوع من الإشعارات إلزامي ولا يمكن إيقافه." (nothing is saved); 409 "The record was changed by someone else. Reload it and try again." when the same user saves twice at once; 401
+- Status: Ready on `feature/hr-p1`
+
 ## Health
 
 ### Health

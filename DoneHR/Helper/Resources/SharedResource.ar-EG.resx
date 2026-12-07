@@ -276,4 +276,34 @@
   <data name="RequestTooLarge" xml:space="preserve">
     <value>حجم الطلب أكبر من المسموح. أقصى حجم للملف {0} ميجابايت.</value>
   </data>
+  <data name="NotificationsMarkedRead" xml:space="preserve">
+    <value>تم تعليم الإشعارات كمقروءة.</value>
+  </data>
+  <data name="NotificationSettingsSaved" xml:space="preserve">
+    <value>تم حفظ إعدادات الإشعارات.</value>
+  </data>
+  <data name="NotificationGroupMandatory" xml:space="preserve">
+    <value>هذا النوع من الإشعارات إلزامي ولا يمكن إيقافه.</value>
+  </data>
+  <data name="NotificationGroup_AwaitingDecision" xml:space="preserve">
+    <value>طلب ينتظر قرارك</value>
+  </data>
+  <data name="NotificationGroup_RequestDecision" xml:space="preserve">
+    <value>قرار على طلبك (اعتماد أو رفض أو إعادة للتعديل)</value>
+  </data>
+  <data name="NotificationGroup_EscalationAndDelegation" xml:space="preserve">
+    <value>تصعيد أو تفويض موافقة</value>
+  </data>
+  <data name="NotificationGroup_Expiry" xml:space="preserve">
+    <value>اقتراب انتهاء وثيقة أو عقد أو فترة تجربة</value>
+  </data>
+  <data name="NotificationGroup_Payslip" xml:space="preserve">
+    <value>نشر قسيمة الراتب</value>
+  </data>
+  <data name="NotificationGroup_Appraisal" xml:space="preserve">
+    <value>إسناد تقييم أو اقتراب موعد خطوة فيه</value>
+  </data>
+  <data name="NotificationGroup_ChecklistItem" xml:space="preserve">
+    <value>بند تجهيز أو إخلاء مسند لك</value>
+  </data>
 </root>
