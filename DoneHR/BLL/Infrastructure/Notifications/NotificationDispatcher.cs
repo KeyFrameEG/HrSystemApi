@@ -1,5 +1,7 @@
 using System.Text.Json;
+using BLL.Infrastructure.Settings;
 using BLL.ViewModels.Notifications;
+using DAL.Seeder;
 using DAL;
 using DAL.Entities.Notifications;
 using Helper;
@@ -51,13 +53,16 @@ namespace BLL.Infrastructure.Notifications
         private readonly DbContextOptions<Context> _options;
         private readonly ICurrentUser _currentUser;
         private readonly INotificationPusher _pusher;
+        private readonly IHrSettings _settings;
         private readonly ILogger<NotificationDispatcher> _logger;
 
-        public NotificationDispatcher(DbContextOptions<Context> options, ICurrentUser currentUser, INotificationPusher pusher, ILogger<NotificationDispatcher> logger)
+        public NotificationDispatcher(DbContextOptions<Context> options, ICurrentUser currentUser, INotificationPusher pusher, IHrSettings settings,
+            ILogger<NotificationDispatcher> logger)
         {
             _options = options;
             _currentUser = currentUser;
             _pusher = pusher;
+            _settings = settings;
             _logger = logger;
         }
 
@@ -89,7 +94,8 @@ namespace BLL.Infrastructure.Notifications
         {
             var actorId = _currentUser.UserId;
             var userIds = request.UserIds.Where(id => id != actorId).Distinct().ToList();
-            var switchedOff = group.IsMandatory
+            var mandatory = (await _settings.GetListAsync(SettingKeys.MandatoryNotificationGroups)).Contains(group.Key);
+            var switchedOff = mandatory
                 ? []
                 : await context.NotificationSettings
                     .Where(s => s.Group == group.Key && !s.IsEnabled && userIds.Contains(s.UserId))

@@ -43,6 +43,7 @@ var jwtOptions = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOpt
 jwtOptions.EnsureValid();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.Section));
 builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection(AuthOptions.Section));
+builder.Services.Configure<CompanyOptions>(builder.Configuration.GetSection(CompanyOptions.Section));
 
 var fileStorageOptions = builder.Configuration.GetSection(FileStorageOptions.Section).Get<FileStorageOptions>() ?? new FileStorageOptions();
 fileStorageOptions.EnsureValid();
@@ -110,8 +111,11 @@ builder.Services
             // Browsers cannot set a header on a WebSocket, so the SignalR client sends the token in the query.
             OnMessageReceived = context =>
             {
-                if (context.HttpContext.Request.Path.StartsWithSegments(NotificationHub.Path))
+                var path = context.HttpContext.Request.Path;
+                if (path.StartsWithSegments(NotificationHub.Path))
                     context.Token = context.Request.Query["access_token"];
+                else if (path.StartsWithSegments(HangfireAuthorizationFilter.Path))
+                    context.Token = context.Request.Query["access_token"].FirstOrDefault() ?? context.Request.Cookies[HangfireAuthorizationFilter.TokenCookie];
                 return Task.CompletedTask;
             },
             // A token whose session ended, whose user was deactivated, or whose user's stamp changed
@@ -157,13 +161,18 @@ builder.Services.AddConventionalServices();
 builder.Services.AddScoped<FileAccessRules>();
 builder.Services.AddScoped<PrivateFiles>();
 builder.Services.AddSignalR();
+builder.Services.AddBackgroundJobs(connectionString);
 builder.Services.AddSingleton<IUserIdProvider, HubUserIdProvider>();
 builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddAutoMapper(typeof(AutoMapperProfile).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
 builder.Services
-    .AddControllers(options => options.Filters.Add<ValidationFilter>())
+    .AddControllers(options =>
+    {
+        options.Filters.Add<PhaseFilter>();
+        options.Filters.Add<ValidationFilter>();
+    })
     .ConfigureApiBehaviorOptions(options =>
     {
         // Model binding errors (malformed JSON, wrong types) answer with the envelope too. A body over the
@@ -205,6 +214,8 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseBackgroundJobs();
 
 app.MapControllers();
 app.MapHub<NotificationHub>(NotificationHub.Path);

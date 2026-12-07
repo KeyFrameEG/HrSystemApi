@@ -402,8 +402,8 @@ The layer names and folders are the same as Done, so a pattern can be copied fro
 | Concurrency | `rowversion` on records that two people can change at once: balances, requests, workflow instances, payroll runs, timesheets |
 | Private files | Stored outside the web root under `Files:RootPath`, one `StoredFile` row per file, opened only through a signed URL of `Files/SignUrls` (SEC-05). Size limits and the link lifetime are installation configuration (`Files` section). Each area's part registers who may open its files; until then System Admins only (P1-A7) |
 | Unique values | A unique name, code, or email has a unique index, is checked before saving (409 with its message), and a save the index refuses because another request took the value at the same moment gets the same 409 (`BLL/Infrastructure/Persistence/DbUpdateErrors.cs`, P1-A6), never 500 |
-| Phase flags | Settings say which phases are enabled; endpoints of a disabled phase return 404 and its menus are not returned (UI/UX section 2) |
-| Company settings | One company per installation. Everything in section 2.9 is a company setting, effective-dated where it affects calculations, seeded once from the Egypt or Saudi Arabia template chosen at setup |
+| Phase flags | Settings say which phases are enabled (section `features`, `Features.{phase}`); endpoints of a disabled phase return 404 (`[Phase(n)]`), its recurring jobs do not run, and `Settings/GetEnabledFeatures` gives the menu (UI/UX section 2, P1-A10) |
+| Company settings | One company per installation. Everything in section 2.9 is a company setting, effective-dated where it affects calculations, seeded once from the Egypt or Saudi Arabia template chosen at setup (`Company:Country` of the installation, applied on the first start and read only after; `DAL/Seeder/SettingCatalog.cs`, `CountryTemplates.cs`, P1-A10) |
 | Numbers | Money as `decimal(18,2)` with a currency code; hours as `decimal(9,2)` |
 | PDF and Excel | PDF: like the Reqaba project, the backend builds the filled HTML and the frontend turns it into a PDF in the browser; no PDF library on the server (decision 2026-12-06, P3-A9). Excel reading for import: ClosedXML. Report export to Excel is built by the frontend, as in Technical Support |
 | Feature for AI | Smart inquiries call an external provider only when enabled, with masked fields (SEC-06) |
@@ -542,7 +542,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P1-A7 | Private files and signed URLs | P1-A3 | Mustafa | Done |
 | P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | Mustafa | Done |
 | P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | Mustafa | Done |
-| P1-A10 | HR settings, company settings and country templates, phase flags, background jobs | P1-A4 | - | Not Started |
+| P1-A10 | HR settings, company settings and country templates, phase flags, background jobs | P1-A4 | Mustafa | Done |
 | P2-A1 | Company and sectors | Phase 1 | - | Not Started |
 | P2-A2 | Departments and cost centers | P2-A1 | - | Not Started |
 | P2-A3 | Positions and grades | P2-A2 | - | Not Started |

@@ -1,21 +1,24 @@
+using Helper.Notifications;
+
 namespace BLL.Infrastructure.Notifications
 {
     /// <summary>
-    /// What a user switches on or off in the notification settings: every type belongs to one group.
-    /// A mandatory group reaches the user whatever their setting.
+    /// What a user switches on or off in the notification settings: every type belongs to one group. HR
+    /// chooses which groups are mandatory (setting Alerts.MandatoryNotificationGroups); a mandatory group
+    /// reaches the user whatever their own setting.
     /// </summary>
-    public sealed record NotificationGroup(string Key, bool IsMandatory);
+    public sealed record NotificationGroup(string Key);
 
     /// <summary>The groups of the notification settings screen, in screen order.</summary>
     public static class NotificationGroups
     {
-        public static readonly NotificationGroup AwaitingDecision = new("AwaitingDecision", IsMandatory: true);
-        public static readonly NotificationGroup RequestDecision = new("RequestDecision", IsMandatory: false);
-        public static readonly NotificationGroup EscalationAndDelegation = new("EscalationAndDelegation", IsMandatory: true);
-        public static readonly NotificationGroup Expiry = new("Expiry", IsMandatory: false);
-        public static readonly NotificationGroup Payslip = new("Payslip", IsMandatory: false);
-        public static readonly NotificationGroup Appraisal = new("Appraisal", IsMandatory: false);
-        public static readonly NotificationGroup ChecklistItem = new("ChecklistItem", IsMandatory: false);
+        public static readonly NotificationGroup AwaitingDecision = new(NotificationGroupKeys.AwaitingDecision);
+        public static readonly NotificationGroup RequestDecision = new(NotificationGroupKeys.RequestDecision);
+        public static readonly NotificationGroup EscalationAndDelegation = new(NotificationGroupKeys.EscalationAndDelegation);
+        public static readonly NotificationGroup Expiry = new(NotificationGroupKeys.Expiry);
+        public static readonly NotificationGroup Payslip = new(NotificationGroupKeys.Payslip);
+        public static readonly NotificationGroup Appraisal = new(NotificationGroupKeys.Appraisal);
+        public static readonly NotificationGroup ChecklistItem = new(NotificationGroupKeys.ChecklistItem);
 
         public static readonly IReadOnlyList<NotificationGroup> All =
             [AwaitingDecision, RequestDecision, EscalationAndDelegation, Expiry, Payslip, Appraisal, ChecklistItem];

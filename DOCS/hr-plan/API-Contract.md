@@ -10,6 +10,7 @@ This is the reference the frontend developer integrates against. Every endpoint 
 - Paging on lists: `pageNumber`, `pageSize`, `sortBy`, `sortType`.
 - **403:** the user does not have the action's permission. The body is always the same, whether a policy or a rule inside the endpoint refused.
 - **404 / NotFound:** the record does not exist, or is outside the user's scope. Both get the same response on purpose.
+- **Phases switched off:** every endpoint of a phase the installation switched off answers 404, as if it did not exist. Build the menu from `Settings/GetEnabledFeatures`.
 - **401:** no token, an expired token, or the session was ended after the user's roles or permissions changed.
 - **Sensitive fields** (`00-General-Plan.md` section 4.5) are left out of the response for users without the permission. The frontend shows the field only when it is present.
 - **Files** are returned as names; the signed URL for display comes from `POST Files/SignUrls`.
@@ -443,6 +444,60 @@ The audit log (every create, update, and delete, with old and new values) and th
 - Response data: array of `id`, `employeeId`, `fieldGroup` (`Identity`, `Bank`, `SalaryPackage`, `Payslip`), `endpoint` (the request that showed the data, such as `POST /api/Employees/GetEmployeeById`), `userId`, `userName`, `at`; `totalCount`. Rows appear from the employee parts on (phase 3)
 - Errors: as `GetAuditLog`
 - Status: Ready on `feature/hr-p1`
+
+## Settings
+
+The company settings screen (ش26: general, alerts, retention, and the phases switched on). One company per installation: the country is chosen at installation and cannot be changed; the other values started from the country's template and are edited here. A change never overwrites a value: it adds a new value from a start day (today, or a later day), and the history stays.
+
+The setting object (`SettingVM`): `key` (such as `General.Currency`), `name` (request language), `section`, `type` (`Text`, `Integer`, `Boolean`, `Choice`, `MultiChoice`, `Currency`, `CodePattern`), `options` (for `Choice` and `MultiChoice`: array of `value` and `name`; `null` otherwise), `min`, `max` (for `Integer`), `isReadOnly`, `value` (text: `true`/`false` for a boolean, values joined with `,` for several, in the options' order), `effectiveFrom` (`yyyy-MM-dd`, or `null` for the value the installation started with), `changedBy` (user name) and `changedAt` (UTC), both `null` for a starting value, `scheduledValue` and `scheduledFrom` (a saved value that starts on a later day, or `null`).
+
+Keys by section:
+- `general`: `General.Country` (read only, `EG` / `SA`), `General.Currency` (three letters), `General.WeeklyOffDays` (days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`)
+- `alerts`: `Alerts.DocumentExpiryDays` (1 to 365), `Alerts.ContractExpiryDays` (1 to 365), `Alerts.ProbationEndDays` (1 to 180), `Alerts.MandatoryNotificationGroups` (the notification groups users cannot switch off; see Notifications)
+- `retention`: `Retention.YearsAfterLeaving` (1 to 50), `Retention.Action` (`Archive`, `Anonymize`)
+- `features`: `Features.Organization`, `Features.Employees`, `Features.Requests`, `Features.Leave`, `Features.Offboarding`, `Features.Dashboard`, `Features.Attendance`, `Features.Timesheets`, `Features.PayrollSetup`, `Features.Payroll`, `Features.Performance`, `Features.Recruitment`, `Features.SmartReports`, `Features.DoneIntegration` (booleans, named after the phase)
+
+**Saving is two steps:** send the form to `PreviewChanges`, show the list of changes to confirm, then send the same body to `SaveSettings`.
+
+### GetSettings
+- Verb / Route: `GET api/Settings/GetSettings?section={section}`
+- Permission: `HrSettings.Manage`
+- Request: `section` (query, required: `general`, `alerts`, `retention`, `features`)
+- Response data: array of `SettingVM` in screen order
+- Errors: 400 `errors.section`; 401; 403; 404 for an unknown section
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "key": "General.Currency", "name": "Currency", "section": "general", "type": "Currency", "options": null, "min": null, "max": null,
+  "isReadOnly": false, "value": "EGP", "effectiveFrom": "2026-12-07", "changedBy": "admin", "changedAt": "2026-12-07T09:12:44.513",
+  "scheduledValue": null, "scheduledFrom": null }
+```
+
+### PreviewChanges
+- Verb / Route: `POST api/Settings/PreviewChanges`
+- Permission: `HrSettings.Manage`
+- Request: `settings` (array, required, up to 100: `key`, `value` as text), `effectiveFrom` (`yyyy-MM-dd`, optional: today when not sent; never before today). Send the whole form or only what changed
+- Response data: the changes the save would make, nothing saved: array of `key`, `name`, `section`, `oldValue` (the value in force on the start day), `newValue` (as it will be stored: "egp" becomes `EGP`), `effectiveFrom`. A value equal to the one in force is not listed; an empty array means nothing would change
+- Errors: 400 `errors.settings`; 400 `errors["settings[0].key"]` for an unknown key and `errors["settings[0].value"]` "The value of this field is not valid." for a value the setting does not accept; 400 `errors.effectiveFrom` "The start date cannot be before today." / "تاريخ بدء السريان لا يمكن أن يكون قبل اليوم."; 409 "This setting cannot be changed after the system is set up." / "لا يمكن تغيير هذا الإعداد بعد إعداد النظام." (a different country); 401; 403
+- Status: Ready on `feature/hr-p1`
+
+### SaveSettings
+- Verb / Route: `POST api/Settings/SaveSettings`
+- Permission: `HrSettings.Manage`
+- Request: as `PreviewChanges`
+- Response data: the changes saved (as `PreviewChanges`); `message` "The settings were saved." / "تم حفظ الإعدادات.", or "There are no changes to save." / "لا توجد تغييرات لحفظها." with an empty array
+- Errors: as `PreviewChanges`
+- Status: Ready on `feature/hr-p1`
+
+### GetEnabledFeatures
+- Verb / Route: `GET api/Settings/GetEnabledFeatures`
+- Permission: token (any signed-in user)
+- Request: -
+- Response data: array of the 14 phases that can be switched off: `phase` (2 to 15), `key`, `name` (request language), `isEnabled`. Hide the menus of a phase that is off; its endpoints answer 404
+- Errors: 401
+- Status: Ready on `feature/hr-p1`
+
+**Background jobs dashboard** (System Admin only, for support, not for the frontend): open `/hangfire?access_token={accessToken}` in the browser. It is on in Development, and elsewhere only when the installation sets `Hangfire:DashboardEnabled`.
 
 ## Health
 

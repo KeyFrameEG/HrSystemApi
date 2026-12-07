@@ -3,13 +3,15 @@ using Helper.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace DAL.Seeder
 {
     /// <summary>
     /// Runs on every start after the migrations, in one transaction: creates the missing system roles,
-    /// writes the permission names, grants the default permissions, seeds the lookups (LookupSeeder), and
-    /// creates the first System Admin user only while the database has no user at all.
+    /// writes the permission names, grants the default permissions, seeds the lookups (LookupSeeder) and
+    /// the company settings with the country template (SettingSeeder), and creates the first System Admin
+    /// user only while the database has no user at all.
     /// A default permission is granted once only: in the run that creates its role, or in the run that
     /// adds the permission. A permission the admin later removes from a role is therefore never granted
     /// again, because by then both already exist.
@@ -24,13 +26,16 @@ namespace DAL.Seeder
         private readonly UserManager<ApplicationUser> _users;
         private readonly RoleManager<ApplicationRole> _roles;
         private readonly ILogger<DatabaseSeeder> _logger;
+        private readonly CompanyOptions _company;
 
-        public DatabaseSeeder(Context context, UserManager<ApplicationUser> users, RoleManager<ApplicationRole> roles, ILogger<DatabaseSeeder> logger)
+        public DatabaseSeeder(Context context, UserManager<ApplicationUser> users, RoleManager<ApplicationRole> roles, ILogger<DatabaseSeeder> logger,
+            IOptions<CompanyOptions> company)
         {
             _context = context;
             _users = users;
             _roles = roles;
             _logger = logger;
+            _company = company.Value;
         }
 
         public async Task SeedAsync()
@@ -42,6 +47,7 @@ namespace DAL.Seeder
             var addedPermissions = await SeedPermissionNamesAsync();
             await GrantDefaultPermissionsAsync(systemRoles, addedPermissions);
             await new LookupSeeder(_context, _logger).SeedAsync();
+            await new SettingSeeder(_context, _logger).SeedAsync(_company.Country);
             await SeedFirstAdminAsync(systemRoles.Single(r => r.Role.SystemKey == SystemRoleKeys.SystemAdmin).Role);
             await transaction.CommitAsync();
         }

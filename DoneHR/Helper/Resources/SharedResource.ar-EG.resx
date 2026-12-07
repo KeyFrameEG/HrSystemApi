@@ -306,4 +306,145 @@
   <data name="NotificationGroup_ChecklistItem" xml:space="preserve">
     <value>بند تجهيز أو إخلاء مسند لك</value>
   </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>تم حفظ الإعدادات.</value>
+  </data>
+  <data name="SettingsNoChanges" xml:space="preserve">
+    <value>لا توجد تغييرات لحفظها.</value>
+  </data>
+  <data name="SettingReadOnly" xml:space="preserve">
+    <value>لا يمكن تغيير هذا الإعداد بعد إعداد النظام.</value>
+  </data>
+  <data name="SettingEffectiveFromPast" xml:space="preserve">
+    <value>تاريخ بدء السريان لا يمكن أن يكون قبل اليوم.</value>
+  </data>
+  <data name="Setting_General.Country" xml:space="preserve">
+    <value>دولة الشركة</value>
+  </data>
+  <data name="Setting_General.Currency" xml:space="preserve">
+    <value>العملة</value>
+  </data>
+  <data name="Setting_General.WeeklyOffDays" xml:space="preserve">
+    <value>أيام الراحة الأسبوعية</value>
+  </data>
+  <data name="Setting_General.DefaultLanguage" xml:space="preserve">
+    <value>اللغة الافتراضية</value>
+  </data>
+  <data name="Setting_General.ShowHijriDates" xml:space="preserve">
+    <value>عرض التاريخ الهجري</value>
+  </data>
+  <data name="Setting_General.EmployeeCodePattern" xml:space="preserve">
+    <value>نمط رقم الموظف</value>
+  </data>
+  <data name="Setting_Leave.TaskCoverage" xml:space="preserve">
+    <value>تغطية المهام عند الإجازة</value>
+  </data>
+  <data name="Setting_Alerts.DocumentExpiryDays" xml:space="preserve">
+    <value>التنبيه قبل انتهاء الوثيقة (أيام)</value>
+  </data>
+  <data name="Setting_Alerts.ContractExpiryDays" xml:space="preserve">
+    <value>التنبيه قبل انتهاء العقد (أيام)</value>
+  </data>
+  <data name="Setting_Alerts.ProbationEndDays" xml:space="preserve">
+    <value>التنبيه قبل نهاية فترة التجربة (أيام)</value>
+  </data>
+  <data name="Setting_Alerts.MandatoryNotificationGroups" xml:space="preserve">
+    <value>إشعارات إلزامية لا يمكن إيقافها</value>
+  </data>
+  <data name="Setting_Retention.YearsAfterLeaving" xml:space="preserve">
+    <value>مدة الاحتفاظ بالبيانات بعد ترك العمل (سنوات)</value>
+  </data>
+  <data name="Setting_Retention.Action" xml:space="preserve">
+    <value>الإجراء بعد انتهاء مدة الاحتفاظ</value>
+  </data>
+  <data name="Feature_Organization" xml:space="preserve">
+    <value>الهيكل التنظيمي</value>
+  </data>
+  <data name="Feature_Employees" xml:space="preserve">
+    <value>الموظفون</value>
+  </data>
+  <data name="Feature_Requests" xml:space="preserve">
+    <value>الطلبات والموافقات</value>
+  </data>
+  <data name="Feature_Leave" xml:space="preserve">
+    <value>الإجازات</value>
+  </data>
+  <data name="Feature_Offboarding" xml:space="preserve">
+    <value>إنهاء الخدمة</value>
+  </data>
+  <data name="Feature_Dashboard" xml:space="preserve">
+    <value>لوحة الموارد البشرية والتقارير</value>
+  </data>
+  <data name="Feature_Attendance" xml:space="preserve">
+    <value>الحضور والورديات</value>
+  </data>
+  <data name="Feature_Timesheets" xml:space="preserve">
+    <value>سجلات الوقت</value>
+  </data>
+  <data name="Feature_PayrollSetup" xml:space="preserve">
+    <value>إعداد الرواتب</value>
+  </data>
+  <data name="Feature_Payroll" xml:space="preserve">
+    <value>مسيرات الرواتب</value>
+  </data>
+  <data name="Feature_Performance" xml:space="preserve">
+    <value>الأداء</value>
+  </data>
+  <data name="Feature_Recruitment" xml:space="preserve">
+    <value>التوظيف</value>
+  </data>
+  <data name="Feature_SmartReports" xml:space="preserve">
+    <value>التقارير والاستعلام الذكي</value>
+  </data>
+  <data name="Feature_DoneIntegration" xml:space="preserve">
+    <value>الربط مع Done</value>
+  </data>
+  <data name="SettingOption_EG" xml:space="preserve">
+    <value>مصر</value>
+  </data>
+  <data name="SettingOption_SA" xml:space="preserve">
+    <value>السعودية</value>
+  </data>
+  <data name="SettingOption_Saturday" xml:space="preserve">
+    <value>السبت</value>
+  </data>
+  <data name="SettingOption_Sunday" xml:space="preserve">
+    <value>الأحد</value>
+  </data>
+  <data name="SettingOption_Monday" xml:space="preserve">
+    <value>الاثنين</value>
+  </data>
+  <data name="SettingOption_Tuesday" xml:space="preserve">
+    <value>الثلاثاء</value>
+  </data>
+  <data name="SettingOption_Wednesday" xml:space="preserve">
+    <value>الأربعاء</value>
+  </data>
+  <data name="SettingOption_Thursday" xml:space="preserve">
+    <value>الخميس</value>
+  </data>
+  <data name="SettingOption_Friday" xml:space="preserve">
+    <value>الجمعة</value>
+  </data>
+  <data name="SettingOption_ar" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="SettingOption_en" xml:space="preserve">
+    <value>الإنجليزية</value>
+  </data>
+  <data name="SettingOption_WarnOnly" xml:space="preserve">
+    <value>تنبيه فقط</value>
+  </data>
+  <data name="SettingOption_ReasonRequired" xml:space="preserve">
+    <value>الاعتماد مع تسجيل سبب</value>
+  </data>
+  <data name="SettingOption_OwnerRequired" xml:space="preserve">
+    <value>إلزامي: كل مهمة تحتاج مسؤولاً جديداً</value>
+  </data>
+  <data name="SettingOption_Archive" xml:space="preserve">
+    <value>أرشفة</value>
+  </data>
+  <data name="SettingOption_Anonymize" xml:space="preserve">
+    <value>إخفاء الهوية</value>
+  </data>
 </root>

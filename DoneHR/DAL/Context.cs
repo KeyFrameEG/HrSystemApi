@@ -7,6 +7,7 @@ using DAL.Entities.Files;
 using DAL.Entities.Identity;
 using DAL.Entities.Lookups;
 using DAL.Entities.Notifications;
+using DAL.Entities.Settings;
 using DAL.Security;
 using Helper;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -36,6 +37,7 @@ namespace DAL
         public DbSet<NotificationSetting> NotificationSettings => Set<NotificationSetting>();
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
         public DbSet<SensitiveViewLog> SensitiveViewLogs => Set<SensitiveViewLog>();
+        public DbSet<HrSetting> HrSettings => Set<HrSetting>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

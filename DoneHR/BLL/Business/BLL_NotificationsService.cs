@@ -1,10 +1,12 @@
 using System.Globalization;
 using BLL.Infrastructure.Notifications;
 using BLL.Infrastructure.Persistence;
+using BLL.Infrastructure.Settings;
 using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Notifications;
 using DAL.Entities.Notifications;
+using DAL.Seeder;
 using Helper;
 using Helper.Exceptions;
 using Microsoft.EntityFrameworkCore;
@@ -13,19 +15,21 @@ namespace BLL.Business
 {
     /// <summary>
     /// Every query is limited to the signed-in user's own rows, so nobody reads or marks another user's
-    /// notifications. A mandatory group cannot be switched off.
+    /// notifications. A group HR made mandatory cannot be switched off.
     /// </summary>
     public class BLL_NotificationsService : INotificationsService
     {
         private readonly IUnitOfWork _uow;
         private readonly ICurrentUser _currentUser;
         private readonly INotificationPusher _pusher;
+        private readonly IHrSettings _settings;
 
-        public BLL_NotificationsService(IUnitOfWork uow, ICurrentUser currentUser, INotificationPusher pusher)
+        public BLL_NotificationsService(IUnitOfWork uow, ICurrentUser currentUser, INotificationPusher pusher, IHrSettings settings)
         {
             _uow = uow;
             _currentUser = currentUser;
             _pusher = pusher;
+            _settings = settings;
         }
 
         private string UserId => _currentUser.UserId ?? throw new NotAuthenticatedException();
@@ -86,14 +90,15 @@ namespace BLL.Business
                 .Where(s => s.UserId == userId)
                 .ToDictionaryAsync(s => s.Group, s => s.IsEnabled);
 
+            var mandatory = await _settings.GetListAsync(SettingKeys.MandatoryNotificationGroups);
             var culture = CultureInfo.CurrentUICulture;
             return NotificationGroups.All
                 .Select(group => new NotificationSettingVM
                 {
                     Group = group.Key,
                     Name = NotificationTexts.GroupName(group, culture),
-                    IsEnabled = group.IsMandatory || saved.GetValueOrDefault(group.Key, true),
-                    IsMandatory = group.IsMandatory,
+                    IsEnabled = mandatory.Contains(group.Key) || saved.GetValueOrDefault(group.Key, true),
+                    IsMandatory = mandatory.Contains(group.Key),
                 })
                 .ToList();
         }
@@ -105,7 +110,8 @@ namespace BLL.Business
             var choices = model.Settings
                 .GroupBy(choice => NotificationGroups.Find(choice.Group)!)
                 .ToDictionary(g => g.Key, g => g.Last().IsEnabled);
-            if (choices.Any(choice => choice.Key.IsMandatory && !choice.Value))
+            var mandatory = await _settings.GetListAsync(SettingKeys.MandatoryNotificationGroups);
+            if (choices.Any(choice => mandatory.Contains(choice.Key.Key) && !choice.Value))
                 throw new ConflictException("NotificationGroupMandatory");
 
             var saved = await _uow.DbContext.NotificationSettings.AsTracking()

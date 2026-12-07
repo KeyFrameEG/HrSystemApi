@@ -306,4 +306,145 @@
   <data name="NotificationGroup_ChecklistItem" xml:space="preserve">
     <value>An onboarding or clearance item assigned to you</value>
   </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>The settings were saved.</value>
+  </data>
+  <data name="SettingsNoChanges" xml:space="preserve">
+    <value>There are no changes to save.</value>
+  </data>
+  <data name="SettingReadOnly" xml:space="preserve">
+    <value>This setting cannot be changed after the system is set up.</value>
+  </data>
+  <data name="SettingEffectiveFromPast" xml:space="preserve">
+    <value>The start date cannot be before today.</value>
+  </data>
+  <data name="Setting_General.Country" xml:space="preserve">
+    <value>Company country</value>
+  </data>
+  <data name="Setting_General.Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Setting_General.WeeklyOffDays" xml:space="preserve">
+    <value>Weekly days off</value>
+  </data>
+  <data name="Setting_General.DefaultLanguage" xml:space="preserve">
+    <value>Default language</value>
+  </data>
+  <data name="Setting_General.ShowHijriDates" xml:space="preserve">
+    <value>Show Hijri dates</value>
+  </data>
+  <data name="Setting_General.EmployeeCodePattern" xml:space="preserve">
+    <value>Employee code pattern</value>
+  </data>
+  <data name="Setting_Leave.TaskCoverage" xml:space="preserve">
+    <value>Task coverage during leave</value>
+  </data>
+  <data name="Setting_Alerts.DocumentExpiryDays" xml:space="preserve">
+    <value>Alert before a document expires (days)</value>
+  </data>
+  <data name="Setting_Alerts.ContractExpiryDays" xml:space="preserve">
+    <value>Alert before a contract ends (days)</value>
+  </data>
+  <data name="Setting_Alerts.ProbationEndDays" xml:space="preserve">
+    <value>Alert before probation ends (days)</value>
+  </data>
+  <data name="Setting_Alerts.MandatoryNotificationGroups" xml:space="preserve">
+    <value>Mandatory notifications that cannot be turned off</value>
+  </data>
+  <data name="Setting_Retention.YearsAfterLeaving" xml:space="preserve">
+    <value>Years to keep data after leaving</value>
+  </data>
+  <data name="Setting_Retention.Action" xml:space="preserve">
+    <value>Action after the retention period</value>
+  </data>
+  <data name="Feature_Organization" xml:space="preserve">
+    <value>Organization</value>
+  </data>
+  <data name="Feature_Employees" xml:space="preserve">
+    <value>Employees</value>
+  </data>
+  <data name="Feature_Requests" xml:space="preserve">
+    <value>Requests and approvals</value>
+  </data>
+  <data name="Feature_Leave" xml:space="preserve">
+    <value>Leave</value>
+  </data>
+  <data name="Feature_Offboarding" xml:space="preserve">
+    <value>Offboarding</value>
+  </data>
+  <data name="Feature_Dashboard" xml:space="preserve">
+    <value>HR dashboard and reports</value>
+  </data>
+  <data name="Feature_Attendance" xml:space="preserve">
+    <value>Attendance and shifts</value>
+  </data>
+  <data name="Feature_Timesheets" xml:space="preserve">
+    <value>Timesheets</value>
+  </data>
+  <data name="Feature_PayrollSetup" xml:space="preserve">
+    <value>Payroll setup</value>
+  </data>
+  <data name="Feature_Payroll" xml:space="preserve">
+    <value>Payroll runs</value>
+  </data>
+  <data name="Feature_Performance" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="Feature_Recruitment" xml:space="preserve">
+    <value>Recruitment</value>
+  </data>
+  <data name="Feature_SmartReports" xml:space="preserve">
+    <value>Reports and smart inquiries</value>
+  </data>
+  <data name="Feature_DoneIntegration" xml:space="preserve">
+    <value>Done integration</value>
+  </data>
+  <data name="SettingOption_EG" xml:space="preserve">
+    <value>Egypt</value>
+  </data>
+  <data name="SettingOption_SA" xml:space="preserve">
+    <value>Saudi Arabia</value>
+  </data>
+  <data name="SettingOption_Saturday" xml:space="preserve">
+    <value>Saturday</value>
+  </data>
+  <data name="SettingOption_Sunday" xml:space="preserve">
+    <value>Sunday</value>
+  </data>
+  <data name="SettingOption_Monday" xml:space="preserve">
+    <value>Monday</value>
+  </data>
+  <data name="SettingOption_Tuesday" xml:space="preserve">
+    <value>Tuesday</value>
+  </data>
+  <data name="SettingOption_Wednesday" xml:space="preserve">
+    <value>Wednesday</value>
+  </data>
+  <data name="SettingOption_Thursday" xml:space="preserve">
+    <value>Thursday</value>
+  </data>
+  <data name="SettingOption_Friday" xml:space="preserve">
+    <value>Friday</value>
+  </data>
+  <data name="SettingOption_ar" xml:space="preserve">
+    <value>Arabic</value>
+  </data>
+  <data name="SettingOption_en" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="SettingOption_WarnOnly" xml:space="preserve">
+    <value>Warning only</value>
+  </data>
+  <data name="SettingOption_ReasonRequired" xml:space="preserve">
+    <value>Approve with a recorded reason</value>
+  </data>
+  <data name="SettingOption_OwnerRequired" xml:space="preserve">
+    <value>Required: every task needs a new owner</value>
+  </data>
+  <data name="SettingOption_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="SettingOption_Anonymize" xml:space="preserve">
+    <value>Anonymize</value>
+  </data>
 </root>
