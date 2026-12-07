@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | In Progress (rework of 2026-12-07) |
+| Status | Done (reworked on 2026-12-07) |
 | Owner | Mustafa |
 | Depends on | P1-A4 |
 | Branch | `feature/hr-p1` |
@@ -27,13 +27,23 @@ The part was built for one company in one country per installation (decision 202
 
 **Checks:**
 
-- [ ] A new database starts with both countries: `General.WeeklyOffDays` has an Egyptian and a Saudi value, both bank lists exist with their country, the currency is `USD`, and nothing needs `Company:Country`.
-- [ ] Saving the Saudi value of a country setting leaves the Egyptian value and its history unchanged; a country setting without `country`, or a system setting with it, answers 400 on its row.
-- [ ] `General.Country` no longer exists in the settings, the endpoints, or the code.
-- [ ] `DoneHR_Dev` with its phase 1 data upgrades by the start without losing a row: its weekly off days become Egypt's, and the Saudi values and banks are added.
-- [ ] The phase 1 checks (plan section 8) still pass, with their counts updated.
-- [ ] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors; one migration for the rework.
-- [ ] Every new or changed endpoint is in `API-Contract.md`, and every new message is in both `SharedResource` files.
+- [x] A new database starts with both countries: `General.WeeklyOffDays` has an Egyptian and a Saudi value, both bank lists exist with their country, the currency is `USD`, and nothing needs `Company:Country`: the first start logged "Set up the EG settings and banks.", "Set up the SA settings and banks.", and "Seeded 27 setting(s)." (25 system rows, `General.WeeklyOffDays` for `EG` and `SA`); the Bank list has 12 values with `EG` and 11 with `SA`; `GetSettings` shows `General.Currency` `USD` (scope `System`), Hijri display off, and the weekly off days once per country; `country=sa` keeps the Saudi value only, `country=XX` answers 400 `errors.country`.
+- [x] Saving the Saudi value of a country setting leaves the Egyptian value and its history unchanged; a country setting without `country`, or a system setting with it, answers 400 on its row: the preview of "friday, thursday" for `sa` listed one change (`SA`, old "Friday,Saturday", new "Thursday,Friday") and saved nothing; the save added one Saudi row (in the audit log with its country), and the Egyptian value kept its one row and no `changedBy`. One request with the weekly off days and no country, the currency with `EG`, and the weekly off days with `XX` answered 400 on `settings[0].country`, `settings[1].country`, and `settings[2].country`, and saved nothing; one request with both countries and the currency saved three changes.
+- [x] `General.Country` no longer exists in the settings, the endpoints, or the code: no row in a new database, no setting object has `isReadOnly`, and no reference to `General.Country`, `Company:Country`, `CompanyOptions`, or `SettingReadOnly` is left outside the migrations.
+- [x] `DoneHR_Dev` with its phase 1 data upgrades by the start without losing a row: its weekly off days become Egypt's, and the Saudi values and banks are added: checked first on a restored copy (its weekly off days rows and value kept as `EG`, `General.Country` soft deleted, one setting row added, its banks `EG`, 11 Saudi banks added, its currency kept), then on `DoneHR_Dev` itself ("Applying migration '20261207120244_P1A10_CountrySettings'", "Set up the SA settings and banks.", "Seeded 1 setting(s)."; `GetCountries` answers for both countries).
+- [x] The phase 1 checks (plan section 8) still pass, with their counts updated: 76 of 76 (9 migrations, 18 tables, 27 setting rows).
+- [x] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors (the 12 `NU1903` AutoMapper warnings only); one migration for the rework, `P1A10_CountrySettings`; `has-pending-model-changes`: no changes.
+- [x] Every new or changed endpoint is in `API-Contract.md`, and every new message is in both `SharedResource` files: the "Money" rule, the `Settings` section (`scope`, `country`, `GetCountries`), and the `Lookups` section (`countryCode`, `country`) are updated; `Country_EG` and `Country_SA` added and `SettingReadOnly` and `Setting_General.Country` removed in both files (145 each).
+
+Runtime checks: 30 of 30 on throwaway databases (a new one over two starts, and a restored copy of `DoneHR_Dev`; all removed after), covering the first start, `GetSettings` with and without a country, preview and save per country, the refused rows, `GetCountries` in both languages with 401 and 403, the banks by country with `AddLookup` and `EditLookup`, the restart (nothing added, no audit row), and the upgrade.
+
+**Decisions of the rework:**
+- **System or country, per setting:** of the current settings only the weekly off days are per country; the currency, the code pattern, the language, Hijri display, the alerts, retention, and the phase flags are one value for the installation. Leave, attendance, and payroll parts add their rules as country settings.
+- **The currency starts as `USD`** (the prototype's example) and Hijri display starts off; HR changes them at setup. P2-A3 adds the refusal to change the currency once a grade band exists.
+- **A country is set up in the run that first gives it country settings**, and its banks join the list then; a restart adds nothing, and a bank HR renamed is never added again.
+- **`General.Country` is soft deleted by the migration**, so its history stays; an existing database keeps its country settings and banks as that country's.
+- **`GetLookups` with a country returns the values of that country and the values of every country** (`countryCode` null), so a list without countries works the same. `EditLookup` sets the country like the names: an empty `countryCode` makes the value one of every country.
+- **`IHrSettings.GetForCountryAsync(key, country)`** reads a country setting; reading a country setting without a country, or a system setting with one, throws, so a mistake shows in development.
 
 ## First version (2026-12-06)
 

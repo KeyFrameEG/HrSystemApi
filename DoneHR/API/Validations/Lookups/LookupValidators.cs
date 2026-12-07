@@ -11,6 +11,7 @@ namespace API.Validations.Lookups
         public GetLookupsVMValidator(IStringLocalizer<SharedResource> localizer)
         {
             RuleFor(x => x.Category).NotEmpty().WithMessage(_ => localizer["FieldRequired"]);
+            RuleFor(x => x.Country).SupportedCountry(localizer);
         }
     }
 
@@ -21,6 +22,7 @@ namespace API.Validations.Lookups
             RuleFor(x => x.Category).NotEmpty().WithMessage(_ => localizer["FieldRequired"]);
             RuleFor(x => x.NameAr).LookupName(localizer);
             RuleFor(x => x.NameEn).LookupName(localizer);
+            RuleFor(x => x.CountryCode).SupportedCountry(localizer);
         }
     }
 
@@ -32,6 +34,7 @@ namespace API.Validations.Lookups
             RuleFor(x => x.NameAr).LookupName(localizer);
             RuleFor(x => x.NameEn).LookupName(localizer);
             RuleFor(x => x.SortOrder).GreaterThan(0).WithMessage(_ => localizer["InvalidFieldValue"]);
+            RuleFor(x => x.CountryCode).SupportedCountry(localizer);
         }
     }
 

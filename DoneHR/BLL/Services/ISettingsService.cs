@@ -10,5 +10,6 @@ namespace BLL.Services
         Task<List<SettingChangeVM>> PreviewChangesAsync(SaveSettingsVM model);
         Task<List<SettingChangeVM>> SaveSettingsAsync(SaveSettingsVM model);
         Task<List<FeatureVM>> GetEnabledFeaturesAsync();
+        Task<List<CountryVM>> GetCountriesAsync();
     }
 }

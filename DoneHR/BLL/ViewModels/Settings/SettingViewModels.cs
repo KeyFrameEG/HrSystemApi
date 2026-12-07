@@ -1,8 +1,10 @@
 namespace BLL.ViewModels.Settings
 {
+    /// <summary>Country (EG or SA) limits the country settings of the section to that country; without it they come once per country.</summary>
     public class GetSettingsVM
     {
         public string Section { get; set; } = string.Empty;
+        public string? Country { get; set; }
     }
 
     public class SettingVM
@@ -11,13 +13,18 @@ namespace BLL.ViewModels.Settings
         public string Name { get; set; } = string.Empty;
         public string Section { get; set; } = string.Empty;
 
+        /// <summary>System (one value for the installation) or Country (one value per country).</summary>
+        public string Scope { get; set; } = string.Empty;
+
+        /// <summary>The country of this value for a country setting; null for a system setting.</summary>
+        public string? Country { get; set; }
+
         /// <summary>Text, Integer, Boolean, Choice, MultiChoice, Currency, CodePattern.</summary>
         public string Type { get; set; } = string.Empty;
 
         public List<SettingOptionVM>? Options { get; set; }
         public int? Min { get; set; }
         public int? Max { get; set; }
-        public bool IsReadOnly { get; set; }
 
         public string Value { get; set; } = string.Empty;
 
@@ -47,9 +54,11 @@ namespace BLL.ViewModels.Settings
         public DateOnly? EffectiveFrom { get; set; }
     }
 
+    /// <summary>Country is required for a country setting and refused for a system setting.</summary>
     public class SettingValueVM
     {
         public string Key { get; set; } = string.Empty;
+        public string? Country { get; set; }
         public string Value { get; set; } = string.Empty;
     }
 
@@ -58,9 +67,18 @@ namespace BLL.ViewModels.Settings
         public string Key { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public string Section { get; set; } = string.Empty;
+        public string? Country { get; set; }
         public string OldValue { get; set; } = string.Empty;
         public string NewValue { get; set; } = string.Empty;
         public DateOnly EffectiveFrom { get; set; }
+    }
+
+    /// <summary>A supported country with its country settings in force (tab "الشركات والدول").</summary>
+    public class CountryVM
+    {
+        public string Code { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public List<SettingVM> Settings { get; set; } = [];
     }
 
     public class FeatureVM

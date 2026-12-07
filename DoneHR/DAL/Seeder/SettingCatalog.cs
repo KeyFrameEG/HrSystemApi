@@ -2,13 +2,17 @@ using Helper.Notifications;
 
 namespace DAL.Seeder
 {
-    /// <summary>The two countries an installation can serve (one per installation, plan section 2.9).</summary>
+    /// <summary>The countries the system supports. Each branch is in one of them, and its employees follow that country's settings.</summary>
     public static class Countries
     {
         public const string Egypt = "EG";
         public const string Saudi = "SA";
 
         public static readonly string[] All = [Egypt, Saudi];
+
+        /// <summary>The supported code written as stored ("sa" is "SA"), or null.</summary>
+        public static string? Find(string? code) =>
+            All.FirstOrDefault(country => country.Equals(code?.Trim(), StringComparison.OrdinalIgnoreCase));
     }
 
     public static class SettingSections
@@ -40,20 +44,28 @@ namespace DAL.Seeder
         CodePattern,
     }
 
-    /// <param name="EgyptValue">The value an Egyptian installation starts with.</param>
-    /// <param name="SaudiValue">The value a Saudi installation starts with.</param>
+    /// <summary>
+    /// A system setting has one value for the whole installation; a country setting has one value per
+    /// supported country, and an employee follows the value of their branch's country.
+    /// </summary>
+    /// <param name="Value">The starting value of a system setting, or Egypt's for a country setting.</param>
+    /// <param name="SaudiValue">Saudi Arabia's starting value; set for a country setting only.</param>
     public sealed record SettingEntry(
         string Key,
         string Section,
         SettingType Type,
-        string EgyptValue,
-        string SaudiValue,
+        string Value,
+        string? SaudiValue = null,
         string[]? Options = null,
         int Min = 0,
-        int Max = int.MaxValue,
-        bool IsReadOnly = false)
+        int Max = int.MaxValue)
     {
-        public string StartingValue(string country) => country == Countries.Saudi ? SaudiValue : EgyptValue;
+        public bool PerCountry => SaudiValue != null;
+
+        /// <summary>The country a row of this setting is stored for: null for a system setting.</summary>
+        public string?[] StoredCountries => PerCountry ? [.. Countries.All] : [null];
+
+        public string StartingValue(string? country) => country == Countries.Saudi && SaudiValue != null ? SaudiValue : Value;
     }
 
     /// <summary>A phase that can be switched off for an installation; its setting is "Features.{Key}".</summary>
@@ -64,7 +76,6 @@ namespace DAL.Seeder
 
     public static class SettingKeys
     {
-        public const string Country = "General.Country";
         public const string Currency = "General.Currency";
         public const string WeeklyOffDays = "General.WeeklyOffDays";
         public const string DefaultLanguage = "General.DefaultLanguage";
@@ -80,9 +91,9 @@ namespace DAL.Seeder
     }
 
     /// <summary>
-    /// Every company setting with the value each country's installation starts with (plan section 2.9).
-    /// The seeder gives a new installation the values of its country once; after that HR edits them. A
-    /// setting added here later is added to existing installations with its starting value.
+    /// Every setting with its starting values (plan section 2.9): system settings and country settings.
+    /// The seeder adds each setting once, for every country when it is a country setting; after that HR
+    /// edits the values. A setting added here later is added to existing installations the same way.
     /// </summary>
     public static class SettingCatalog
     {
@@ -99,22 +110,19 @@ namespace DAL.Seeder
 
         public static readonly IReadOnlyList<SettingEntry> All =
         [
-            new(SettingKeys.Country, SettingSections.General, SettingType.Choice, Countries.Egypt, Countries.Saudi, Countries.All, IsReadOnly: true),
-            new(SettingKeys.Currency, SettingSections.General, SettingType.Currency, "EGP", "SAR"),
+            new(SettingKeys.Currency, SettingSections.General, SettingType.Currency, "USD"),
             new(SettingKeys.WeeklyOffDays, SettingSections.General, SettingType.MultiChoice, FridayAndSaturday, FridayAndSaturday, WeekDays),
-            new(SettingKeys.DefaultLanguage, SettingSections.General, SettingType.Choice, "ar", "ar", ["ar", "en"]),
-            new(SettingKeys.ShowHijriDates, SettingSections.General, SettingType.Boolean, "false", "true"),
-            new(SettingKeys.EmployeeCodePattern, SettingSections.General, SettingType.CodePattern, "EMP-{0000}", "EMP-{0000}"),
-            new(SettingKeys.TaskCoverage, SettingSections.General, SettingType.Choice, "WarnOnly", "WarnOnly", ["WarnOnly", "ReasonRequired", "OwnerRequired"]),
-            new(SettingKeys.DocumentExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", "30", Min: 1, Max: 365),
-            new(SettingKeys.ContractExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", "30", Min: 1, Max: 365),
-            new(SettingKeys.ProbationEndDays, SettingSections.Alerts, SettingType.Integer, "14", "14", Min: 1, Max: 180),
-            new(SettingKeys.MandatoryNotificationGroups, SettingSections.Alerts, SettingType.MultiChoice,
-                MandatoryGroups, MandatoryGroups, NotificationGroupKeys.All),
-            new(SettingKeys.RetentionYears, SettingSections.Retention, SettingType.Integer, "5", "5", Min: 1, Max: 50),
-            new(SettingKeys.RetentionAction, SettingSections.Retention, SettingType.Choice, "Archive", "Archive", ["Archive", "Anonymize"]),
-            .. Features.Select(feature => new SettingEntry(feature.SettingKey, SettingSections.Features, SettingType.Boolean,
-                FeatureStartsOn(feature), FeatureStartsOn(feature))),
+            new(SettingKeys.DefaultLanguage, SettingSections.General, SettingType.Choice, "ar", Options: ["ar", "en"]),
+            new(SettingKeys.ShowHijriDates, SettingSections.General, SettingType.Boolean, "false"),
+            new(SettingKeys.EmployeeCodePattern, SettingSections.General, SettingType.CodePattern, "EMP-{0000}"),
+            new(SettingKeys.TaskCoverage, SettingSections.General, SettingType.Choice, "WarnOnly", Options: ["WarnOnly", "ReasonRequired", "OwnerRequired"]),
+            new(SettingKeys.DocumentExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
+            new(SettingKeys.ContractExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
+            new(SettingKeys.ProbationEndDays, SettingSections.Alerts, SettingType.Integer, "14", Min: 1, Max: 180),
+            new(SettingKeys.MandatoryNotificationGroups, SettingSections.Alerts, SettingType.MultiChoice, MandatoryGroups, Options: NotificationGroupKeys.All),
+            new(SettingKeys.RetentionYears, SettingSections.Retention, SettingType.Integer, "5", Min: 1, Max: 50),
+            new(SettingKeys.RetentionAction, SettingSections.Retention, SettingType.Choice, "Archive", Options: ["Archive", "Anonymize"]),
+            .. Features.Select(feature => new SettingEntry(feature.SettingKey, SettingSections.Features, SettingType.Boolean, FeatureStartsOn(feature))),
         ];
 
         private const string MandatoryGroups = NotificationGroupKeys.AwaitingDecision + "," + NotificationGroupKeys.EscalationAndDelegation;

@@ -4,6 +4,7 @@ using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Lookups;
 using DAL.Entities.Lookups;
+using DAL.Seeder;
 using Helper.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,9 +45,11 @@ namespace BLL.Business
         public async Task<List<LookupVM>> GetLookupsAsync(GetLookupsVM model)
         {
             var category = await FindCategoryAsync(model.Category);
+            var country = Countries.Find(model.Country);
             var arabic = IsArabicRequest();
             return await _uow.DbContext.Lookups
                 .Where(l => l.CategoryId == category.Id && (model.IncludeInactive || l.IsActive))
+                .Where(l => country == null || l.CountryCode == null || l.CountryCode == country)
                 .OrderBy(l => l.SortOrder)
                 .ThenBy(l => arabic ? l.NameAr : l.NameEn)
                 .Select(l => new LookupVM
@@ -59,6 +62,7 @@ namespace BLL.Business
                     IsSystem = l.IsSystem,
                     IsActive = l.IsActive,
                     SortOrder = l.SortOrder,
+                    CountryCode = l.CountryCode,
                 })
                 .ToListAsync();
         }
@@ -69,7 +73,13 @@ namespace BLL.Business
             if (!category.AllowsCustomValues)
                 throw new ConflictException("LookupCategoryFixed");
 
-            var lookup = new Lookup { CategoryId = category.Id, NameAr = model.NameAr.Trim(), NameEn = model.NameEn.Trim() };
+            var lookup = new Lookup
+            {
+                CategoryId = category.Id,
+                NameAr = model.NameAr.Trim(),
+                NameEn = model.NameEn.Trim(),
+                CountryCode = Countries.Find(model.CountryCode),
+            };
             await EnsureNamesFreeAsync(lookup);
             var lastSortOrder = await _uow.DbContext.Lookups.Where(l => l.CategoryId == category.Id).MaxAsync(l => (int?)l.SortOrder);
             lookup.SortOrder = (lastSortOrder ?? 0) + 1;
@@ -85,6 +95,7 @@ namespace BLL.Business
             lookup.NameAr = model.NameAr.Trim();
             lookup.NameEn = model.NameEn.Trim();
             lookup.SortOrder = model.SortOrder;
+            lookup.CountryCode = Countries.Find(model.CountryCode);
             await EnsureNamesFreeAsync(lookup);
             await SaveNamesAsync();
         }

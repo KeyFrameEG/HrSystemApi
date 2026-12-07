@@ -12,5 +12,8 @@ namespace DAL.Entities.Lookups
         public string NameEn { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
         public int SortOrder { get; set; }
+
+        /// <summary>The country the value belongs to (a bank), or null for a value of every country.</summary>
+        public string? CountryCode { get; set; }
     }
 }

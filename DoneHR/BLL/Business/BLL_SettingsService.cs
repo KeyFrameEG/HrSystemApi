@@ -13,8 +13,8 @@ namespace BLL.Business
 {
     /// <summary>
     /// A save adds a row per changed setting with its start day and never edits one, so every value
-    /// keeps its history. Preview and save compute the same changes: a value equal to the one in force on
-    /// the start day is not a change. A read-only setting (the country) cannot be changed.
+    /// keeps its history; a country setting keeps one history per country. Preview and save compute the
+    /// same changes: a value equal to the one in force on the start day is not a change.
     /// </summary>
     public class BLL_SettingsService : ISettingsService
     {
@@ -29,40 +29,29 @@ namespace BLL.Business
             _localizer = localizer;
         }
 
-        private sealed record SettingRow(int Id, string Key, string Value, DateOnly EffectiveFrom, string? CreatedBy, DateTime CreatedAt);
+        private sealed record SettingRow(int Id, string Key, string? Country, string Value, DateOnly EffectiveFrom, string? CreatedBy, DateTime CreatedAt);
 
         public async Task<List<SettingVM>> GetSettingsAsync(GetSettingsVM model)
         {
             var section = SettingSections.All.FirstOrDefault(s => s.Equals(model.Section.Trim(), StringComparison.OrdinalIgnoreCase))
                 ?? throw new NotFoundException();
-            var entries = SettingCatalog.All.Where(e => e.Section == section).ToList();
-            var rows = await RowsAsync(entries.Select(e => e.Key).ToList());
-            var userIds = rows.Select(r => r.CreatedBy).OfType<string>().Distinct().ToList();
-            var userNames = await _uow.DbContext.Users.Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.UserName);
-            var today = HrSettings.Today;
+            var country = Countries.Find(model.Country);
+            string[] countries = country == null ? Countries.All : [country];
 
-            return entries.Select(entry =>
+            var values = SettingCatalog.All.Where(e => e.Section == section)
+                .SelectMany(entry => entry.PerCountry ? countries.Select(c => (entry, (string?)c)) : [(entry, null)]);
+            return await SettingVMsAsync(values.ToList());
+        }
+
+        public async Task<List<CountryVM>> GetCountriesAsync()
+        {
+            var countrySettings = SettingCatalog.All.Where(e => e.PerCountry).ToList();
+            var values = await SettingVMsAsync(Countries.All.SelectMany(c => countrySettings.Select(e => (e, (string?)c))).ToList());
+            return Countries.All.Select(country => new CountryVM
             {
-                var current = InForce(rows, entry.Key, today);
-                var scheduled = rows.Where(r => r.Key == entry.Key && r.EffectiveFrom > today)
-                    .OrderBy(r => r.EffectiveFrom).ThenByDescending(r => r.Id).FirstOrDefault();
-                return new SettingVM
-                {
-                    Key = entry.Key,
-                    Name = SettingName(entry),
-                    Section = entry.Section,
-                    Type = entry.Type.ToString(),
-                    Options = entry.Options?.Select(option => new SettingOptionVM { Value = option, Name = OptionName(option) }).ToList(),
-                    Min = entry.Type == SettingType.Integer ? entry.Min : null,
-                    Max = entry.Type == SettingType.Integer ? entry.Max : null,
-                    IsReadOnly = entry.IsReadOnly,
-                    Value = current.Value,
-                    EffectiveFrom = current.EffectiveFrom == DateOnly.MinValue ? null : current.EffectiveFrom,
-                    ChangedBy = current.CreatedBy == null ? null : userNames.GetValueOrDefault(current.CreatedBy),
-                    ChangedAt = current.CreatedBy == null ? null : current.CreatedAt,
-                    ScheduledValue = scheduled?.Value,
-                    ScheduledFrom = scheduled?.EffectiveFrom,
-                };
+                Code = country,
+                Name = _localizer["Country_" + country],
+                Settings = values.Where(v => v.Country == country).ToList(),
             }).ToList();
         }
 
@@ -74,6 +63,7 @@ namespace BLL.Business
             _uow.DbContext.HrSettings.AddRange(changes.Select(change => new HrSetting
             {
                 Key = change.Key,
+                Country = change.Country,
                 Value = change.NewValue,
                 EffectiveFrom = change.EffectiveFrom,
             }));
@@ -90,7 +80,41 @@ namespace BLL.Business
                 Phase = feature.Phase,
                 Key = feature.Key,
                 Name = _localizer["Feature_" + feature.Key],
-                IsEnabled = InForce(rows, feature.SettingKey, today).Value == "true",
+                IsEnabled = InForce(rows, feature.SettingKey, null, today).Value == "true",
+            }).ToList();
+        }
+
+        private async Task<List<SettingVM>> SettingVMsAsync(List<(SettingEntry Entry, string? Country)> values)
+        {
+            var rows = await RowsAsync(values.Select(v => v.Entry.Key).Distinct().ToList());
+            var userIds = rows.Select(r => r.CreatedBy).OfType<string>().Distinct().ToList();
+            var userNames = await _uow.DbContext.Users.Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.UserName);
+            var today = HrSettings.Today;
+
+            return values.Select(value =>
+            {
+                var (entry, country) = value;
+                var current = InForce(rows, entry.Key, country, today);
+                var scheduled = rows.Where(r => r.Key == entry.Key && r.Country == country && r.EffectiveFrom > today)
+                    .OrderBy(r => r.EffectiveFrom).ThenByDescending(r => r.Id).FirstOrDefault();
+                return new SettingVM
+                {
+                    Key = entry.Key,
+                    Name = SettingName(entry),
+                    Section = entry.Section,
+                    Scope = entry.PerCountry ? "Country" : "System",
+                    Country = country,
+                    Type = entry.Type.ToString(),
+                    Options = entry.Options?.Select(option => new SettingOptionVM { Value = option, Name = OptionName(option) }).ToList(),
+                    Min = entry.Type == SettingType.Integer ? entry.Min : null,
+                    Max = entry.Type == SettingType.Integer ? entry.Max : null,
+                    Value = current.Value,
+                    EffectiveFrom = current.EffectiveFrom == DateOnly.MinValue ? null : current.EffectiveFrom,
+                    ChangedBy = current.CreatedBy == null ? null : userNames.GetValueOrDefault(current.CreatedBy),
+                    ChangedAt = current.CreatedBy == null ? null : current.CreatedAt,
+                    ScheduledValue = scheduled?.Value,
+                    ScheduledFrom = scheduled?.EffectiveFrom,
+                };
             }).ToList();
         }
 
@@ -99,19 +123,20 @@ namespace BLL.Business
             var effectiveFrom = model.EffectiveFrom ?? HrSettings.Today;
             var chosen = ValidatedValues(model, effectiveFrom);
             var changes = new List<SettingChangeVM>();
-            foreach (var (entry, newValue) in chosen)
+            foreach (var ((entry, country), newValue) in chosen)
             {
-                var oldValue = await _settings.GetAsync(entry.Key, effectiveFrom);
+                var oldValue = country == null
+                    ? await _settings.GetAsync(entry.Key, effectiveFrom)
+                    : await _settings.GetForCountryAsync(entry.Key, country, effectiveFrom);
                 if (oldValue == newValue)
                     continue;
-                if (entry.IsReadOnly)
-                    throw new ConflictException("SettingReadOnly");
 
                 changes.Add(new SettingChangeVM
                 {
                     Key = entry.Key,
                     Name = SettingName(entry),
                     Section = entry.Section,
+                    Country = country,
                     OldValue = oldValue,
                     NewValue = newValue,
                     EffectiveFrom = effectiveFrom,
@@ -121,25 +146,36 @@ namespace BLL.Business
             return changes;
         }
 
-        /// <summary>Every error of the request at once, by field; a key sent twice keeps its last value.</summary>
-        private Dictionary<SettingEntry, string> ValidatedValues(SaveSettingsVM model, DateOnly effectiveFrom)
+        /// <summary>
+        /// Every error of the request at once, by field; a setting sent twice (same key and country) keeps
+        /// its last value. A country setting needs a supported country and a system setting takes none.
+        /// </summary>
+        private Dictionary<(SettingEntry Entry, string? Country), string> ValidatedValues(SaveSettingsVM model, DateOnly effectiveFrom)
         {
             var errors = new Dictionary<string, string[]>();
             if (effectiveFrom < HrSettings.Today)
                 errors["effectiveFrom"] = [_localizer["SettingEffectiveFromPast"]];
 
-            var chosen = new Dictionary<SettingEntry, string>();
+            var chosen = new Dictionary<(SettingEntry, string?), string>();
             for (var index = 0; index < model.Settings.Count; index++)
             {
                 var sent = model.Settings[index];
                 var entry = SettingCatalog.Find(sent.Key);
-                var value = entry == null ? null : SettingValues.Normalize(entry, sent.Value);
                 if (entry == null)
+                {
                     errors[$"settings[{index}].key"] = [_localizer["InvalidFieldValue"]];
-                else if (value == null)
+                    continue;
+                }
+
+                var country = Countries.Find(sent.Country);
+                var countryValid = entry.PerCountry ? country != null : string.IsNullOrWhiteSpace(sent.Country);
+                var value = SettingValues.Normalize(entry, sent.Value);
+                if (!countryValid)
+                    errors[$"settings[{index}].country"] = [_localizer["InvalidFieldValue"]];
+                if (value == null)
                     errors[$"settings[{index}].value"] = [_localizer["InvalidFieldValue"]];
-                else
-                    chosen[entry] = value;
+                if (countryValid && value != null)
+                    chosen[(entry, entry.PerCountry ? country : null)] = value;
             }
 
             if (errors.Count > 0)
@@ -150,11 +186,11 @@ namespace BLL.Business
         private async Task<List<SettingRow>> RowsAsync(List<string> keys) =>
             await _uow.DbContext.HrSettings
                 .Where(s => keys.Contains(s.Key))
-                .Select(s => new SettingRow(s.Id, s.Key, s.Value, s.EffectiveFrom, s.CreatedBy, s.CreatedAt))
+                .Select(s => new SettingRow(s.Id, s.Key, s.Country, s.Value, s.EffectiveFrom, s.CreatedBy, s.CreatedAt))
                 .ToListAsync();
 
-        private static SettingRow InForce(List<SettingRow> rows, string key, DateOnly day) =>
-            rows.Where(r => r.Key == key && r.EffectiveFrom <= day)
+        private static SettingRow InForce(List<SettingRow> rows, string key, string? country, DateOnly day) =>
+            rows.Where(r => r.Key == key && r.Country == country && r.EffectiveFrom <= day)
                 .OrderByDescending(r => r.EffectiveFrom).ThenByDescending(r => r.Id)
                 .First();
 

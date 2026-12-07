@@ -312,17 +312,17 @@
   <data name="SettingsNoChanges" xml:space="preserve">
     <value>There are no changes to save.</value>
   </data>
-  <data name="SettingReadOnly" xml:space="preserve">
-    <value>This setting cannot be changed after the system is set up.</value>
-  </data>
   <data name="SettingEffectiveFromPast" xml:space="preserve">
     <value>The start date cannot be before today.</value>
   </data>
-  <data name="Setting_General.Country" xml:space="preserve">
-    <value>Company country</value>
+  <data name="Country_EG" xml:space="preserve">
+    <value>Egypt</value>
+  </data>
+  <data name="Country_SA" xml:space="preserve">
+    <value>Saudi Arabia</value>
   </data>
   <data name="Setting_General.Currency" xml:space="preserve">
-    <value>Currency</value>
+    <value>System currency</value>
   </data>
   <data name="Setting_General.WeeklyOffDays" xml:space="preserve">
     <value>Weekly days off</value>

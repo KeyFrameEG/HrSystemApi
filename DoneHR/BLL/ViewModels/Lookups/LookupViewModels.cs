@@ -1,10 +1,14 @@
 namespace BLL.ViewModels.Lookups
 {
-    /// <summary>Category is a key of Helper.Lookups.LookupCategoryKeys. Inactive values are left out unless asked for.</summary>
+    /// <summary>
+    /// Category is a key of Helper.Lookups.LookupCategoryKeys. Inactive values are left out unless asked
+    /// for. Country (EG or SA) keeps the values of that country and the values of every country.
+    /// </summary>
     public class GetLookupsVM
     {
         public string Category { get; set; } = string.Empty;
         public bool IncludeInactive { get; set; }
+        public string? Country { get; set; }
     }
 
     /// <summary>A value of a list. Name is in the request language; SystemKey is set on system values only.</summary>
@@ -18,6 +22,9 @@ namespace BLL.ViewModels.Lookups
         public bool IsSystem { get; set; }
         public bool IsActive { get; set; }
         public int SortOrder { get; set; }
+
+        /// <summary>The value's country (a bank), or null for every country.</summary>
+        public string? CountryCode { get; set; }
     }
 
     /// <summary>A row of the lookups tab: a list, how many values it has, and whether values can be added to it.</summary>
@@ -38,15 +45,21 @@ namespace BLL.ViewModels.Lookups
         public string Category { get; set; } = string.Empty;
         public string NameAr { get; set; } = string.Empty;
         public string NameEn { get; set; } = string.Empty;
+
+        /// <summary>EG or SA for a value of one country (a bank); empty for every country.</summary>
+        public string? CountryCode { get; set; }
     }
 
-    /// <summary>Names and order only; a system value keeps its SystemKey.</summary>
+    /// <summary>Names, order, and country; a system value keeps its SystemKey.</summary>
     public class EditLookupVM
     {
         public int Id { get; set; }
         public string NameAr { get; set; } = string.Empty;
         public string NameEn { get; set; } = string.Empty;
         public int SortOrder { get; set; }
+
+        /// <summary>EG or SA for a value of one country (a bank); empty for every country.</summary>
+        public string? CountryCode { get; set; }
     }
 
     public class SetLookupActiveVM

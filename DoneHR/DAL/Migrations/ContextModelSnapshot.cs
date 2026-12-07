@@ -81,7 +81,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("EntityType", "EntityId");
 
-                    b.ToTable("AuditLogs", (string)null);
+                    b.ToTable("AuditLogs");
                 });
 
             modelBuilder.Entity("DAL.Entities.Audit.SensitiveViewLog", b =>
@@ -137,7 +137,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("SensitiveViewLogs", (string)null);
+                    b.ToTable("SensitiveViewLogs");
                 });
 
             modelBuilder.Entity("DAL.Entities.Files.StoredFile", b =>
@@ -210,7 +210,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("Area", "OwnerId");
 
-                    b.ToTable("StoredFiles", (string)null);
+                    b.ToTable("StoredFiles");
                 });
 
             modelBuilder.Entity("DAL.Entities.Identity.ApplicationRole", b =>
@@ -432,7 +432,7 @@ namespace DAL.Migrations
                     b.HasIndex("Key")
                         .IsUnique();
 
-                    b.ToTable("PermissionDefinitions", (string)null);
+                    b.ToTable("PermissionDefinitions");
                 });
 
             modelBuilder.Entity("DAL.Entities.Identity.UserSession", b =>
@@ -497,7 +497,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserSessions", (string)null);
+                    b.ToTable("UserSessions");
                 });
 
             modelBuilder.Entity("DAL.Entities.Lookups.Lookup", b =>
@@ -510,6 +510,10 @@ namespace DAL.Migrations
 
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
+
+                    b.Property<string>("CountryCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -563,7 +567,7 @@ namespace DAL.Migrations
                     b.HasIndex("CategoryId", "NameEn")
                         .IsUnique();
 
-                    b.ToTable("Lookups", (string)null);
+                    b.ToTable("Lookups");
                 });
 
             modelBuilder.Entity("DAL.Entities.Lookups.LookupCategory", b =>
@@ -620,7 +624,7 @@ namespace DAL.Migrations
                     b.HasIndex("SystemKey")
                         .IsUnique();
 
-                    b.ToTable("LookupCategories", (string)null);
+                    b.ToTable("LookupCategories");
                 });
 
             modelBuilder.Entity("DAL.Entities.Notifications.Notification", b =>
@@ -685,7 +689,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("UserId", "IsRead");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("DAL.Entities.Notifications.NotificationSetting", b =>
@@ -737,7 +741,7 @@ namespace DAL.Migrations
                     b.HasIndex("UserId", "Group")
                         .IsUnique();
 
-                    b.ToTable("NotificationSettings", (string)null);
+                    b.ToTable("NotificationSettings");
                 });
 
             modelBuilder.Entity("DAL.Entities.Settings.HrSetting", b =>
@@ -747,6 +751,10 @@ namespace DAL.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -787,9 +795,9 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Key", "EffectiveFrom");
+                    b.HasIndex("Key", "Country", "EffectiveFrom");
 
-                    b.ToTable("HrSettings", (string)null);
+                    b.ToTable("HrSettings");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

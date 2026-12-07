@@ -10,6 +10,7 @@ namespace API.Validations.Settings
         public GetSettingsVMValidator(IStringLocalizer<SharedResource> localizer)
         {
             RuleFor(x => x.Section).NotEmpty().WithMessage(_ => localizer["FieldRequired"]);
+            RuleFor(x => x.Country).SupportedCountry(localizer);
         }
     }
 

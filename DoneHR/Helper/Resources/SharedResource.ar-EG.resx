@@ -312,17 +312,17 @@
   <data name="SettingsNoChanges" xml:space="preserve">
     <value>لا توجد تغييرات لحفظها.</value>
   </data>
-  <data name="SettingReadOnly" xml:space="preserve">
-    <value>لا يمكن تغيير هذا الإعداد بعد إعداد النظام.</value>
-  </data>
   <data name="SettingEffectiveFromPast" xml:space="preserve">
     <value>تاريخ بدء السريان لا يمكن أن يكون قبل اليوم.</value>
   </data>
-  <data name="Setting_General.Country" xml:space="preserve">
-    <value>دولة الشركة</value>
+  <data name="Country_EG" xml:space="preserve">
+    <value>مصر</value>
+  </data>
+  <data name="Country_SA" xml:space="preserve">
+    <value>السعودية</value>
   </data>
   <data name="Setting_General.Currency" xml:space="preserve">
-    <value>العملة</value>
+    <value>عملة النظام</value>
   </data>
   <data name="Setting_General.WeeklyOffDays" xml:space="preserve">
     <value>أيام الراحة الأسبوعية</value>
