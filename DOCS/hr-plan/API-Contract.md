@@ -418,6 +418,32 @@ Groups: `AwaitingDecision` (a request awaiting your decision, mandatory), `Reque
 - Errors: 400 `errors.settings` "This field is required."; 400 `errors["settings[0].group"]` "The value of this field is not valid." for an unknown group; 409 "This notification type is mandatory and cannot be turned off." / "هذا النوع من الإشعارات إلزامي ولا يمكن إيقافه." (nothing is saved); 409 "The record was changed by someone else. Reload it and try again." when the same user saves twice at once; 401
 - Status: Ready on `feature/hr-p1`
 
+## Audit
+
+The audit log (every create, update, and delete, with old and new values) and the log of views of sensitive data. Both are only ever added to. Permission: `HrAudit.View` (the System Admin by default).
+
+### GetAuditLog
+- Verb / Route: `POST api/Audit/GetAuditLog`
+- Permission: `HrAudit.View`
+- Request: all optional: `entityType` (the record type, such as `Lookup`, `ApplicationUser`, `ApplicationRole`; ``IdentityUserRole`1`` is a user's role and ``IdentityRoleClaim`1`` a role's permission), `entityId` (string: the record id; a user role is `userId,roleId`), `userId` (who made the change), `from`, `to` (`yyyy-MM-dd`, UTC days, both included), `pageNumber` (from 1, default 1), `pageSize` (1 to 100, default 20). Newest first
+- Response data: array of entries: `id`, `entityType`, `entityId`, `action` (`Created`, `Updated`, `Deleted`; a soft delete is `Deleted`), `changes` (array of `field`, `old`, `new`: `old` is `null` on create and `new` on delete; a password or an encrypted value is `"***"`), `userId` and `userName` (both `null` for a change made by the system: the first setup or a scheduled job), `at` (UTC, without an offset); `totalCount`
+- Errors: 400 `errors.pageNumber`, `errors.pageSize`, `errors.to` (before `from`), or a date that is not `yyyy-MM-dd`; 401; 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "id": 4120, "entityType": "Lookup", "entityId": "102", "action": "Updated",
+  "changes": [ { "field": "NameAr", "old": "طابعة", "new": "طابعة ليزر" }, { "field": "SortOrder", "old": "7", "new": "3" } ],
+  "userId": "36fb7f18-1fe4-47db-9a47-4d3156cb0050", "userName": "admin", "at": "2026-12-07T09:12:44.513" }
+```
+
+### GetSensitiveViews
+- Verb / Route: `POST api/Audit/GetSensitiveViews`
+- Permission: `HrAudit.View`
+- Request: all optional: `employeeId` (int), `userId` (who viewed), `from`, `to`, `pageNumber`, `pageSize` (as above). Newest first
+- Response data: array of `id`, `employeeId`, `fieldGroup` (`Identity`, `Bank`, `SalaryPackage`, `Payslip`), `endpoint` (the request that showed the data, such as `POST /api/Employees/GetEmployeeById`), `userId`, `userName`, `at`; `totalCount`. Rows appear from the employee parts on (phase 3)
+- Errors: as `GetAuditLog`
+- Status: Ready on `feature/hr-p1`
+
 ## Health
 
 ### Health

@@ -181,9 +181,10 @@ namespace BLL.Business
                     await EnsureAnotherActiveSystemAdminAsync(user.Id);
 
                 EnsureSucceeded(await _users.UpdateAsync(user));
-                await _uow.DbContext.UserRoles
+                _uow.DbContext.UserRoles.RemoveRange(await _uow.DbContext.UserRoles.AsTracking()
                     .Where(ur => ur.UserId == user.Id && !requested.Contains(ur.RoleId))
-                    .ExecuteDeleteAsync();
+                    .ToListAsync());
+                await _uow.SaveChangesAsync();
                 await AddRolesAsync(user.Id, requested.Except(current));
                 await _sessions.RevokeUserAsync(user.Id);
             });

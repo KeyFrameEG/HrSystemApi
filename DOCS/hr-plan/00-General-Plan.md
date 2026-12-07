@@ -397,8 +397,8 @@ The layer names and folders are the same as Done, so a pattern can be copied fro
 |---|---|
 | Effective dating | Job assignments, packages, cost rates, policies, and shift assignments have `EffectiveFrom` (and `EffectiveTo`); reads take the record effective on the asked date. Future records show "scheduled" |
 | Time | Business dates (hire, leave, payroll period) are dates without time. Attendance punches are stored in UTC with the location's time zone (section 11) |
-| Audit (SEC-04) | One `AuditLog` table: entity, id, action, old and new values, user, time. Viewing salary, package, identity, or bank data writes a `SensitiveViewLog` row |
-| Encryption (SEC-03) | Identity numbers, IBAN, and salary amounts encrypted at rest with EF value converters and ASP.NET Data Protection keys outside the database (P1-A9) |
+| Audit (SEC-04) | One `AuditLog` table: entity, id, action, old and new values, user, time, written by `Context.SaveChanges` in the same transaction as the change (P1-A9). A bulk update skips it, so it is used only on records that are not audited. Viewing salary, package, identity, or bank data writes a `SensitiveViewLog` row |
+| Encryption (SEC-03) | Identity numbers, IBAN, and salary amounts encrypted at rest with EF value converters (`[Encrypted]`) and ASP.NET Data Protection keys outside the database, in the folder `DataProtection:KeysPath` of each installation; the start stops outside Development when it is not set, and the folder is backed up with the database (P1-A9) |
 | Concurrency | `rowversion` on records that two people can change at once: balances, requests, workflow instances, payroll runs, timesheets |
 | Private files | Stored outside the web root under `Files:RootPath`, one `StoredFile` row per file, opened only through a signed URL of `Files/SignUrls` (SEC-05). Size limits and the link lifetime are installation configuration (`Files` section). Each area's part registers who may open its files; until then System Admins only (P1-A7) |
 | Unique values | A unique name, code, or email has a unique index, is checked before saving (409 with its message), and a save the index refuses because another request took the value at the same moment gets the same 409 (`BLL/Infrastructure/Persistence/DbUpdateErrors.cs`, P1-A6), never 500 |
@@ -541,7 +541,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P1-A6 | Lookups with system keys | P1-A2 | Mustafa | Done |
 | P1-A7 | Private files and signed URLs | P1-A3 | Mustafa | Done |
 | P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | Mustafa | Done |
-| P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | - | Not Started |
+| P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | Mustafa | Done |
 | P1-A10 | HR settings, company settings and country templates, phase flags, background jobs | P1-A4 | - | Not Started |
 | P2-A1 | Company and sectors | Phase 1 | - | Not Started |
 | P2-A2 | Departments and cost centers | P2-A1 | - | Not Started |
@@ -648,7 +648,7 @@ Deferred by the decisions of 2026-12-06 (section 2.9):
 | 4 | Excel reading for import | ClosedXML (MIT), in P3-A6 |
 | 5 | Login between HR and Done after integration | Decided 2026-12-06: separate accounts linked by employee code or email; single sign-on later |
 | 6 | Hosting | One instance and database per customer, like Done |
-| 7 | Encryption keys | Data Protection keys stored outside the database, per customer instance |
+| 7 | Encryption keys | Data Protection keys stored outside the database, per customer instance: built in P1-A9 as the folder `DataProtection:KeysPath`, which the installation sets and backs up with the database |
 | 8 | Prototype additions | Approved by the senior on 2026-12-05 and added to the prototype (section 12) |
 | 9 | Attendance method and devices | Decided 2026-12-06: web check-in with the phone's GPS; biometric devices deferred until discussed with Eng. Zaro |
 | 10 | Bank file formats and payroll rules | Decided 2026-12-06: finance gives the rules in writing with examples; the first bank format first, others later |

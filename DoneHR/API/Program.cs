@@ -12,6 +12,7 @@ using BLL.Infrastructure.Files;
 using BLL.Infrastructure.Notifications;
 using DAL;
 using DAL.Entities.Identity;
+using DAL.Security;
 using DAL.Seeder;
 using FluentValidation;
 using Helper;
@@ -20,6 +21,7 @@ using Helper.Enums;
 using Helper.Resources;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -49,6 +51,15 @@ builder.Services.PostConfigure<FileStorageOptions>(options =>
     options.RootPath = Path.GetFullPath(options.RootPath, builder.Environment.ContentRootPath));
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = fileStorageOptions.MaxRequestBytes);
 builder.Services.Configure<FormOptions>(form => form.MultipartBodyLengthLimit = fileStorageOptions.MaxRequestBytes);
+
+// The keys of encrypted columns live outside the database, in a folder each installation chooses and backs
+// up: a database copy alone cannot be read, and losing the folder loses the encrypted values.
+var keysPath = builder.Configuration["DataProtection:KeysPath"];
+if (string.IsNullOrWhiteSpace(keysPath))
+    throw new InvalidOperationException("'DataProtection:KeysPath' is not configured: the folder that keeps the encryption keys, outside the database.");
+builder.Services.AddDataProtection()
+    .SetApplicationName("DoneHR")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.GetFullPath(keysPath, builder.Environment.ContentRootPath)));
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
@@ -175,6 +186,9 @@ builder.Services
     });
 
 var app = builder.Build();
+
+var columnProtector = app.Services.GetRequiredService<IDataProtectionProvider>().CreateProtector("DoneHR.EncryptedColumns");
+ColumnEncryption.Configure(columnProtector.Protect, columnProtector.Unprotect);
 
 await app.MigrateAndSeedAsync();
 

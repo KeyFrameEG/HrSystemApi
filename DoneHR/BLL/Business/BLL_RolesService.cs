@@ -126,7 +126,9 @@ namespace BLL.Business
             await _uow.InTransactionAsync(async () =>
             {
                 EnsureSucceeded(await _roles.UpdateAsync(role));
-                await PermissionClaims(role.Id).Where(rc => !requested.Contains(rc.ClaimValue!)).ExecuteDeleteAsync();
+                _uow.DbContext.RoleClaims.RemoveRange(
+                    await PermissionClaims(role.Id).AsTracking().Where(rc => !requested.Contains(rc.ClaimValue!)).ToListAsync());
+                await _uow.SaveChangesAsync();
                 await GrantAsync(role.Id, requested.Except(current).ToList());
                 await _sessions.RevokeRoleAsync(role.Id);
             });

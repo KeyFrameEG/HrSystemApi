@@ -1,9 +1,13 @@
 using System.Linq.Expressions;
+using System.Reflection;
+using DAL.Audit;
 using DAL.Entities;
+using DAL.Entities.Audit;
 using DAL.Entities.Files;
 using DAL.Entities.Identity;
 using DAL.Entities.Lookups;
 using DAL.Entities.Notifications;
+using DAL.Security;
 using Helper;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -30,24 +34,79 @@ namespace DAL
         public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<NotificationSetting> NotificationSettings => Set<NotificationSetting>();
+        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+        public DbSet<SensitiveViewLog> SensitiveViewLogs => Set<SensitiveViewLog>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(Context).Assembly);
             ConfigureBaseEntities(modelBuilder);
+            ConfigureEncryptedColumns(modelBuilder);
         }
 
+        /// <summary>
+        /// Saves the changes and their AuditLog rows in one transaction: the caller's, or one of its own.
+        /// The rows are added after the first save because an added record gets its key only then.
+        /// </summary>
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
+            EnsureAccepting(acceptAllChangesOnSuccess);
             FillAuditFields();
-            return base.SaveChanges(acceptAllChangesOnSuccess);
+            var pending = AuditTrail.Capture(ChangeTracker);
+            if (pending.Count == 0)
+                return base.SaveChanges(acceptAllChangesOnSuccess);
+
+            using var ownTransaction = Database.CurrentTransaction == null ? Database.BeginTransaction() : null;
+            var saved = base.SaveChanges(acceptAllChangesOnSuccess);
+            AddAuditLogs(pending);
+            base.SaveChanges(acceptAllChangesOnSuccess);
+            ownTransaction?.Commit();
+            return saved;
         }
 
-        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
+            EnsureAccepting(acceptAllChangesOnSuccess);
             FillAuditFields();
-            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            var pending = await AuditTrail.CaptureAsync(ChangeTracker, cancellationToken);
+            if (pending.Count == 0)
+                return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+
+            await using var ownTransaction = Database.CurrentTransaction == null ? await Database.BeginTransactionAsync(cancellationToken) : null;
+            var saved = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            AddAuditLogs(pending);
+            await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            if (ownTransaction != null)
+                await ownTransaction.CommitAsync(cancellationToken);
+            return saved;
+        }
+
+        /// <summary>The second save (the audit rows) would save the first changes again if they were not accepted.</summary>
+        private static void EnsureAccepting(bool acceptAllChangesOnSuccess)
+        {
+            if (!acceptAllChangesOnSuccess)
+                throw new NotSupportedException("Saving without accepting the changes is not supported: the audit log is written by a second save.");
+        }
+
+        private void AddAuditLogs(List<AuditTrail.PendingEntry> pending)
+        {
+            AuditLogs.AddRange(pending.Select(entry => entry.ToLog()));
+            FillAuditFields();
+        }
+
+        private static void ConfigureEncryptedColumns(ModelBuilder modelBuilder)
+        {
+            var encrypted = modelBuilder.Model.GetEntityTypes()
+                .SelectMany(t => t.GetProperties())
+                .Where(p => p.PropertyInfo?.GetCustomAttribute<EncryptedAttribute>() != null);
+
+            foreach (var property in encrypted)
+            {
+                property.SetValueConverter(ColumnEncryption.ConverterFor(property.ClrType)
+                    ?? throw new InvalidOperationException($"{property.DeclaringType.DisplayName()}.{property.Name}: only text and decimal columns can be encrypted."));
+                property.SetMaxLength(null);
+            }
         }
 
         /// <summary>
