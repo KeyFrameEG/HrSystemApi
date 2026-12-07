@@ -246,4 +246,34 @@
   <data name="SystemLookupCannotBeDeactivated" xml:space="preserve">
     <value>لا يمكن إيقاف قيمة من قيم النظام.</value>
   </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>الملف فارغ.</value>
+  </data>
+  <data name="FileNameTooLong" xml:space="preserve">
+    <value>اسم الملف أطول من 255 حرفاً.</value>
+  </data>
+  <data name="FileTypeDangerous" xml:space="preserve">
+    <value>نوع الملف غير مسموح لأسباب أمنية.</value>
+  </data>
+  <data name="FileTypeNotAllowed" xml:space="preserve">
+    <value>امتداد الملف غير مسموح هنا.</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>حجم الملف أكبر من الحد المسموح ({0} ميجابايت).</value>
+  </data>
+  <data name="FileContentMismatch" xml:space="preserve">
+    <value>محتوى الملف لا يطابق امتداده.</value>
+  </data>
+  <data name="TooManyFileNames" xml:space="preserve">
+    <value>يمكن طلب {0} ملف على الأكثر في المرة الواحدة.</value>
+  </data>
+  <data name="FileLinkInvalid" xml:space="preserve">
+    <value>رابط الملف غير صالح.</value>
+  </data>
+  <data name="FileLinkExpired" xml:space="preserve">
+    <value>انتهت صلاحية رابط الملف. افتح الملف من الصفحة مرة أخرى.</value>
+  </data>
+  <data name="RequestTooLarge" xml:space="preserve">
+    <value>حجم الطلب أكبر من المسموح. أقصى حجم للملف {0} ميجابايت.</value>
+  </data>
 </root>

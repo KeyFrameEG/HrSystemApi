@@ -2,9 +2,11 @@ using API.Filters;
 using API.Infrastructure;
 using API.Middleware;
 using API.Services;
+using API.Services.Files;
 using BLL.Infrastructure;
 using BLL.Infrastructure.Auth;
 using BLL.Infrastructure.AutoMapper;
+using BLL.Infrastructure.Files;
 using DAL;
 using DAL.Entities.Identity;
 using DAL.Seeder;
@@ -15,6 +17,7 @@ using Helper.Enums;
 using Helper.Resources;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +37,14 @@ var jwtOptions = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOpt
 jwtOptions.EnsureValid();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.Section));
 builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection(AuthOptions.Section));
+
+var fileStorageOptions = builder.Configuration.GetSection(FileStorageOptions.Section).Get<FileStorageOptions>() ?? new FileStorageOptions();
+fileStorageOptions.EnsureValid();
+builder.Services.Configure<FileStorageOptions>(builder.Configuration.GetSection(FileStorageOptions.Section));
+builder.Services.PostConfigure<FileStorageOptions>(options =>
+    options.RootPath = Path.GetFullPath(options.RootPath, builder.Environment.ContentRootPath));
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = fileStorageOptions.MaxRequestBytes);
+builder.Services.Configure<FormOptions>(form => form.MultipartBodyLengthLimit = fileStorageOptions.MaxRequestBytes);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
@@ -121,6 +132,8 @@ builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, PermissionR
 
 builder.Services.AddLocalization();
 builder.Services.AddConventionalServices();
+builder.Services.AddScoped<FileAccessRules>();
+builder.Services.AddScoped<PrivateFiles>();
 builder.Services.AddAutoMapper(typeof(AutoMapperProfile).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
@@ -128,10 +141,17 @@ builder.Services
     .AddControllers(options => options.Filters.Add<ValidationFilter>())
     .ConfigureApiBehaviorOptions(options =>
     {
-        // Model binding errors (malformed JSON, wrong types) answer with the envelope too.
+        // Model binding errors (malformed JSON, wrong types) answer with the envelope too. A body over the
+        // request size limit cannot be read either; it gets its own message so the user knows why.
         options.InvalidModelStateResponseFactory = context =>
         {
             var localizer = context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();
+            if (context.HttpContext.Request.ContentLength > fileStorageOptions.MaxRequestBytes)
+            {
+                var tooLarge = new Dictionary<string, string[]> { ["body"] = [localizer["RequestTooLarge", fileStorageOptions.LargestFileMb]] };
+                return new BadRequestObjectResult(ErrorResponses.ValidationFailed(localizer, tooLarge));
+            }
+
             var bodyParameterNames = context.ActionDescriptor.Parameters
                 .Where(p => p.BindingInfo?.BindingSource == BindingSource.Body)
                 .Select(p => p.Name);

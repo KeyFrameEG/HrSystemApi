@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using DAL.Entities;
+using DAL.Entities.Files;
 using DAL.Entities.Identity;
 using DAL.Entities.Lookups;
 using Helper;
@@ -25,6 +26,7 @@ namespace DAL
         public DbSet<PermissionDefinition> PermissionDefinitions => Set<PermissionDefinition>();
         public DbSet<LookupCategory> LookupCategories => Set<LookupCategory>();
         public DbSet<Lookup> Lookups => Set<Lookup>();
+        public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

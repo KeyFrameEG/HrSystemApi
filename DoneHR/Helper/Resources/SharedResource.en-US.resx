@@ -246,4 +246,34 @@
   <data name="SystemLookupCannotBeDeactivated" xml:space="preserve">
     <value>A system value cannot be deactivated.</value>
   </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>The file is empty.</value>
+  </data>
+  <data name="FileNameTooLong" xml:space="preserve">
+    <value>The file name is longer than 255 characters.</value>
+  </data>
+  <data name="FileTypeDangerous" xml:space="preserve">
+    <value>This file type is not allowed for security reasons.</value>
+  </data>
+  <data name="FileTypeNotAllowed" xml:space="preserve">
+    <value>This file extension is not allowed here.</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>The file is larger than the allowed size ({0} MB).</value>
+  </data>
+  <data name="FileContentMismatch" xml:space="preserve">
+    <value>The file content does not match its extension.</value>
+  </data>
+  <data name="TooManyFileNames" xml:space="preserve">
+    <value>At most {0} files can be requested at once.</value>
+  </data>
+  <data name="FileLinkInvalid" xml:space="preserve">
+    <value>The file link is not valid.</value>
+  </data>
+  <data name="FileLinkExpired" xml:space="preserve">
+    <value>The file link has expired. Open the file from the page again.</value>
+  </data>
+  <data name="RequestTooLarge" xml:space="preserve">
+    <value>The request is larger than allowed. The largest file allowed is {0} MB.</value>
+  </data>
 </root>

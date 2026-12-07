@@ -4,7 +4,7 @@ This is the reference the frontend developer integrates against. Every endpoint 
 
 ## General rules
 
-- Every URL is under `api/{Controller}/{Action}`, and every one needs a token except `Auth/Login`, `Auth/RefreshToken`, `Auth/ForgotPassword`, and `Auth/ResetPassword`.
+- Every URL is under `api/{Controller}/{Action}`, and every one needs a token except `Auth/Login`, `Auth/RefreshToken`, `Auth/ForgotPassword`, `Auth/ResetPassword`, and `Files/Open` (which needs a signed URL instead).
 - The response is always `RequestResponse`: `isDone`, `message`, `data`, `outId`, `totalCount`, `statusCode` (0 on success), and `errors` on invalid input only.
 - The language of messages follows the `Accept-Language` header (`ar-EG` or `en-US`).
 - Paging on lists: `pageNumber`, `pageSize`, `sortBy`, `sortType`.
@@ -320,6 +320,51 @@ The value object (`LookupVM`): `id` (int), `systemKey` (string or `null`), `name
 - Request: `id` (int, required), `isActive` (bool)
 - Response data: `null`; `message` "The value was deactivated." / "تم إيقاف القيمة." or "The value was activated." / "تم تفعيل القيمة." Sending the current state changes nothing
 - Errors: 400 `errors.id`; 403; 404; 409 "A system value cannot be deactivated." / "لا يمكن إيقاف قيمة من قيم النظام."
+- Status: Ready on `feature/hr-p1`
+
+## Files
+
+Every HR file is private. Endpoints that hold a file (documents, contracts, letters, request attachments, payslips, CVs) return its **stored name** only, such as `"3f2a9c0d4b5e4f6a8b7c6d5e4f3a2b1c.pdf"`, with the original name in a separate field of that endpoint. To show or download files, send their stored names to `SignUrls` and use the URLs it returns in `img src`, `a href`, or a download: they work without a token for 30 minutes. Sign again when a URL has expired (`Open` answers 401) or when the page is opened again; do not keep URLs.
+
+**Uploads** (the endpoints come with their parts): `multipart/form-data`, the file in its form field with the other fields beside it. Accepted files:
+
+| Kind | Extensions | Largest |
+|---|---|---|
+| Document | `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.jpg`, `.jpeg`, `.png` | 10 MB |
+| Image | `.jpg`, `.jpeg`, `.png`, `.webp` | 5 MB |
+
+A refused file answers 400 with the reason under the file's field name (`errors.file`), one of:
+- "The file is empty." / "الملف فارغ."
+- "The file name is longer than 255 characters." / "اسم الملف أطول من 255 حرفاً."
+- "This file type is not allowed for security reasons." / "نوع الملف غير مسموح لأسباب أمنية." (a script or page type anywhere in the name, such as `x.exe.pdf` or `x.svg`)
+- "This file extension is not allowed here." / "امتداد الملف غير مسموح هنا."
+- "The file is larger than the allowed size (10 MB)." / "حجم الملف أكبر من الحد المسموح (10 ميجابايت)." (the kind's limit)
+- "The file content does not match its extension." / "محتوى الملف لا يطابق امتداده." (a renamed file)
+
+A request larger than the largest file plus 1 MB cannot be read: 400 with `errors.body` "The request is larger than allowed. The largest file allowed is 10 MB." / "حجم الطلب أكبر من المسموح. أقصى حجم للملف 10 ميجابايت.". Check the size in the browser before uploading. The limits are the installation's settings; the numbers above are the defaults.
+
+### SignUrls
+- Verb / Route: `POST api/Files/SignUrls`
+- Permission: token; each file's own rule decides (a System Admin may open every file; anyone else only the files their screen shows them)
+- Request: `names` (array of stored names, required, 1 to 200, each up to 100 characters)
+- Response data: one entry per name, in the same order: `name` (as sent), `url` (the URL to use, or `null` when the file does not exist or the user may not open it: the two look the same on purpose), `expiresAt` (date and time with offset, or `null`); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.names` "This field is required." (no names) or "At most 200 files can be requested at once." / "يمكن طلب 200 ملف على الأكثر في المرة الواحدة."; 400 `errors["names[1]"]` "The value of this field is not valid." for an empty or too long name; 401
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "isDone": true, "message": "Request completed successfully.", "statusCode": 0, "outId": 0, "totalCount": null,
+  "data": [
+    { "name": "3f2a9c0d4b5e4f6a8b7c6d5e4f3a2b1c.pdf",
+      "url": "https://hr.example.com/api/Files/Open?name=3f2a9c0d4b5e4f6a8b7c6d5e4f3a2b1c.pdf&user=8d1e...&expires=1796601600&signature=Qm9...",
+      "expiresAt": "2026-12-07T10:30:00+00:00" },
+    { "name": "0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e.png", "url": null, "expiresAt": null } ] }
+```
+
+### Open
+- Verb / Route: `GET api/Files/Open?name=&user=&expires=&signature=` (the whole URL comes from `SignUrls`; never build it)
+- Permission: none (no token); the URL's signature
+- Response: the file itself (not the envelope), shown in the browser (`Content-Disposition: inline` with the original name; add the `download` attribute to a link to save it instead). Range requests are supported (large PDF files)
+- Errors (envelope): 401 "The file link has expired. Open the file from the page again." / "انتهت صلاحية رابط الملف. افتح الملف من الصفحة مرة أخرى." (sign again); 401 "The file link is not valid." / "رابط الملف غير صالح." (a changed URL, or the user was deactivated or their permissions changed since signing: sign again); 404 when the file was removed
 - Status: Ready on `feature/hr-p1`
 
 ## Health
