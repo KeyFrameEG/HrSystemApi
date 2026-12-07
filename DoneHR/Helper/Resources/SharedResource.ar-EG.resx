@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="InternalServerError" xml:space="preserve">
+    <value>حدث خطأ غير متوقع، حاول مرة أخرى لاحقاً.</value>
+  </data>
+  <data name="NotFoundEntity" xml:space="preserve">
+    <value>العنصر المطلوب غير موجود.</value>
+  </data>
+  <data name="InputValidationError" xml:space="preserve">
+    <value>البيانات المدخلة غير صحيحة.</value>
+  </data>
+  <data name="BusinessConflict" xml:space="preserve">
+    <value>لا يمكن تنفيذ هذا الإجراء.</value>
+  </data>
+  <data name="InvalidFieldValue" xml:space="preserve">
+    <value>قيمة هذا الحقل غير صحيحة.</value>
+  </data>
+  <data name="RequestBodyInvalid" xml:space="preserve">
+    <value>بيانات الطلب غير موجودة أو غير مقروءة.</value>
+  </data>
+  <data name="HealthOk" xml:space="preserve">
+    <value>الخدمة تعمل.</value>
+  </data>
+  <data name="NotAuthenticated" xml:space="preserve">
+    <value>يرجى تسجيل الدخول للمتابعة.</value>
+  </data>
+  <data name="WrongCredentials" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="AccountInactive" xml:space="preserve">
+    <value>هذا الحساب موقوف. تواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="AccountLocked" xml:space="preserve">
+    <value>تم قفل الحساب بعد محاولات دخول فاشلة متكررة. حاول مرة أخرى لاحقاً.</value>
+  </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="LoginSucceeded" xml:space="preserve">
+    <value>تم تسجيل الدخول بنجاح.</value>
+  </data>
+  <data name="TokenRefreshed" xml:space="preserve">
+    <value>تم تجديد الجلسة.</value>
+  </data>
+  <data name="LoggedOut" xml:space="preserve">
+    <value>تم تسجيل الخروج بنجاح.</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>تم تغيير كلمة المرور، وتم تسجيل الخروج من الأجهزة الأخرى.</value>
+  </data>
+  <data name="ResetLinkSent" xml:space="preserve">
+    <value>إذا كان البريد مسجلاً، فقد تم إرسال رابط إعادة تعيين كلمة المرور إليه.</value>
+  </data>
+  <data name="PasswordReset" xml:space="preserve">
+    <value>تم إعادة تعيين كلمة المرور. يرجى تسجيل الدخول بكلمة المرور الجديدة.</value>
+  </data>
+  <data name="ResetLinkInvalid" xml:space="preserve">
+    <value>رابط إعادة التعيين غير صالح أو انتهت صلاحيته.</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>هذا الحقل مطلوب.</value>
+  </data>
+  <data name="ResetPasswordEmailSubject" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="ResetPasswordEmailBody" xml:space="preserve">
+    <value>استخدم هذا الرابط لتعيين كلمة مرور جديدة: {0}. تنتهي صلاحية الرابط خلال {1} دقيقة. إذا لم تطلب ذلك فتجاهل هذه الرسالة.</value>
+  </data>
+  <data name="ConcurrencyFailure" xml:space="preserve">
+    <value>تم تعديل السجل من مستخدم آخر. أعد تحميله وحاول مرة أخرى.</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="InvalidUserName" xml:space="preserve">
+    <value>اسم المستخدم يقبل الحروف الإنجليزية والأرقام والرموز - . _ فقط.</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>البريد الإلكتروني غير صحيح.</value>
+  </data>
+  <data name="DuplicateUserName" xml:space="preserve">
+    <value>اسم المستخدم مستخدم من قبل.</value>
+  </data>
+  <data name="DuplicateEmail" xml:space="preserve">
+    <value>البريد الإلكتروني مستخدم من قبل.</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>يجب ألا تقل كلمة المرور عن {0} أحرف.</value>
+  </data>
+  <data name="PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على {0} أحرف مختلفة على الأقل.</value>
+  </data>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رمز واحد على الأقل (مثل ! @ #).</value>
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.</value>
+  </data>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف إنجليزي صغير واحد على الأقل.</value>
+  </data>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير واحد على الأقل.</value>
+  </data>
+  <data name="Forbidden" xml:space="preserve">
+    <value>ليس لديك صلاحية لتنفيذ هذا الإجراء.</value>
+  </data>
+  <data name="RequestSucceeded" xml:space="preserve">
+    <value>تمت العملية بنجاح.</value>
+  </data>
+  <data name="RoleAdded" xml:space="preserve">
+    <value>تمت إضافة الدور بنجاح.</value>
+  </data>
+  <data name="RoleEdited" xml:space="preserve">
+    <value>تم تعديل الدور بنجاح.</value>
+  </data>
+  <data name="RolePermissionsSaved" xml:space="preserve">
+    <value>تم حفظ صلاحيات الدور. يحتاج مستخدمو هذا الدور إلى تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="RoleDeleted" xml:space="preserve">
+    <value>تم حذف الدور بنجاح.</value>
+  </data>
+  <data name="RoleNameExists" xml:space="preserve">
+    <value>يوجد دور آخر بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="SystemRoleCannotBeDeleted" xml:space="preserve">
+    <value>لا يمكن حذف دور من أدوار النظام.</value>
+  </data>
+  <data name="RoleHasUsers" xml:space="preserve">
+    <value>لا يمكن حذف دور مسند لمستخدمين. أزل الدور من المستخدمين أولاً.</value>
+  </data>
+  <data name="SystemAdminPermissionsFixed" xml:space="preserve">
+    <value>دور مسؤول النظام يملك كل الصلاحيات دائماً، ولا يمكن تعديل صلاحياته.</value>
+  </data>
+  <data name="UnknownPermission" xml:space="preserve">
+    <value>توجد صلاحية غير معروفة.</value>
+  </data>
+  <data name="FieldGroupJob" xml:space="preserve">
+    <value>البيانات الوظيفية (الإدارة والوظيفة والمدير وتاريخ التعيين والحالة)</value>
+  </data>
+  <data name="FieldGroupJobWho" xml:space="preserve">
+    <value>حسب نطاق الرؤية: الموظف نفسه، ومديروه، ورئيس إدارته وقطاعه، ومن لديه صلاحية عرض كل الموظفين.</value>
+  </data>
+  <data name="FieldGroupIdentity" xml:space="preserve">
+    <value>أرقام الهوية والجواز</value>
+  </data>
+  <data name="FieldGroupIdentityWho" xml:space="preserve">
+    <value>الموظف نفسه، ومن لديه صلاحية عرض الهوية والجواز والبيانات البنكية. يُسجَّل كل عرض.</value>
+  </data>
+  <data name="FieldGroupBank" xml:space="preserve">
+    <value>البيانات البنكية</value>
+  </data>
+  <data name="FieldGroupBankWho" xml:space="preserve">
+    <value>الموظف نفسه، ومن لديه صلاحية عرض الهوية والجواز والبيانات البنكية أو عرض مسيرات الرواتب. يُسجَّل كل عرض.</value>
+  </data>
+  <data name="FieldGroupSalary" xml:space="preserve">
+    <value>حزمة الراتب ومبالغ القسيمة</value>
+  </data>
+  <data name="FieldGroupSalaryWho" xml:space="preserve">
+    <value>الموظف نفسه (قسيمته المنشورة فقط)، ومن لديه صلاحية عرض حزم الرواتب أو عرض مسيرات الرواتب. يُسجَّل كل عرض.</value>
+  </data>
+  <data name="FieldGroupCostRate" xml:space="preserve">
+    <value>تكلفة الساعة</value>
+  </data>
+  <data name="FieldGroupCostRateWho" xml:space="preserve">
+    <value>من لديه صلاحية عرض تكلفة الساعة. مدير المشروع يرى إجمالي تكلفة مشروعه فقط.</value>
+  </data>
+  <data name="FieldGroupMedical" xml:space="preserve">
+    <value>السبب الطبي ومرفقات الإجازة المرضية</value>
+  </data>
+  <data name="FieldGroupMedicalWho" xml:space="preserve">
+    <value>الموظف نفسه، ومن لديه صلاحية عرض كل الإجازات. المديرون والتقويم يرون نوع الإجازة فقط.</value>
+  </data>
+  <data name="FieldGroupInterviewFeedback" xml:space="preserve">
+    <value>تقييمات المقابلات</value>
+  </data>
+  <data name="FieldGroupInterviewFeedbackWho" xml:space="preserve">
+    <value>أعضاء لجنة المقابلة، ومن لديه صلاحية إدارة التوظيف.</value>
+  </data>
+  <data name="FieldGroupExitInterview" xml:space="preserve">
+    <value>ملاحظات مقابلة نهاية الخدمة</value>
+  </data>
+  <data name="FieldGroupExitInterviewWho" xml:space="preserve">
+    <value>من لديه صلاحية إدارة إنهاء الخدمة.</value>
+  </data>
+  <data name="UserAdded" xml:space="preserve">
+    <value>تمت إضافة المستخدم بنجاح.</value>
+  </data>
+  <data name="UserEdited" xml:space="preserve">
+    <value>تم تعديل المستخدم بنجاح.</value>
+  </data>
+  <data name="UserActivated" xml:space="preserve">
+    <value>تم تفعيل المستخدم ويمكنه تسجيل الدخول.</value>
+  </data>
+  <data name="UserDeactivated" xml:space="preserve">
+    <value>تم إيقاف المستخدم وتسجيل خروجه.</value>
+  </data>
+  <data name="UserRolesSaved" xml:space="preserve">
+    <value>تم حفظ أدوار المستخدم. يحتاج المستخدم إلى تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="EmployeeLinked" xml:space="preserve">
+    <value>تم ربط المستخدم بملف الموظف.</value>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>يوجد دور غير معروف.</value>
+  </data>
+  <data name="CannotDeactivateSelf" xml:space="preserve">
+    <value>لا يمكنك إيقاف حسابك.</value>
+  </data>
+  <data name="CannotRemoveOwnUsersManage" xml:space="preserve">
+    <value>لا يمكنك إزالة صلاحية إدارة المستخدمين من حسابك.</value>
+  </data>
+  <data name="LastSystemAdmin" xml:space="preserve">
+    <value>يجب أن يبقى في النظام مسؤول نظام واحد مفعّل على الأقل.</value>
+  </data>
+  <data name="LookupAdded" xml:space="preserve">
+    <value>تمت إضافة القيمة بنجاح.</value>
+  </data>
+  <data name="LookupEdited" xml:space="preserve">
+    <value>تم تعديل القيمة بنجاح.</value>
+  </data>
+  <data name="LookupActivated" xml:space="preserve">
+    <value>تم تفعيل القيمة.</value>
+  </data>
+  <data name="LookupDeactivated" xml:space="preserve">
+    <value>تم إيقاف القيمة.</value>
+  </data>
+  <data name="LookupNameExists" xml:space="preserve">
+    <value>توجد قيمة أخرى في هذه القائمة بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="LookupCategoryFixed" xml:space="preserve">
+    <value>قيم هذه القائمة ثابتة ولا يمكن إضافة قيم جديدة إليها.</value>
+  </data>
+  <data name="SystemLookupCannotBeDeactivated" xml:space="preserve">
+    <value>لا يمكن إيقاف قيمة من قيم النظام.</value>
+  </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>الملف فارغ.</value>
+  </data>
+  <data name="FileNameTooLong" xml:space="preserve">
+    <value>اسم الملف أطول من 255 حرفاً.</value>
+  </data>
+  <data name="FileTypeDangerous" xml:space="preserve">
+    <value>نوع الملف غير مسموح لأسباب أمنية.</value>
+  </data>
+  <data name="FileTypeNotAllowed" xml:space="preserve">
+    <value>امتداد الملف غير مسموح هنا.</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>حجم الملف أكبر من الحد المسموح ({0} ميجابايت).</value>
+  </data>
+  <data name="FileContentMismatch" xml:space="preserve">
+    <value>محتوى الملف لا يطابق امتداده.</value>
+  </data>
+  <data name="TooManyFileNames" xml:space="preserve">
+    <value>يمكن طلب {0} ملف على الأكثر في المرة الواحدة.</value>
+  </data>
+  <data name="FileLinkInvalid" xml:space="preserve">
+    <value>رابط الملف غير صالح.</value>
+  </data>
+  <data name="FileLinkExpired" xml:space="preserve">
+    <value>انتهت صلاحية رابط الملف. افتح الملف من الصفحة مرة أخرى.</value>
+  </data>
+  <data name="RequestTooLarge" xml:space="preserve">
+    <value>حجم الطلب أكبر من المسموح. أقصى حجم للملف {0} ميجابايت.</value>
+  </data>
+  <data name="NotificationsMarkedRead" xml:space="preserve">
+    <value>تم تعليم الإشعارات كمقروءة.</value>
+  </data>
+  <data name="NotificationSettingsSaved" xml:space="preserve">
+    <value>تم حفظ إعدادات الإشعارات.</value>
+  </data>
+  <data name="NotificationGroupMandatory" xml:space="preserve">
+    <value>هذا النوع من الإشعارات إلزامي ولا يمكن إيقافه.</value>
+  </data>
+  <data name="NotificationGroup_AwaitingDecision" xml:space="preserve">
+    <value>طلب ينتظر قرارك</value>
+  </data>
+  <data name="NotificationGroup_RequestDecision" xml:space="preserve">
+    <value>قرار على طلبك (اعتماد أو رفض أو إعادة للتعديل)</value>
+  </data>
+  <data name="NotificationGroup_EscalationAndDelegation" xml:space="preserve">
+    <value>تصعيد أو تفويض موافقة</value>
+  </data>
+  <data name="NotificationGroup_Expiry" xml:space="preserve">
+    <value>اقتراب انتهاء وثيقة أو عقد أو فترة تجربة</value>
+  </data>
+  <data name="NotificationGroup_Payslip" xml:space="preserve">
+    <value>نشر قسيمة الراتب</value>
+  </data>
+  <data name="NotificationGroup_Appraisal" xml:space="preserve">
+    <value>إسناد تقييم أو اقتراب موعد خطوة فيه</value>
+  </data>
+  <data name="NotificationGroup_ChecklistItem" xml:space="preserve">
+    <value>بند تجهيز أو إخلاء مسند لك</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>تم حفظ الإعدادات.</value>
+  </data>
+  <data name="SettingsNoChanges" xml:space="preserve">
+    <value>لا توجد تغييرات لحفظها.</value>
+  </data>
+  <data name="SettingReadOnly" xml:space="preserve">
+    <value>لا يمكن تغيير هذا الإعداد بعد إعداد النظام.</value>
+  </data>
+  <data name="SettingEffectiveFromPast" xml:space="preserve">
+    <value>تاريخ بدء السريان لا يمكن أن يكون قبل اليوم.</value>
+  </data>
+  <data name="Setting_General.Country" xml:space="preserve">
+    <value>دولة الشركة</value>
+  </data>
+  <data name="Setting_General.Currency" xml:space="preserve">
+    <value>العملة</value>
+  </data>
+  <data name="Setting_General.WeeklyOffDays" xml:space="preserve">
+    <value>أيام الراحة الأسبوعية</value>
+  </data>
+  <data name="Setting_General.DefaultLanguage" xml:space="preserve">
+    <value>اللغة الافتراضية</value>
+  </data>
+  <data name="Setting_General.ShowHijriDates" xml:space="preserve">
+    <value>عرض التاريخ الهجري</value>
+  </data>
+  <data name="Setting_General.EmployeeCodePattern" xml:space="preserve">
+    <value>نمط رقم الموظف</value>
+  </data>
+  <data name="Setting_Leave.TaskCoverage" xml:space="preserve">
+    <value>تغطية المهام عند الإجازة</value>
+  </data>
+  <data name="Setting_Alerts.DocumentExpiryDays" xml:space="preserve">
+    <value>التنبيه قبل انتهاء الوثيقة (أيام)</value>
+  </data>
+  <data name="Setting_Alerts.ContractExpiryDays" xml:space="preserve">
+    <value>التنبيه قبل انتهاء العقد (أيام)</value>
+  </data>
+  <data name="Setting_Alerts.ProbationEndDays" xml:space="preserve">
+    <value>التنبيه قبل نهاية فترة التجربة (أيام)</value>
+  </data>
+  <data name="Setting_Alerts.MandatoryNotificationGroups" xml:space="preserve">
+    <value>إشعارات إلزامية لا يمكن إيقافها</value>
+  </data>
+  <data name="Setting_Retention.YearsAfterLeaving" xml:space="preserve">
+    <value>مدة الاحتفاظ بالبيانات بعد ترك العمل (سنوات)</value>
+  </data>
+  <data name="Setting_Retention.Action" xml:space="preserve">
+    <value>الإجراء بعد انتهاء مدة الاحتفاظ</value>
+  </data>
+  <data name="Feature_Organization" xml:space="preserve">
+    <value>الهيكل التنظيمي</value>
+  </data>
+  <data name="Feature_Employees" xml:space="preserve">
+    <value>الموظفون</value>
+  </data>
+  <data name="Feature_Requests" xml:space="preserve">
+    <value>الطلبات والموافقات</value>
+  </data>
+  <data name="Feature_Leave" xml:space="preserve">
+    <value>الإجازات</value>
+  </data>
+  <data name="Feature_Offboarding" xml:space="preserve">
+    <value>إنهاء الخدمة</value>
+  </data>
+  <data name="Feature_Dashboard" xml:space="preserve">
+    <value>لوحة الموارد البشرية والتقارير</value>
+  </data>
+  <data name="Feature_Attendance" xml:space="preserve">
+    <value>الحضور والورديات</value>
+  </data>
+  <data name="Feature_Timesheets" xml:space="preserve">
+    <value>سجلات الوقت</value>
+  </data>
+  <data name="Feature_PayrollSetup" xml:space="preserve">
+    <value>إعداد الرواتب</value>
+  </data>
+  <data name="Feature_Payroll" xml:space="preserve">
+    <value>مسيرات الرواتب</value>
+  </data>
+  <data name="Feature_Performance" xml:space="preserve">
+    <value>الأداء</value>
+  </data>
+  <data name="Feature_Recruitment" xml:space="preserve">
+    <value>التوظيف</value>
+  </data>
+  <data name="Feature_SmartReports" xml:space="preserve">
+    <value>التقارير والاستعلام الذكي</value>
+  </data>
+  <data name="Feature_DoneIntegration" xml:space="preserve">
+    <value>الربط مع Done</value>
+  </data>
+  <data name="SettingOption_EG" xml:space="preserve">
+    <value>مصر</value>
+  </data>
+  <data name="SettingOption_SA" xml:space="preserve">
+    <value>السعودية</value>
+  </data>
+  <data name="SettingOption_Saturday" xml:space="preserve">
+    <value>السبت</value>
+  </data>
+  <data name="SettingOption_Sunday" xml:space="preserve">
+    <value>الأحد</value>
+  </data>
+  <data name="SettingOption_Monday" xml:space="preserve">
+    <value>الاثنين</value>
+  </data>
+  <data name="SettingOption_Tuesday" xml:space="preserve">
+    <value>الثلاثاء</value>
+  </data>
+  <data name="SettingOption_Wednesday" xml:space="preserve">
+    <value>الأربعاء</value>
+  </data>
+  <data name="SettingOption_Thursday" xml:space="preserve">
+    <value>الخميس</value>
+  </data>
+  <data name="SettingOption_Friday" xml:space="preserve">
+    <value>الجمعة</value>
+  </data>
+  <data name="SettingOption_ar" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="SettingOption_en" xml:space="preserve">
+    <value>الإنجليزية</value>
+  </data>
+  <data name="SettingOption_WarnOnly" xml:space="preserve">
+    <value>تنبيه فقط</value>
+  </data>
+  <data name="SettingOption_ReasonRequired" xml:space="preserve">
+    <value>الاعتماد مع تسجيل سبب</value>
+  </data>
+  <data name="SettingOption_OwnerRequired" xml:space="preserve">
+    <value>إلزامي: كل مهمة تحتاج مسؤولاً جديداً</value>
+  </data>
+  <data name="SettingOption_Archive" xml:space="preserve">
+    <value>أرشفة</value>
+  </data>
+  <data name="SettingOption_Anonymize" xml:space="preserve">
+    <value>إخفاء الهوية</value>
+  </data>
+</root>

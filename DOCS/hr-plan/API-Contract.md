@@ -4,17 +4,40 @@ This is the reference the frontend developer integrates against. Every endpoint 
 
 ## General rules
 
-- Every URL is under `api/{Controller}/{Action}`, and every one needs a token except `Auth/Login`, `Auth/RefreshToken`, `Auth/ForgotPassword`, and `Auth/ResetPassword`.
-- The response is always `RequestResponse`: `isDone`, `message`, `data`, `outId`, `totalCount`.
+- Every URL is under `api/{Controller}/{Action}`, and every one needs a token except `Auth/Login`, `Auth/RefreshToken`, `Auth/ForgotPassword`, `Auth/ResetPassword`, and `Files/Open` (which needs a signed URL instead).
+- The response is always `RequestResponse`: `isDone`, `message`, `data`, `outId`, `totalCount`, `statusCode` (0 on success), and `errors` on invalid input only.
 - The language of messages follows the `Accept-Language` header (`ar-EG` or `en-US`).
 - Paging on lists: `pageNumber`, `pageSize`, `sortBy`, `sortType`.
 - **403:** the user does not have the action's permission. The body is always the same, whether a policy or a rule inside the endpoint refused.
 - **404 / NotFound:** the record does not exist, or is outside the user's scope. Both get the same response on purpose.
+- **Phases switched off:** every endpoint of a phase the installation switched off answers 404, as if it did not exist. Build the menu from `Settings/GetEnabledFeatures`.
 - **401:** no token, an expired token, or the session was ended after the user's roles or permissions changed.
 - **Sensitive fields** (`00-General-Plan.md` section 4.5) are left out of the response for users without the permission. The frontend shows the field only when it is present.
 - **Files** are returned as names; the signed URL for display comes from `POST Files/SignUrls`.
 - **Money** is always returned with its currency code, and totals of different currencies are returned separately.
 - **Dates** are `yyyy-MM-dd`; attendance times are returned with their time zone offset.
+
+## Refused requests
+
+Every refusal returns the same envelope with `isDone: false` and a localized `message`. `statusCode` says which case it is:
+
+| HTTP | `statusCode` | Case | Extra |
+|---|---|---|---|
+| 400 | 3 | Invalid input (validation, or a body that cannot be read) | `errors`: an object with one entry per field (camelCase), each an array of messages |
+| 401 | 5 | Not signed in: no token, an expired or ended session, or a refused login | `message` says why on the `Auth` endpoints; "Please log in to continue." elsewhere |
+| 403 | 6 | Signed in, but without the permission the action needs | Always the same body: "You do not have permission to perform this action." / "ليس لديك صلاحية لتنفيذ هذا الإجراء." |
+| 404 | 2 | The record does not exist or is outside the user's scope | - |
+| 409 | 4 | A business rule refused the action | `message` names the rule |
+| 500 | 1 | Unexpected error | General message only; the detail is in the server log |
+
+`errors` is left out of the response when there are none. A value of the wrong type (in the body or the query) gives the field "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة."; nested fields are named with dots (`address.floor`). A missing or unreadable body gives the key `body`. Example of a 400 from a validation rule:
+
+```json
+{ "isDone": false, "message": "The submitted data is not valid.", "data": null, "outId": 0, "totalCount": null, "statusCode": 3,
+  "errors": { "fullName": ["'Full Name' must not be empty."] } }
+```
+
+`Accept-Language`: any `en` value (`en`, `en-US`, `en-GB`) gives English and any `ar` value gives Arabic, in the header's order; with no header or another language the answer is Arabic.
 
 ## Endpoint format
 
@@ -31,3 +54,457 @@ This is the reference the frontend developer integrates against. Every endpoint 
 ## Endpoints
 
 (Added here with each part.)
+
+## Auth
+
+**Tokens.** Send the access token as `Authorization: Bearer <accessToken>`. It lasts 30 minutes; before it ends (or on a 401 from another endpoint), call `RefreshToken` once, then retry. The refresh token lasts 7 days from the last refresh and changes on every refresh: always keep the newest one. Send one refresh at a time (share it between browser tabs): a refresh token that was already used, sent again, ends the session and the user must log in. When `RefreshToken` answers 401, go to the login page. The session also ends, with 401 on the next request, when the user's roles or permissions change, the user is deactivated, or the password changes or is reset.
+
+The access token is a JWT with these claims: `sub` (user id), `role` (one per role), `perm` (one per permission), `sid` (session id), `ss` (internal). Times in responses are UTC.
+
+`AuthResult` (the `data` of `Login`, `RefreshToken`, and `ChangePassword`):
+
+```json
+{ "accessToken": "...", "accessTokenExpiresAt": "2026-12-06T15:00:00Z",
+  "refreshToken": "...", "refreshTokenExpiresAt": "2026-12-13T14:30:00Z",
+  "user": { "id": "3f2a...-...", "userName": "admin", "email": "admin@...", "nameAr": "مسؤول النظام", "nameEn": "System Admin",
+            "preferredLanguage": "ar", "employeeId": null, "roles": ["SystemAdmin"], "permissions": [] } }
+```
+
+### Login
+- Verb / Route: `POST api/Auth/Login`
+- Permission: none (no token)
+- Request: `login` (string, required: user name or email), `password` (string, required)
+- Response data: `AuthResult`; `message` "Logged in successfully." / "تم تسجيل الدخول بنجاح."
+- Errors: 400 with `errors.login` / `errors.password` "This field is required." when empty. 401 with one of: "The user name or password is incorrect." (unknown user and wrong password get the same message on purpose), "This account is deactivated. Contact the system administrator.", "This account is locked after repeated failed attempts. Try again later." (5 wrong passwords lock the account for 15 minutes)
+- Status: Ready on `feature/hr-p1`
+
+### RefreshToken
+- Verb / Route: `POST api/Auth/RefreshToken`
+- Permission: none (no token)
+- Request: `refreshToken` (string, required)
+- Response data: `AuthResult` with a new access token and a new refresh token; `message` "The session was renewed." / "تم تجديد الجلسة."
+- Errors: 400 when empty. 401 "Your session has ended. Please log in again." when the token is unknown, expired, already used, logged out, or ended by a change of access
+- Status: Ready on `feature/hr-p1`
+
+### Logout
+- Verb / Route: `POST api/Auth/Logout`
+- Permission: token
+- Request: no body
+- Response data: `null`; `message` "Logged out successfully." / "تم تسجيل الخروج بنجاح." Ends this session only: its access token and refresh token stop working; other devices stay signed in
+- Errors: 401 without a valid token
+- Status: Ready on `feature/hr-p1`
+
+### ChangePassword
+- Verb / Route: `POST api/Auth/ChangePassword`
+- Permission: token
+- Request: `currentPassword` (string, required), `newPassword` (string, required)
+- Response data: `AuthResult` for this device (replace the stored tokens); every other session of the user ends. `message` "The password was changed. Other devices were logged out."
+- Errors: 400 with `errors.currentPassword` "The password is incorrect.", or `errors.newPassword` with one message per broken rule (at least 8 characters, a digit, a lower-case and an upper-case letter, a symbol). 401 without a valid token
+- Status: Ready on `feature/hr-p1`
+
+### ForgotPassword
+- Verb / Route: `POST api/Auth/ForgotPassword`
+- Permission: none (no token)
+- Request: `email` (string, required, email format)
+- Response data: `null`; always the same `message` "If the email is registered, a link to reset the password has been sent to it.", whether the email exists or not. The email holds a link to the frontend page `<ResetPasswordUrl>?email=...&token=...`, valid for 30 minutes (until the SMTP settings exist, no email is actually sent)
+- Errors: 400 when the email is empty or not an email
+- Status: Ready on `feature/hr-p1`
+
+### ResetPassword
+- Verb / Route: `POST api/Auth/ResetPassword`
+- Permission: none (no token)
+- Request: `email` (string, required), `token` (string, required: both as they came in the link), `newPassword` (string, required)
+- Response data: `null`; `message` "The password was reset. Please log in with the new password." Every session of the user ends and a lockout is cleared
+- Errors: 400 with `errors.token` "The reset link is invalid or has expired." (also for a link already used), or `errors.newPassword` with the password rules
+- Status: Ready on `feature/hr-p1`
+
+## Roles
+
+Every `Roles` endpoint needs the `HrRoles.Manage` permission (403 without it). The user's permissions are the `permissions` of the login answer (`AuthResult.user.permissions`) and the `perm` claims of the token: show a page or a button only when its permission is there. A change of a role's permissions ends the sessions of the role's users (401 on their next request, then a new login).
+
+### GetRoles
+- Verb / Route: `GET api/Roles/GetRoles`
+- Permission: `HrRoles.Manage`
+- Request: -
+- Response data: array of roles, system roles first: `id` (string), `nameAr`, `nameEn`, `isSystem` (bool: cannot be deleted), `systemKey` (`SystemAdmin`, `HrManager`, `HrSpecialist`, `PayrollOfficer`, `FinanceApprover`, `Employee`, or `null` for a role made on screen), `usersCount` (int), `permissions` (array of permission keys). `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 401, 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "id": "7b1e...", "nameAr": "مسؤول الرواتب", "nameEn": "Payroll Officer", "isSystem": true, "systemKey": "PayrollOfficer",
+  "usersCount": 0, "permissions": ["HrEmployee.List", "HrPayroll.View", "..."] }
+```
+
+The `SystemAdmin` role always has every permission and its list cannot be changed: show it read only ("all permissions").
+
+### GetPermissions
+- Verb / Route: `GET api/Roles/GetPermissions`
+- Permission: `HrRoles.Manage`
+- Request: -
+- Response data: array of groups in screen order: `key`, `nameAr`, `nameEn`, `permissions` (array of `key`, `nameAr`, `nameEn`). 14 groups and 54 permissions today; show the name in the user's language and send the `key`
+- Errors: 401, 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "key": "Administration", "nameAr": "الإدارة والصلاحيات", "nameEn": "Administration",
+  "permissions": [ { "key": "HrUsers.Manage", "nameAr": "إدارة المستخدمين", "nameEn": "Manage users" } ] }
+```
+
+### AddRole
+- Verb / Route: `POST api/Roles/AddRole`
+- Permission: `HrRoles.Manage`
+- Request: `nameAr` (string, required, up to 200), `nameEn` (string, required, up to 200), `permissions` (array of permission keys, optional: the new role gets only these; empty or missing gives none)
+- Response data: the new role's `id` (string); `message` "The role was added successfully." / "تمت إضافة الدور بنجاح."
+- Errors: 400 `errors.nameAr` / `errors.nameEn` "This field is required." (or "The value of this field is not valid." when longer than 200); 400 `errors.permissions` "One or more permissions are not known." for a key that does not exist (`errors.permissions[0]` for an empty key); 409 "Another role already has this Arabic or English name."
+- Status: Ready on `feature/hr-p1`
+
+### EditRole
+- Verb / Route: `POST api/Roles/EditRole`
+- Permission: `HrRoles.Manage`
+- Request: `id` (string, required), `nameAr` (string, required, up to 200), `nameEn` (string, required, up to 200). System roles can be renamed too; their `systemKey` does not change
+- Response data: `null`; `message` "The role was updated successfully." / "تم تعديل الدور بنجاح."
+- Errors: 400 as in `AddRole`; 404 when the role does not exist; 409 "Another role already has this Arabic or English name."; 409 "The record was changed by someone else. Reload it and try again." when someone saved the role at the same moment
+- Status: Ready on `feature/hr-p1`
+
+### SetRolePermissions
+- Verb / Route: `POST api/Roles/SetRolePermissions`
+- Permission: `HrRoles.Manage`
+- Request: `roleId` (string, required), `permissions` (array of permission keys: the full list after the change; an empty array removes all)
+- Response data: `null`; `message` "The role's permissions were saved. The users of this role need to log in again." The users of the role are signed out (401 on their next request); sending the same list again changes nothing and signs nobody out
+- Errors: 400 `errors.permissions` for an unknown key; 404 when the role does not exist; 409 "The System Admin role always has every permission; its permissions cannot be changed."; 409 "You cannot remove your own permission to manage users." when the role loses `HrUsers.Manage` and it is the only one of the signed-in user's roles that gives it; 409 on a save at the same moment (as in `EditRole`)
+- Status: Ready on `feature/hr-p1`
+
+### DeleteRole
+- Verb / Route: `POST api/Roles/DeleteRole`
+- Permission: `HrRoles.Manage`
+- Request: `id` (string, required)
+- Response data: `null`; `message` "The role was deleted successfully." / "تم حذف الدور بنجاح."
+- Errors: 400 `errors.id` when empty; 404 when the role does not exist; 409 "A system role cannot be deleted."; 409 "A role assigned to users cannot be deleted. Remove it from the users first." (use `usersCount` to disable the button)
+- Status: Ready on `feature/hr-p1`
+
+### GetFieldAccessMatrix
+- Verb / Route: `GET api/Roles/GetFieldAccessMatrix`
+- Permission: `HrRoles.Manage`
+- Request: -
+- Response data: the rows of the read-only "who sees what" tab (plan section 4.5), in the request language: `key` (`Job`, `Identity`, `Bank`, `Salary`, `CostRate`, `Medical`, `InterviewFeedback`, `ExitInterview`), `name`, `whoSees` (text), `permissions` (the keys that open this field group), `viewIsLogged` (bool: each view is recorded)
+- Errors: 401, 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "key": "Identity", "name": "Identity and passport numbers",
+  "whoSees": "The employee, and holders of View identity, passport, and bank data. Every view is logged.",
+  "permissions": ["HrEmployee.ViewSensitive"], "viewIsLogged": true }
+```
+
+## Users
+
+Every `Users` endpoint needs the `HrUsers.Manage` permission (403 without it). Users are never deleted, only deactivated. Rules for everyone, System Admin included: nobody deactivates themself or takes `HrUsers.Manage` away from themself, and the system always keeps one active System Admin. Only a System Admin gives or takes the `SystemAdmin` role or changes a user who holds it: anyone else gets 403 (use the `systemKey` of `roles` to disable those buttons).
+
+The user object (`UserVM`), in `GetUsers` and `GetUserById`: `id` (string), `userName`, `email`, `nameAr`, `nameEn`, `preferredLanguage` (`ar` / `en`), `isActive`, `isLockedOut` (too many wrong passwords; ends by itself or with a password reset), `createdAt` (UTC, without an offset), `employeeId` (int or `null`: no employee file, an HR-only user), `employeeCode` (`null` until the employee files part), `doneLink` (`null` until the Done integration: show "after integration"), `roles` (array of `id`, `nameAr`, `nameEn`, `systemKey`, system roles first).
+
+```json
+{ "id": "3f2a...", "userName": "sara.hr", "email": "sara@company.com", "nameAr": "سارة", "nameEn": "Sara",
+  "preferredLanguage": "ar", "isActive": true, "isLockedOut": false, "createdAt": "2026-12-07T09:12:44.513",
+  "employeeId": null, "employeeCode": null, "doneLink": null,
+  "roles": [ { "id": "7b1e...", "nameAr": "أخصائي الموارد البشرية", "nameEn": "HR Specialist", "systemKey": "HrSpecialist" } ] }
+```
+
+### GetUsers
+- Verb / Route: `POST api/Users/GetUsers`
+- Permission: `HrUsers.Manage`
+- Request: all optional: `search` (in user name, email, Arabic and English name), `roleId`, `isActive` (bool), `hasEmployee` (bool: linked to an employee file or not), `pageNumber` (from 1, default 1), `pageSize` (1 to 100, default 10), `sortBy` (`userName`, `email`, `nameAr`, `nameEn`, `createdAt`; default newest first), `sortType` (`asc` / `desc`)
+- Response data: array of `UserVM`; `totalCount` is the count of all matches (for the pager)
+- Errors: 400 `errors.pageNumber` / `errors.pageSize` / `errors.sortType` / `errors.sortBy` "The value of this field is not valid."
+- Status: Ready on `feature/hr-p1`
+
+### GetUserById
+- Verb / Route: `GET api/Users/GetUserById?id={id}`
+- Permission: `HrUsers.Manage`
+- Request: `id` (string, query)
+- Response data: `UserVM`
+- Errors: 404 when the user does not exist
+- Status: Ready on `feature/hr-p1`
+
+### AddUser
+- Verb / Route: `POST api/Users/AddUser`
+- Permission: `HrUsers.Manage`
+- Request: `userName` (string, required, up to 100: English letters, digits, `-` `.` `_`; it is the login and cannot change later), `email` (string, required, up to 256, unique: the user can log in with it too), `nameAr`, `nameEn` (string, required, up to 200), `password` (string, required: at least 8 characters with upper case, lower case, a digit, and a symbol; the admin gives it to the user, who changes it after logging in), `preferredLanguage` (`ar` or `en`, default `ar`), `roleIds` (array of role ids, optional: empty gives none)
+- Response data: the new user's `id` (string); `message` "The user was added successfully." / "تمت إضافة المستخدم بنجاح."
+- Errors: 400 per field "This field is required."; 400 `errors.userName` "The user name may contain only English letters, digits, and the characters - . _"; 400 `errors.email` "The email is not valid."; 400 `errors.password` with each password rule not met; 400 `errors.preferredLanguage`; 400 `errors.roleIds` "One or more roles are not known." (`errors.roleIds[0]` for an empty id); 403 when `roleIds` has the System Admin role and the caller is not a System Admin; 409 "This user name is already used."; 409 "This email is already used."
+- Status: Ready on `feature/hr-p1`
+
+### EditUser
+- Verb / Route: `POST api/Users/EditUser`
+- Permission: `HrUsers.Manage`
+- Request: `id` (string, required), `email`, `nameAr`, `nameEn`, `preferredLanguage` (as in `AddUser`). The user name and the password are not changed here; the user changes the password from `Auth/ChangePassword` or `Auth/ForgotPassword`
+- Response data: `null`; `message` "The user was updated successfully." / "تم تعديل المستخدم بنجاح." The user stays signed in
+- Errors: 400 as in `AddUser`; 403 when the user is a System Admin and the caller is not; 404; 409 "This email is already used."; 409 "The record was changed by someone else. Reload it and try again."
+- Status: Ready on `feature/hr-p1`
+
+### SetActive
+- Verb / Route: `POST api/Users/SetActive`
+- Permission: `HrUsers.Manage`
+- Request: `id` (string, required), `isActive` (bool)
+- Response data: `null`; `message` "The user was deactivated and signed out." / "تم إيقاف المستخدم وتسجيل خروجه." or "The user was activated and can log in." / "تم تفعيل المستخدم ويمكنه تسجيل الدخول." A deactivated user is signed out at once (401 on the next request) and the login answers "This account is deactivated. Contact the system administrator." Sending the current state changes nothing
+- Errors: 400 `errors.id`; 403 when the user is a System Admin and the caller is not; 404; 409 "You cannot deactivate your own account."; 409 "The system must keep at least one active System Admin."
+- Status: Ready on `feature/hr-p1`
+
+### SetRoles
+- Verb / Route: `POST api/Users/SetRoles`
+- Permission: `HrUsers.Manage`
+- Request: `userId` (string, required), `roleIds` (array: the full list after the change; empty removes all)
+- Response data: `null`; `message` "The user's roles were saved. The user needs to log in again." / "تم حفظ أدوار المستخدم. يحتاج المستخدم إلى تسجيل الدخول مرة أخرى." The user is signed out (401 on the next request; that includes the caller when they change their own roles). The same list again changes nothing and signs nobody out
+- Errors: 400 `errors.roleIds` "One or more roles are not known."; 403 when the change gives or takes the System Admin role, or the user is a System Admin, and the caller is not a System Admin; 404; 409 "You cannot remove your own permission to manage users."; 409 "The system must keep at least one active System Admin."; 409 on a save at the same moment
+- Status: Ready on `feature/hr-p1`
+
+### LinkEmployee
+- Verb / Route: `POST api/Users/LinkEmployee`
+- Permission: `HrUsers.Manage`
+- Request: `userId` (string, required), `employeeId` (int, required, above 0)
+- Response data: `null`; `message` "The user was linked to the employee file." / "تم ربط المستخدم بملف الموظف."
+- Errors: 400 `errors.employeeId`; 403 when the user is a System Admin and the caller is not; 404 when the user or the employee does not exist. Employee files come with the employee part (P3-A1): until then the answer is always 404
+- Status: Ready on `feature/hr-p1` (works from P3-A1)
+
+## Lookups
+
+Reference lists for the dropdowns of every screen, and the lookups tab of the HR settings (ش26). Every list has a key (`category`), and every value has an `id`. A **system value** has a `systemKey` such as `DocumentType.Passport`: the system's rules depend on it, so it cannot be deactivated and its key never changes (its names and order can). Other values have `systemKey: null`: values the list started with, or values HR added. Values are never deleted, only deactivated: a deactivated value leaves the dropdowns, and records that already hold it still show its name. Save the value's `id` in other records, never its name.
+
+Lists (`category`): `Nationality`, `Gender`, `MaritalStatus`, `Religion`, `Bank` (empty until the country settings fill it), `DocumentType`, `EducationLevel`, `Relationship`, `AssetType`, `TerminationReason`, `ContractType`, `EmploymentType`, `HrRequestCategory`. `Gender`, `MaritalStatus` and `HrRequestCategory` are fixed: no value can be added to them (`allowsCustomValues: false`, hide the add button).
+
+The value object (`LookupVM`): `id` (int), `systemKey` (string or `null`), `name` (in the request language: use it in dropdowns), `nameAr`, `nameEn` (for the edit form), `isSystem` (bool: disable the deactivate button), `isActive`, `sortOrder` (int, from 1). Values come sorted by `sortOrder`.
+
+```json
+{ "id": 52, "systemKey": "DocumentType.Passport", "name": "Passport", "nameAr": "جواز السفر", "nameEn": "Passport",
+  "isSystem": true, "isActive": true, "sortOrder": 2 }
+```
+
+### GetLookups
+- Verb / Route: `GET api/Lookups/GetLookups?category={category}&includeInactive={bool}`
+- Permission: token only (any signed-in user)
+- Request: `category` (string, query, required: one of the lists above), `includeInactive` (bool, query, optional, default `false`: `true` for the settings tab)
+- Response data: array of `LookupVM`; `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.category` "This field is required."; 400 `errors.includeInactive` for a value that is not `true` or `false`; 401; 404 when the list does not exist
+- Status: Ready on `feature/hr-p1`
+
+### GetCategories
+- Verb / Route: `GET api/Lookups/GetCategories`
+- Permission: `HrSettings.Manage`
+- Request: -
+- Response data: array of the lists in screen order: `key` (the `category` of the other endpoints), `name` (request language), `nameAr`, `nameEn`, `allowsCustomValues` (bool), `valuesCount` (all values), `activeValuesCount`
+- Errors: 401, 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "key": "Nationality", "name": "الجنسية", "nameAr": "الجنسية", "nameEn": "Nationality", "allowsCustomValues": true,
+  "valuesCount": 42, "activeValuesCount": 42 }
+```
+
+### AddLookup
+- Verb / Route: `POST api/Lookups/AddLookup`
+- Permission: `HrSettings.Manage`
+- Request: `category` (string, required), `nameAr`, `nameEn` (string, required, up to 200, unique in the list). The value is added active, at the end of the list
+- Response data: `null`; the new value's id in `outId`; `message` "The value was added successfully." / "تمت إضافة القيمة بنجاح."
+- Errors: 400 per field "This field is required."; 400 "The value of this field is not valid." for a name over 200 characters; 403; 404 when the list does not exist; 409 "This list has fixed values; new values cannot be added to it." / "قيم هذه القائمة ثابتة ولا يمكن إضافة قيم جديدة إليها."; 409 "Another value in this list already has this Arabic or English name." / "توجد قيمة أخرى في هذه القائمة بنفس الاسم العربي أو الإنجليزي." (a deactivated value counts: activate it instead)
+- Status: Ready on `feature/hr-p1`
+
+### EditLookup
+- Verb / Route: `POST api/Lookups/EditLookup`
+- Permission: `HrSettings.Manage`
+- Request: `id` (int, required), `nameAr`, `nameEn` (as in `AddLookup`), `sortOrder` (int, required, from 1). Works on system values too: their `systemKey` stays
+- Response data: `null`; `message` "The value was edited successfully." / "تم تعديل القيمة بنجاح."
+- Errors: 400 `errors.id`, `errors.nameAr`, `errors.nameEn`, `errors.sortOrder`; 403; 404; 409 "Another value in this list already has this Arabic or English name."
+- Status: Ready on `feature/hr-p1`
+
+### SetActive
+- Verb / Route: `POST api/Lookups/SetActive`
+- Permission: `HrSettings.Manage`
+- Request: `id` (int, required), `isActive` (bool)
+- Response data: `null`; `message` "The value was deactivated." / "تم إيقاف القيمة." or "The value was activated." / "تم تفعيل القيمة." Sending the current state changes nothing
+- Errors: 400 `errors.id`; 403; 404; 409 "A system value cannot be deactivated." / "لا يمكن إيقاف قيمة من قيم النظام."
+- Status: Ready on `feature/hr-p1`
+
+## Files
+
+Every HR file is private. Endpoints that hold a file (documents, contracts, letters, request attachments, payslips, CVs) return its **stored name** only, such as `"3f2a9c0d4b5e4f6a8b7c6d5e4f3a2b1c.pdf"`, with the original name in a separate field of that endpoint. To show or download files, send their stored names to `SignUrls` and use the URLs it returns in `img src`, `a href`, or a download: they work without a token for 30 minutes. Sign again when a URL has expired (`Open` answers 401) or when the page is opened again; do not keep URLs.
+
+**Uploads** (the endpoints come with their parts): `multipart/form-data`, the file in its form field with the other fields beside it. Accepted files:
+
+| Kind | Extensions | Largest |
+|---|---|---|
+| Document | `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.jpg`, `.jpeg`, `.png` | 10 MB |
+| Image | `.jpg`, `.jpeg`, `.png`, `.webp` | 5 MB |
+
+A refused file answers 400 with the reason under the file's field name (`errors.file`), one of:
+- "The file is empty." / "الملف فارغ."
+- "The file name is longer than 255 characters." / "اسم الملف أطول من 255 حرفاً."
+- "This file type is not allowed for security reasons." / "نوع الملف غير مسموح لأسباب أمنية." (a script or page type anywhere in the name, such as `x.exe.pdf` or `x.svg`)
+- "This file extension is not allowed here." / "امتداد الملف غير مسموح هنا."
+- "The file is larger than the allowed size (10 MB)." / "حجم الملف أكبر من الحد المسموح (10 ميجابايت)." (the kind's limit)
+- "The file content does not match its extension." / "محتوى الملف لا يطابق امتداده." (a renamed file)
+
+A request larger than the largest file plus 1 MB cannot be read: 400 with `errors.body` "The request is larger than allowed. The largest file allowed is 10 MB." / "حجم الطلب أكبر من المسموح. أقصى حجم للملف 10 ميجابايت.". Check the size in the browser before uploading. The limits are the installation's settings; the numbers above are the defaults.
+
+### SignUrls
+- Verb / Route: `POST api/Files/SignUrls`
+- Permission: token; each file's own rule decides (a System Admin may open every file; anyone else only the files their screen shows them)
+- Request: `names` (array of stored names, required, 1 to 200, each up to 100 characters)
+- Response data: one entry per name, in the same order: `name` (as sent), `url` (the URL to use, or `null` when the file does not exist or the user may not open it: the two look the same on purpose), `expiresAt` (date and time with offset, or `null`); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.names` "This field is required." (no names) or "At most 200 files can be requested at once." / "يمكن طلب 200 ملف على الأكثر في المرة الواحدة."; 400 `errors["names[1]"]` "The value of this field is not valid." for an empty or too long name; 401
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "isDone": true, "message": "Request completed successfully.", "statusCode": 0, "outId": 0, "totalCount": null,
+  "data": [
+    { "name": "3f2a9c0d4b5e4f6a8b7c6d5e4f3a2b1c.pdf",
+      "url": "https://hr.example.com/api/Files/Open?name=3f2a9c0d4b5e4f6a8b7c6d5e4f3a2b1c.pdf&user=8d1e...&expires=1796601600&signature=Qm9...",
+      "expiresAt": "2026-12-07T10:30:00+00:00" },
+    { "name": "0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e.png", "url": null, "expiresAt": null } ] }
+```
+
+### Open
+- Verb / Route: `GET api/Files/Open?name=&user=&expires=&signature=` (the whole URL comes from `SignUrls`; never build it)
+- Permission: none (no token); the URL's signature
+- Response: the file itself (not the envelope), shown in the browser (`Content-Disposition: inline` with the original name; add the `download` attribute to a link to save it instead). Range requests are supported (large PDF files)
+- Errors (envelope): 401 "The file link has expired. Open the file from the page again." / "انتهت صلاحية رابط الملف. افتح الملف من الصفحة مرة أخرى." (sign again); 401 "The file link is not valid." / "رابط الملف غير صالح." (a changed URL, or the user was deactivated or their permissions changed since signing: sign again); 404 when the file was removed
+- Status: Ready on `feature/hr-p1`
+
+## Notifications
+
+The bell and its settings. Every endpoint needs a token and works on the signed-in user's own notifications only.
+
+**Real time:** connect the SignalR client to `/hubs/notifications` with the access token (`accessTokenFactory`; the client sends it as `?access_token=`). The server calls two methods on the client:
+- `ReceiveNotification` with a `NotificationVM` (below), in the user's own language (`preferredLanguage`). Add it to the bell and raise the unread count by one.
+- `NotificationsRead` with `{ "unreadCount": 3 }` after the user marks notifications read in another tab: set the count.
+
+The client calls nothing on the hub. Reconnect with a fresh token after a refresh; a connection is refused (401) for an ended session.
+
+The notification object (`NotificationVM`): `id` (int), `type` (string, such as `HrRequestApproved`; types are added with their parts), `text` (ready to show, in the request language for the list and the user's language for a push), `params` (object of strings used in the text, such as `{ "request": "LV-1031" }`), `entityType` and `entityId` (the record to open, or `null`; open it through its own endpoint, which checks access again, and show a safe message on 403 or 404), `actorName` (the user whose action raised it, or `null` for a scheduled job), `isRead`, `createdAt` (UTC, without an offset).
+
+```json
+{ "id": 812, "type": "HrRequestApproved", "text": "System Admin approved the request LV-1031", "params": { "request": "LV-1031" },
+  "entityType": "HrRequest", "entityId": 1031, "actorName": "System Admin", "isRead": false, "createdAt": "2026-12-07T09:12:44.513" }
+```
+
+### GetMyNotifications
+- Verb / Route: `POST api/Notifications/GetMyNotifications`
+- Permission: token
+- Request: `pageNumber` (from 1, default 1), `pageSize` (1 to 100, default 10), `unreadOnly` (bool, default `false`). Always newest first
+- Response data: `notifications` (array of `NotificationVM`), `unreadCount` (all the user's unread, for the bell's badge); `totalCount` is the number of notifications in the list (all, or unread with `unreadOnly`); `message` "Request completed successfully."
+- Errors: 400 `errors.pageNumber`, `errors.pageSize` "The value of this field is not valid."; 401
+- Status: Ready on `feature/hr-p1`
+
+### MarkRead
+- Verb / Route: `POST api/Notifications/MarkRead`
+- Permission: token
+- Request: `ids` (array of notification ids, up to 500) or `all: true` (every unread notification of the user). Ids of notifications that are already read or not the user's are ignored
+- Response data: `null`; the unread count left in `outId`; `message` "The notifications were marked as read." / "تم تعليم الإشعارات كمقروءة."
+- Errors: 400 `errors.ids` "This field is required." when neither is sent; 401
+- Status: Ready on `feature/hr-p1`
+
+### GetMySettings
+- Verb / Route: `GET api/Notifications/GetMySettings`
+- Permission: token
+- Request: -
+- Response data: the 7 groups of the settings screen in order: `group` (key), `name` (request language), `isEnabled`, `isMandatory` (show the switch on and disabled, with "Mandatory by company policy")
+- Errors: 401
+- Status: Ready on `feature/hr-p1`
+
+Groups: `AwaitingDecision` (a request awaiting your decision, mandatory), `RequestDecision` (a decision on your request), `EscalationAndDelegation` (an escalated or delegated approval, mandatory), `Expiry` (a document, contract, or probation period about to end), `Payslip`, `Appraisal`, `ChecklistItem` (an onboarding or clearance item assigned to you). Which groups are mandatory is an HR setting.
+
+### SaveMySettings
+- Verb / Route: `POST api/Notifications/SaveMySettings`
+- Permission: token
+- Request: `settings` (array, required): `group` (a key above), `isEnabled` (bool). Send only the groups that changed, or all; a group not sent keeps its value
+- Response data: `null`; `message` "The notification settings were saved." / "تم حفظ إعدادات الإشعارات."
+- Errors: 400 `errors.settings` "This field is required."; 400 `errors["settings[0].group"]` "The value of this field is not valid." for an unknown group; 409 "This notification type is mandatory and cannot be turned off." / "هذا النوع من الإشعارات إلزامي ولا يمكن إيقافه." (nothing is saved); 409 "The record was changed by someone else. Reload it and try again." when the same user saves twice at once; 401
+- Status: Ready on `feature/hr-p1`
+
+## Audit
+
+The audit log (every create, update, and delete, with old and new values) and the log of views of sensitive data. Both are only ever added to. Permission: `HrAudit.View` (the System Admin by default).
+
+### GetAuditLog
+- Verb / Route: `POST api/Audit/GetAuditLog`
+- Permission: `HrAudit.View`
+- Request: all optional: `entityType` (the record type, such as `Lookup`, `ApplicationUser`, `ApplicationRole`; ``IdentityUserRole`1`` is a user's role and ``IdentityRoleClaim`1`` a role's permission), `entityId` (string: the record id; a user role is `userId,roleId`), `userId` (who made the change), `from`, `to` (`yyyy-MM-dd`, UTC days, both included), `pageNumber` (from 1, default 1), `pageSize` (1 to 100, default 20). Newest first
+- Response data: array of entries: `id`, `entityType`, `entityId`, `action` (`Created`, `Updated`, `Deleted`; a soft delete is `Deleted`), `changes` (array of `field`, `old`, `new`: `old` is `null` on create and `new` on delete; a password or an encrypted value is `"***"`), `userId` and `userName` (both `null` for a change made by the system: the first setup or a scheduled job), `at` (UTC, without an offset); `totalCount`
+- Errors: 400 `errors.pageNumber`, `errors.pageSize`, `errors.to` (before `from`), or a date that is not `yyyy-MM-dd`; 401; 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "id": 4120, "entityType": "Lookup", "entityId": "102", "action": "Updated",
+  "changes": [ { "field": "NameAr", "old": "طابعة", "new": "طابعة ليزر" }, { "field": "SortOrder", "old": "7", "new": "3" } ],
+  "userId": "36fb7f18-1fe4-47db-9a47-4d3156cb0050", "userName": "admin", "at": "2026-12-07T09:12:44.513" }
+```
+
+### GetSensitiveViews
+- Verb / Route: `POST api/Audit/GetSensitiveViews`
+- Permission: `HrAudit.View`
+- Request: all optional: `employeeId` (int), `userId` (who viewed), `from`, `to`, `pageNumber`, `pageSize` (as above). Newest first
+- Response data: array of `id`, `employeeId`, `fieldGroup` (`Identity`, `Bank`, `SalaryPackage`, `Payslip`), `endpoint` (the request that showed the data, such as `POST /api/Employees/GetEmployeeById`), `userId`, `userName`, `at`; `totalCount`. Rows appear from the employee parts on (phase 3)
+- Errors: as `GetAuditLog`
+- Status: Ready on `feature/hr-p1`
+
+## Settings
+
+The company settings screen (ش26: general, alerts, retention, and the phases switched on). One company per installation: the country is chosen at installation and cannot be changed; the other values started from the country's template and are edited here. A change never overwrites a value: it adds a new value from a start day (today, or a later day), and the history stays.
+
+The setting object (`SettingVM`): `key` (such as `General.Currency`), `name` (request language), `section`, `type` (`Text`, `Integer`, `Boolean`, `Choice`, `MultiChoice`, `Currency`, `CodePattern`), `options` (for `Choice` and `MultiChoice`: array of `value` and `name`; `null` otherwise), `min`, `max` (for `Integer`), `isReadOnly`, `value` (text: `true`/`false` for a boolean, values joined with `,` for several, in the options' order), `effectiveFrom` (`yyyy-MM-dd`, or `null` for the value the installation started with), `changedBy` (user name) and `changedAt` (UTC), both `null` for a starting value, `scheduledValue` and `scheduledFrom` (a saved value that starts on a later day, or `null`).
+
+Keys by section:
+- `general`: `General.Country` (read only, `EG` / `SA`), `General.Currency` (three letters), `General.WeeklyOffDays` (days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`)
+- `alerts`: `Alerts.DocumentExpiryDays` (1 to 365), `Alerts.ContractExpiryDays` (1 to 365), `Alerts.ProbationEndDays` (1 to 180), `Alerts.MandatoryNotificationGroups` (the notification groups users cannot switch off; see Notifications)
+- `retention`: `Retention.YearsAfterLeaving` (1 to 50), `Retention.Action` (`Archive`, `Anonymize`)
+- `features`: `Features.Organization`, `Features.Employees`, `Features.Requests`, `Features.Leave`, `Features.Offboarding`, `Features.Dashboard`, `Features.Attendance`, `Features.Timesheets`, `Features.PayrollSetup`, `Features.Payroll`, `Features.Performance`, `Features.Recruitment`, `Features.SmartReports`, `Features.DoneIntegration` (booleans, named after the phase)
+
+**Saving is two steps:** send the form to `PreviewChanges`, show the list of changes to confirm, then send the same body to `SaveSettings`.
+
+### GetSettings
+- Verb / Route: `GET api/Settings/GetSettings?section={section}`
+- Permission: `HrSettings.Manage`
+- Request: `section` (query, required: `general`, `alerts`, `retention`, `features`)
+- Response data: array of `SettingVM` in screen order
+- Errors: 400 `errors.section`; 401; 403; 404 for an unknown section
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "key": "General.Currency", "name": "Currency", "section": "general", "type": "Currency", "options": null, "min": null, "max": null,
+  "isReadOnly": false, "value": "EGP", "effectiveFrom": "2026-12-07", "changedBy": "admin", "changedAt": "2026-12-07T09:12:44.513",
+  "scheduledValue": null, "scheduledFrom": null }
+```
+
+### PreviewChanges
+- Verb / Route: `POST api/Settings/PreviewChanges`
+- Permission: `HrSettings.Manage`
+- Request: `settings` (array, required, up to 100: `key`, `value` as text), `effectiveFrom` (`yyyy-MM-dd`, optional: today when not sent; never before today). Send the whole form or only what changed
+- Response data: the changes the save would make, nothing saved: array of `key`, `name`, `section`, `oldValue` (the value in force on the start day), `newValue` (as it will be stored: "egp" becomes `EGP`), `effectiveFrom`. A value equal to the one in force is not listed; an empty array means nothing would change
+- Errors: 400 `errors.settings`; 400 `errors["settings[0].key"]` for an unknown key and `errors["settings[0].value"]` "The value of this field is not valid." for a value the setting does not accept; 400 `errors.effectiveFrom` "The start date cannot be before today." / "تاريخ بدء السريان لا يمكن أن يكون قبل اليوم."; 409 "This setting cannot be changed after the system is set up." / "لا يمكن تغيير هذا الإعداد بعد إعداد النظام." (a different country); 401; 403
+- Status: Ready on `feature/hr-p1`
+
+### SaveSettings
+- Verb / Route: `POST api/Settings/SaveSettings`
+- Permission: `HrSettings.Manage`
+- Request: as `PreviewChanges`
+- Response data: the changes saved (as `PreviewChanges`); `message` "The settings were saved." / "تم حفظ الإعدادات.", or "There are no changes to save." / "لا توجد تغييرات لحفظها." with an empty array
+- Errors: as `PreviewChanges`
+- Status: Ready on `feature/hr-p1`
+
+### GetEnabledFeatures
+- Verb / Route: `GET api/Settings/GetEnabledFeatures`
+- Permission: token (any signed-in user)
+- Request: -
+- Response data: array of the 14 phases that can be switched off: `phase` (2 to 15), `key`, `name` (request language), `isEnabled`. Hide the menus of a phase that is off; its endpoints answer 404
+- Errors: 401
+- Status: Ready on `feature/hr-p1`
+
+**Background jobs dashboard** (System Admin only, for support, not for the frontend): open `/hangfire?access_token={accessToken}` in the browser. It is on in Development, and elsewhere only when the installation sets `Hangfire:DashboardEnabled`.
+
+## Health
+
+### Health
+- Verb / Route: `GET api/Health`
+- Permission: none (no token)
+- Request: -
+- Response data: `null`; `isDone: true` and `message` "The service is running." / "الخدمة تعمل."
+- Errors: -
+- Status: Ready on `feature/hr-p1`

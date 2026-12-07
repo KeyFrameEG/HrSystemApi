@@ -1,0 +1,53 @@
+using BLL.MangmentOpreation;
+using DAL.Seeder;
+using Helper;
+using Microsoft.EntityFrameworkCore;
+
+namespace BLL.Infrastructure.Settings
+{
+    /// <summary>The company settings in force, for the parts that follow them (alert days, phase flags, ...).</summary>
+    public interface IHrSettings : IScopedService
+    {
+        /// <summary>The value in force on asOf (today, UTC, by default).</summary>
+        Task<string> GetAsync(string key, DateOnly? asOf = null);
+
+        /// <summary>A several-values setting as its values; empty when none is chosen.</summary>
+        Task<IReadOnlyList<string>> GetListAsync(string key);
+
+        /// <summary>Phase 1 and any phase without a flag are always on.</summary>
+        Task<bool> IsPhaseEnabledAsync(int phase);
+    }
+
+    public class HrSettings : IHrSettings
+    {
+        private readonly IUnitOfWork _uow;
+
+        public HrSettings(IUnitOfWork uow)
+        {
+            _uow = uow;
+        }
+
+        public static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
+        public async Task<string> GetAsync(string key, DateOnly? asOf = null)
+        {
+            var day = asOf ?? Today;
+            return await _uow.DbContext.HrSettings
+                .Where(s => s.Key == key && s.EffectiveFrom <= day)
+                .OrderByDescending(s => s.EffectiveFrom)
+                .ThenByDescending(s => s.Id)
+                .Select(s => s.Value)
+                .FirstOrDefaultAsync()
+                ?? throw new InvalidOperationException($"Setting '{key}' has no value; the seeder adds every setting of SettingCatalog.");
+        }
+
+        public async Task<IReadOnlyList<string>> GetListAsync(string key) =>
+            (await GetAsync(key)).Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+        public async Task<bool> IsPhaseEnabledAsync(int phase)
+        {
+            var feature = SettingCatalog.Features.FirstOrDefault(f => f.Phase == phase);
+            return feature == null || await GetAsync(feature.SettingKey) == "true";
+        }
+    }
+}

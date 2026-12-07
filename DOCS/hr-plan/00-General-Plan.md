@@ -308,8 +308,10 @@ An employee (and their records: requests, leave, attendance, timesheets, documen
 | `FinanceApprover` | `HrPayroll.View`, `HrPayroll.Approve`, `HrPackage.View`, `HrCostRate.View`, `HrReports.View`, `HrReports.Payroll` |
 | `Employee` | None. Self-service works by relationship (own data). Managers use the same role: their team access comes from the relationship |
 
-- The seeder grants these **once only**, in the run that creates the role. If the admin removes a permission, it does not come back.
+- The seeder grants these **once only**: in the run that creates the role, or in the run that adds the permission (a later part). If the admin removes a permission, it does not come back.
+- System Admin always holds every permission: its list cannot be changed from the screen, so nobody can remove `HrRoles.Manage` from every admin and lock the roles screen.
 - Changing a user's roles or a role's permissions ends that user's sessions (P1-A3), so the change applies after a new login.
+- Only a System Admin gives or takes the System Admin role, or changes a user who holds it (P1-A5), so a holder of `HrUsers.Manage` cannot raise themself above it. Nobody deactivates themself or takes `HrUsers.Manage` away from themself (users or roles screen), and the last active System Admin cannot be deactivated or lose the role.
 
 ### 4.5 Field groups (field level, SEC-02)
 
@@ -338,7 +340,7 @@ The API leaves the field out (not masked on the client). Totals, exports, search
 
 ### 4.7 Notifications
 
-Through a `NotificationDispatcher` with the `Type` + `Params` pattern (copied from Done), saved in the database and pushed over SignalR, respecting each user's settings per type (P1-A8).
+Through a `NotificationDispatcher` with the `Type` + `Params` pattern (copied from Done), saved in the database and pushed over SignalR (`/hubs/notifications`), respecting each user's settings. Settings are per group of types, the 7 rows of the settings screen; a mandatory group is always delivered (P1-A8).
 
 - The text never holds a salary amount, a medical reason, or a sensitive file name.
 - Opening a notification opens the current record and checks the permission again; if access changed, a safe message is shown (scenario 10).
@@ -366,8 +368,8 @@ Through a `NotificationDispatcher` with the `Type` + `Params` pattern (copied fr
 
 ```
 DoneHR/API     -> Controllers, JWT, policies, validators (FluentValidation), Program.cs, file serving, hubs
-DoneHR/BLL     -> Services (I*Service + BLL_*Service), ViewModels, AutoMapper profiles, scopes, calculators, jobs
-DoneHR/DAL     -> Entities, Config (IEntityTypeConfiguration), Context, Migrations, Seeder, UnitOfWork
+DoneHR/BLL     -> Services (I*Service + BLL_*Service), ViewModels, AutoMapper profiles, UnitOfWork, scopes, calculators, jobs
+DoneHR/DAL     -> Entities, Config (IEntityTypeConfiguration), Context, Migrations, Seeder
 DoneHR/Helper  -> RequestResponse, Enums, exceptions, Resources (SharedResource ar-EG / en-US)
 ```
 
@@ -395,14 +397,19 @@ The layer names and folders are the same as Done, so a pattern can be copied fro
 |---|---|
 | Effective dating | Job assignments, packages, cost rates, policies, and shift assignments have `EffectiveFrom` (and `EffectiveTo`); reads take the record effective on the asked date. Future records show "scheduled" |
 | Time | Business dates (hire, leave, payroll period) are dates without time. Attendance punches are stored in UTC with the location's time zone (section 11) |
-| Audit (SEC-04) | One `AuditLog` table: entity, id, action, old and new values, user, time. Viewing salary, package, identity, or bank data writes a `SensitiveViewLog` row |
-| Encryption (SEC-03) | Identity numbers, IBAN, and salary amounts encrypted at rest with EF value converters and ASP.NET Data Protection keys outside the database (P1-A9) |
+| Audit (SEC-04) | One `AuditLog` table: entity, id, action, old and new values, user, time, written by `Context.SaveChanges` in the same transaction as the change (P1-A9). A bulk update skips it, so it is used only on records that are not audited. Viewing salary, package, identity, or bank data writes a `SensitiveViewLog` row |
+| Encryption (SEC-03) | Identity numbers, IBAN, and salary amounts encrypted at rest with EF value converters (`[Encrypted]`) and ASP.NET Data Protection keys outside the database, in the folder `DataProtection:KeysPath` of each installation; the start stops outside Development when it is not set, and the folder is backed up with the database (P1-A9) |
 | Concurrency | `rowversion` on records that two people can change at once: balances, requests, workflow instances, payroll runs, timesheets |
-| Phase flags | Settings say which phases are enabled; endpoints of a disabled phase return 404 and its menus are not returned (UI/UX section 2) |
-| Company settings | One company per installation. Everything in section 2.9 is a company setting, effective-dated where it affects calculations, seeded once from the Egypt or Saudi Arabia template chosen at setup |
+| Private files | Stored outside the web root under `Files:RootPath`, one `StoredFile` row per file, opened only through a signed URL of `Files/SignUrls` (SEC-05). Size limits and the link lifetime are installation configuration (`Files` section). Each area's part registers who may open its files; until then System Admins only (P1-A7) |
+| Unique values | A unique name, code, or email has a unique index, is checked before saving (409 with its message), and a save the index refuses because another request took the value at the same moment gets the same 409 (`BLL/Infrastructure/Persistence/DbUpdateErrors.cs`, P1-A6), never 500 |
+| Phase flags | Settings say which phases are enabled (section `features`, `Features.{phase}`); endpoints of a disabled phase return 404 (`[Phase(n)]`), its recurring jobs do not run, and `Settings/GetEnabledFeatures` gives the menu (UI/UX section 2, P1-A10) |
+| Company settings | One company per installation. Everything in section 2.9 is a company setting, effective-dated where it affects calculations, seeded once from the Egypt or Saudi Arabia template chosen at setup (`Company:Country` of the installation, applied on the first start and read only after; `DAL/Seeder/SettingCatalog.cs`, `CountryTemplates.cs`, P1-A10) |
 | Numbers | Money as `decimal(18,2)` with a currency code; hours as `decimal(9,2)` |
 | PDF and Excel | PDF: like the Reqaba project, the backend builds the filled HTML and the frontend turns it into a PDF in the browser; no PDF library on the server (decision 2026-12-06, P3-A9). Excel reading for import: ClosedXML. Report export to Excel is built by the frontend, as in Technical Support |
 | Feature for AI | Smart inquiries call an external provider only when enabled, with masked fields (SEC-06) |
+| Database updates | The API applies pending migrations and then runs the seeder on every start, before it serves requests (`DatabaseStartup`, pattern of Done's `ApplyPendingMigrations`, P1-A3). A failure stops the start. Nobody sends a database copy: a fresh checkout creates or updates its own database |
+| Local setup (exception) | Like Done, by the user's decision of 2026-12-06, so a fresh checkout runs with no setup: the local connection string (`Server=.`, Windows login, `DoneHR_Dev`, no password) and the JWT signing key are in `appsettings.json`, and the first admin (`admin`) is fixed in `DatabaseSeeder`, all committed. A customer installation sets its own `ConnectionStrings__HrDb` and `Jwt__SigningKey` through its configuration and changes the admin password after the first login. Passwords of servers, encryption keys, and SMTP settings stay out of committed files |
+| Mapping (AutoMapper 14.0.0) | The last free version; it has known deep-recursion advisories (GHSA-rvv3-g6hj-g44x, GHSA-gpwp-5797-mjff, GHSA-6vhm-j9h7-f9gh) fixed only in the licensed versions, so the build shows `NU1903` warnings for it. Rules that keep it safe: never map from a dictionary, `ExpandoObject`, or `object`/interface-typed members; never use a positional record or a constructor-only type as a map destination; a type that points to itself (parent and children) gets `MaxDepth`, or is mapped by hand |
 
 ### 5.4 Database (entity groups)
 
@@ -435,8 +442,8 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `Auth` | Login, RefreshToken, Logout, ChangePassword, ForgotPassword, ResetPassword | Public / token | P1-A3 |
 | `Users` | GetUsers, GetUserById, AddUser, EditUser, SetActive, SetRoles, LinkEmployee | `HrUsers.Manage` | P1-A5 |
 | `Roles` | GetRoles, GetPermissions, AddRole, EditRole, SetRolePermissions, DeleteRole | `HrRoles.Manage` | P1-A4 |
-| `Lookups` | GetLookups (by category), AddLookup, EditLookup, SetActive | Read: token; write: `HrSettings.Manage` | P1-A6 |
-| `Files` | SignUrls | Token + file rule | P1-A7 |
+| `Lookups` | GetLookups (by category), GetCategories, AddLookup, EditLookup, SetActive | GetLookups: token; the others: `HrSettings.Manage` | P1-A6 |
+| `Files` | SignUrls, Open | SignUrls: token + file rule; Open: the signed URL (no token) | P1-A7 |
 | `Notifications` | GetMyNotifications, MarkRead, GetMySettings, SaveMySettings | Token | P1-A8 |
 | `Audit` | GetAuditLog, GetSensitiveViews | `HrAudit.View` | P1-A9 |
 | `Settings` | GetSettings, PreviewChanges, SaveSettings (per section) | `HrSettings.Manage` | P1-A10 |
@@ -518,6 +525,16 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | 15 | With integration enabled: Done users appear in HR as linked draft employees; leave shows the Done tasks due in the period and reassignment happens in Done; timesheets fill from task hours; appraisal metrics come from Done; the Done account stops on the last day; the cost rate reaches Done. With integration disabled, everything still works as before |
 | 16 | The 10 scenarios of UI/UX section 28 with every role, the permissions matrix, the verification scripts, and the deploy checklist |
 
+**Phase 1 checks: passed on 2026-12-07** (76 of 76, two starts on an empty throwaway database, removed after):
+- Clean build: 0 errors, and no model change without a migration. The 8 migrations alone (`dotnet ef database update`) build the same 18 tables, columns, and indexes as the start does; Hangfire keeps its tables in its own `HangFire` schema.
+- Login, refresh (a used refresh token is refused), and logout (both tokens stop) work. `SetRoles`, `SetRolePermissions`, and deactivation end the user's session, and other sessions are not touched.
+- The six system roles and the 54 permissions have Arabic and English names. After a restart nothing is duplicated (roles, permissions, grants, users, lookups, settings), no audit row is written, and a permission removed from HR Manager stays removed.
+- A private file opens only by its signed URL. A changed signature, expiry, or user is refused, and so is a user without access. Dangerous files (`.exe`, `.exe.pdf`, `.svg`, `.html`), a mismatched content, and an oversized file or request are refused, and nothing is written to disk.
+- A notification reaches the open SignalR connection and the bell. A group the user switched off is neither pushed nor stored, and a mandatory group cannot be switched off.
+- Every change endpoint writes the audit log with the user who made it, the seed is logged as the system, and the password hash is never written.
+- Files and notifications have no caller in Phase 1 yet, so their checks used two temporary endpoints that were removed afterwards.
+- Fixed during the checks: `DeleteRole` now writes an audit entry for each grant it removes (see P1-A9).
+
 ---
 
 ## 9. Parts and status
@@ -527,15 +544,15 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | Part | Work | Depends on | Owner | Status |
 |---|---|---|---|---|
 | P1-A1 | Solution skeleton: the solution and its four layers on .NET 10 | - | Mustafa | Done |
-| P1-A2 | Core infrastructure: base entity, context, unit of work, envelope, errors, localization, mapping, validation, first migration | P1-A1 | - | Not Started |
-| P1-A3 | Identity and login: users, JWT, refresh, logout, passwords, session revocation | P1-A2 | - | Not Started |
-| P1-A4 | Dynamic permissions, system roles, default grants, roles screen | P1-A3 | - | Not Started |
-| P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | - | Not Started |
-| P1-A6 | Lookups with system keys | P1-A2 | - | Not Started |
-| P1-A7 | Private files and signed URLs | P1-A3 | - | Not Started |
-| P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | - | Not Started |
-| P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | - | Not Started |
-| P1-A10 | HR settings, company settings and country templates, phase flags, background jobs | P1-A4 | - | Not Started |
+| P1-A2 | Core infrastructure: base entity, context, unit of work, envelope, errors, localization, mapping, validation, first migration | P1-A1 | Mustafa | Done |
+| P1-A3 | Identity and login: users, JWT, refresh, logout, passwords, session revocation | P1-A2 | Mustafa | Done |
+| P1-A4 | Dynamic permissions, system roles, default grants, roles screen | P1-A3 | Mustafa | Done |
+| P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | Mustafa | Done |
+| P1-A6 | Lookups with system keys | P1-A2 | Mustafa | Done |
+| P1-A7 | Private files and signed URLs | P1-A3 | Mustafa | Done |
+| P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | Mustafa | Done |
+| P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | Mustafa | Done |
+| P1-A10 | HR settings, company settings and country templates, phase flags, background jobs | P1-A4 | Mustafa | Done |
 | P2-A1 | Company and sectors | Phase 1 | - | Not Started |
 | P2-A2 | Departments and cost centers | P2-A1 | - | Not Started |
 | P2-A3 | Positions and grades | P2-A2 | - | Not Started |
@@ -641,7 +658,7 @@ Deferred by the decisions of 2026-12-06 (section 2.9):
 | 4 | Excel reading for import | ClosedXML (MIT), in P3-A6 |
 | 5 | Login between HR and Done after integration | Decided 2026-12-06: separate accounts linked by employee code or email; single sign-on later |
 | 6 | Hosting | One instance and database per customer, like Done |
-| 7 | Encryption keys | Data Protection keys stored outside the database, per customer instance |
+| 7 | Encryption keys | Data Protection keys stored outside the database, per customer instance: built in P1-A9 as the folder `DataProtection:KeysPath`, which the installation sets and backs up with the database |
 | 8 | Prototype additions | Approved by the senior on 2026-12-05 and added to the prototype (section 12) |
 | 9 | Attendance method and devices | Decided 2026-12-06: web check-in with the phone's GPS; biometric devices deferred until discussed with Eng. Zaro |
 | 10 | Bank file formats and payroll rules | Decided 2026-12-06: finance gives the rules in writing with examples; the first bank format first, others later |

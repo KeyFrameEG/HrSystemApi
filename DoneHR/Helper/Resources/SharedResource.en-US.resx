@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="InternalServerError" xml:space="preserve">
+    <value>An unexpected error occurred. Please try again later.</value>
+  </data>
+  <data name="NotFoundEntity" xml:space="preserve">
+    <value>The requested item was not found.</value>
+  </data>
+  <data name="InputValidationError" xml:space="preserve">
+    <value>The submitted data is not valid.</value>
+  </data>
+  <data name="BusinessConflict" xml:space="preserve">
+    <value>This action cannot be completed.</value>
+  </data>
+  <data name="InvalidFieldValue" xml:space="preserve">
+    <value>The value of this field is not valid.</value>
+  </data>
+  <data name="RequestBodyInvalid" xml:space="preserve">
+    <value>The request body is missing or cannot be read.</value>
+  </data>
+  <data name="HealthOk" xml:space="preserve">
+    <value>The service is running.</value>
+  </data>
+  <data name="NotAuthenticated" xml:space="preserve">
+    <value>Please log in to continue.</value>
+  </data>
+  <data name="WrongCredentials" xml:space="preserve">
+    <value>The user name or password is incorrect.</value>
+  </data>
+  <data name="AccountInactive" xml:space="preserve">
+    <value>This account is deactivated. Contact the system administrator.</value>
+  </data>
+  <data name="AccountLocked" xml:space="preserve">
+    <value>This account is locked after repeated failed attempts. Try again later.</value>
+  </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>Your session has ended. Please log in again.</value>
+  </data>
+  <data name="LoginSucceeded" xml:space="preserve">
+    <value>Logged in successfully.</value>
+  </data>
+  <data name="TokenRefreshed" xml:space="preserve">
+    <value>The session was renewed.</value>
+  </data>
+  <data name="LoggedOut" xml:space="preserve">
+    <value>Logged out successfully.</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>The password was changed. Other devices were logged out.</value>
+  </data>
+  <data name="ResetLinkSent" xml:space="preserve">
+    <value>If the email is registered, a link to reset the password has been sent to it.</value>
+  </data>
+  <data name="PasswordReset" xml:space="preserve">
+    <value>The password was reset. Please log in with the new password.</value>
+  </data>
+  <data name="ResetLinkInvalid" xml:space="preserve">
+    <value>The reset link is invalid or has expired.</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>This field is required.</value>
+  </data>
+  <data name="ResetPasswordEmailSubject" xml:space="preserve">
+    <value>Reset your password</value>
+  </data>
+  <data name="ResetPasswordEmailBody" xml:space="preserve">
+    <value>Use this link to set a new password: {0}. The link expires in {1} minutes. If you did not ask for it, ignore this email.</value>
+  </data>
+  <data name="ConcurrencyFailure" xml:space="preserve">
+    <value>The record was changed by someone else. Reload it and try again.</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>The password is incorrect.</value>
+  </data>
+  <data name="InvalidUserName" xml:space="preserve">
+    <value>The user name may contain only English letters, digits, and the characters - . _</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>The email is not valid.</value>
+  </data>
+  <data name="DuplicateUserName" xml:space="preserve">
+    <value>This user name is already used.</value>
+  </data>
+  <data name="DuplicateEmail" xml:space="preserve">
+    <value>This email is already used.</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>The password must be at least {0} characters.</value>
+  </data>
+  <data name="PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>The password must contain at least {0} different characters.</value>
+  </data>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>The password must contain at least one symbol (such as ! @ #).</value>
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>The password must contain at least one digit.</value>
+  </data>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value>The password must contain at least one lower-case letter.</value>
+  </data>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value>The password must contain at least one upper-case letter.</value>
+  </data>
+  <data name="Forbidden" xml:space="preserve">
+    <value>You do not have permission to perform this action.</value>
+  </data>
+  <data name="RequestSucceeded" xml:space="preserve">
+    <value>Request completed successfully.</value>
+  </data>
+  <data name="RoleAdded" xml:space="preserve">
+    <value>The role was added successfully.</value>
+  </data>
+  <data name="RoleEdited" xml:space="preserve">
+    <value>The role was updated successfully.</value>
+  </data>
+  <data name="RolePermissionsSaved" xml:space="preserve">
+    <value>The role's permissions were saved. The users of this role need to log in again.</value>
+  </data>
+  <data name="RoleDeleted" xml:space="preserve">
+    <value>The role was deleted successfully.</value>
+  </data>
+  <data name="RoleNameExists" xml:space="preserve">
+    <value>Another role already has this Arabic or English name.</value>
+  </data>
+  <data name="SystemRoleCannotBeDeleted" xml:space="preserve">
+    <value>A system role cannot be deleted.</value>
+  </data>
+  <data name="RoleHasUsers" xml:space="preserve">
+    <value>A role assigned to users cannot be deleted. Remove it from the users first.</value>
+  </data>
+  <data name="SystemAdminPermissionsFixed" xml:space="preserve">
+    <value>The System Admin role always has every permission; its permissions cannot be changed.</value>
+  </data>
+  <data name="UnknownPermission" xml:space="preserve">
+    <value>One or more permissions are not known.</value>
+  </data>
+  <data name="FieldGroupJob" xml:space="preserve">
+    <value>Job data (department, position, manager, hire date, status)</value>
+  </data>
+  <data name="FieldGroupJobWho" xml:space="preserve">
+    <value>By scope: the employee, their managers, the heads of their department and sector, and holders of View all employees.</value>
+  </data>
+  <data name="FieldGroupIdentity" xml:space="preserve">
+    <value>Identity and passport numbers</value>
+  </data>
+  <data name="FieldGroupIdentityWho" xml:space="preserve">
+    <value>The employee, and holders of View identity, passport, and bank data. Every view is logged.</value>
+  </data>
+  <data name="FieldGroupBank" xml:space="preserve">
+    <value>Bank data</value>
+  </data>
+  <data name="FieldGroupBankWho" xml:space="preserve">
+    <value>The employee, and holders of View identity, passport, and bank data or View payroll runs. Every view is logged.</value>
+  </data>
+  <data name="FieldGroupSalary" xml:space="preserve">
+    <value>Salary package and payslip amounts</value>
+  </data>
+  <data name="FieldGroupSalaryWho" xml:space="preserve">
+    <value>The employee (their own published payslip only), and holders of View salary packages or View payroll runs. Every view is logged.</value>
+  </data>
+  <data name="FieldGroupCostRate" xml:space="preserve">
+    <value>Hourly cost rate</value>
+  </data>
+  <data name="FieldGroupCostRateWho" xml:space="preserve">
+    <value>Holders of View hourly cost rates. A project manager sees only the total cost of their project.</value>
+  </data>
+  <data name="FieldGroupMedical" xml:space="preserve">
+    <value>Medical reason and sick leave attachments</value>
+  </data>
+  <data name="FieldGroupMedicalWho" xml:space="preserve">
+    <value>The employee, and holders of View all leave. Managers and the calendar see the leave type only.</value>
+  </data>
+  <data name="FieldGroupInterviewFeedback" xml:space="preserve">
+    <value>Interview feedback</value>
+  </data>
+  <data name="FieldGroupInterviewFeedbackWho" xml:space="preserve">
+    <value>The interviewers, and holders of Manage recruitment.</value>
+  </data>
+  <data name="FieldGroupExitInterview" xml:space="preserve">
+    <value>Exit interview notes</value>
+  </data>
+  <data name="FieldGroupExitInterviewWho" xml:space="preserve">
+    <value>Holders of Manage offboarding.</value>
+  </data>
+  <data name="UserAdded" xml:space="preserve">
+    <value>The user was added successfully.</value>
+  </data>
+  <data name="UserEdited" xml:space="preserve">
+    <value>The user was updated successfully.</value>
+  </data>
+  <data name="UserActivated" xml:space="preserve">
+    <value>The user was activated and can log in.</value>
+  </data>
+  <data name="UserDeactivated" xml:space="preserve">
+    <value>The user was deactivated and signed out.</value>
+  </data>
+  <data name="UserRolesSaved" xml:space="preserve">
+    <value>The user's roles were saved. The user needs to log in again.</value>
+  </data>
+  <data name="EmployeeLinked" xml:space="preserve">
+    <value>The user was linked to the employee file.</value>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>One or more roles are not known.</value>
+  </data>
+  <data name="CannotDeactivateSelf" xml:space="preserve">
+    <value>You cannot deactivate your own account.</value>
+  </data>
+  <data name="CannotRemoveOwnUsersManage" xml:space="preserve">
+    <value>You cannot remove your own permission to manage users.</value>
+  </data>
+  <data name="LastSystemAdmin" xml:space="preserve">
+    <value>The system must keep at least one active System Admin.</value>
+  </data>
+  <data name="LookupAdded" xml:space="preserve">
+    <value>The value was added successfully.</value>
+  </data>
+  <data name="LookupEdited" xml:space="preserve">
+    <value>The value was edited successfully.</value>
+  </data>
+  <data name="LookupActivated" xml:space="preserve">
+    <value>The value was activated.</value>
+  </data>
+  <data name="LookupDeactivated" xml:space="preserve">
+    <value>The value was deactivated.</value>
+  </data>
+  <data name="LookupNameExists" xml:space="preserve">
+    <value>Another value in this list already has this Arabic or English name.</value>
+  </data>
+  <data name="LookupCategoryFixed" xml:space="preserve">
+    <value>This list has fixed values; new values cannot be added to it.</value>
+  </data>
+  <data name="SystemLookupCannotBeDeactivated" xml:space="preserve">
+    <value>A system value cannot be deactivated.</value>
+  </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>The file is empty.</value>
+  </data>
+  <data name="FileNameTooLong" xml:space="preserve">
+    <value>The file name is longer than 255 characters.</value>
+  </data>
+  <data name="FileTypeDangerous" xml:space="preserve">
+    <value>This file type is not allowed for security reasons.</value>
+  </data>
+  <data name="FileTypeNotAllowed" xml:space="preserve">
+    <value>This file extension is not allowed here.</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>The file is larger than the allowed size ({0} MB).</value>
+  </data>
+  <data name="FileContentMismatch" xml:space="preserve">
+    <value>The file content does not match its extension.</value>
+  </data>
+  <data name="TooManyFileNames" xml:space="preserve">
+    <value>At most {0} files can be requested at once.</value>
+  </data>
+  <data name="FileLinkInvalid" xml:space="preserve">
+    <value>The file link is not valid.</value>
+  </data>
+  <data name="FileLinkExpired" xml:space="preserve">
+    <value>The file link has expired. Open the file from the page again.</value>
+  </data>
+  <data name="RequestTooLarge" xml:space="preserve">
+    <value>The request is larger than allowed. The largest file allowed is {0} MB.</value>
+  </data>
+  <data name="NotificationsMarkedRead" xml:space="preserve">
+    <value>The notifications were marked as read.</value>
+  </data>
+  <data name="NotificationSettingsSaved" xml:space="preserve">
+    <value>The notification settings were saved.</value>
+  </data>
+  <data name="NotificationGroupMandatory" xml:space="preserve">
+    <value>This notification type is mandatory and cannot be turned off.</value>
+  </data>
+  <data name="NotificationGroup_AwaitingDecision" xml:space="preserve">
+    <value>A request awaiting your decision</value>
+  </data>
+  <data name="NotificationGroup_RequestDecision" xml:space="preserve">
+    <value>A decision on your request (approved, rejected, or returned for changes)</value>
+  </data>
+  <data name="NotificationGroup_EscalationAndDelegation" xml:space="preserve">
+    <value>An escalated or delegated approval</value>
+  </data>
+  <data name="NotificationGroup_Expiry" xml:space="preserve">
+    <value>A document, contract, or probation period about to end</value>
+  </data>
+  <data name="NotificationGroup_Payslip" xml:space="preserve">
+    <value>A payslip published</value>
+  </data>
+  <data name="NotificationGroup_Appraisal" xml:space="preserve">
+    <value>An appraisal assigned or one of its steps due</value>
+  </data>
+  <data name="NotificationGroup_ChecklistItem" xml:space="preserve">
+    <value>An onboarding or clearance item assigned to you</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>The settings were saved.</value>
+  </data>
+  <data name="SettingsNoChanges" xml:space="preserve">
+    <value>There are no changes to save.</value>
+  </data>
+  <data name="SettingReadOnly" xml:space="preserve">
+    <value>This setting cannot be changed after the system is set up.</value>
+  </data>
+  <data name="SettingEffectiveFromPast" xml:space="preserve">
+    <value>The start date cannot be before today.</value>
+  </data>
+  <data name="Setting_General.Country" xml:space="preserve">
+    <value>Company country</value>
+  </data>
+  <data name="Setting_General.Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Setting_General.WeeklyOffDays" xml:space="preserve">
+    <value>Weekly days off</value>
+  </data>
+  <data name="Setting_General.DefaultLanguage" xml:space="preserve">
+    <value>Default language</value>
+  </data>
+  <data name="Setting_General.ShowHijriDates" xml:space="preserve">
+    <value>Show Hijri dates</value>
+  </data>
+  <data name="Setting_General.EmployeeCodePattern" xml:space="preserve">
+    <value>Employee code pattern</value>
+  </data>
+  <data name="Setting_Leave.TaskCoverage" xml:space="preserve">
+    <value>Task coverage during leave</value>
+  </data>
+  <data name="Setting_Alerts.DocumentExpiryDays" xml:space="preserve">
+    <value>Alert before a document expires (days)</value>
+  </data>
+  <data name="Setting_Alerts.ContractExpiryDays" xml:space="preserve">
+    <value>Alert before a contract ends (days)</value>
+  </data>
+  <data name="Setting_Alerts.ProbationEndDays" xml:space="preserve">
+    <value>Alert before probation ends (days)</value>
+  </data>
+  <data name="Setting_Alerts.MandatoryNotificationGroups" xml:space="preserve">
+    <value>Mandatory notifications that cannot be turned off</value>
+  </data>
+  <data name="Setting_Retention.YearsAfterLeaving" xml:space="preserve">
+    <value>Years to keep data after leaving</value>
+  </data>
+  <data name="Setting_Retention.Action" xml:space="preserve">
+    <value>Action after the retention period</value>
+  </data>
+  <data name="Feature_Organization" xml:space="preserve">
+    <value>Organization</value>
+  </data>
+  <data name="Feature_Employees" xml:space="preserve">
+    <value>Employees</value>
+  </data>
+  <data name="Feature_Requests" xml:space="preserve">
+    <value>Requests and approvals</value>
+  </data>
+  <data name="Feature_Leave" xml:space="preserve">
+    <value>Leave</value>
+  </data>
+  <data name="Feature_Offboarding" xml:space="preserve">
+    <value>Offboarding</value>
+  </data>
+  <data name="Feature_Dashboard" xml:space="preserve">
+    <value>HR dashboard and reports</value>
+  </data>
+  <data name="Feature_Attendance" xml:space="preserve">
+    <value>Attendance and shifts</value>
+  </data>
+  <data name="Feature_Timesheets" xml:space="preserve">
+    <value>Timesheets</value>
+  </data>
+  <data name="Feature_PayrollSetup" xml:space="preserve">
+    <value>Payroll setup</value>
+  </data>
+  <data name="Feature_Payroll" xml:space="preserve">
+    <value>Payroll runs</value>
+  </data>
+  <data name="Feature_Performance" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="Feature_Recruitment" xml:space="preserve">
+    <value>Recruitment</value>
+  </data>
+  <data name="Feature_SmartReports" xml:space="preserve">
+    <value>Reports and smart inquiries</value>
+  </data>
+  <data name="Feature_DoneIntegration" xml:space="preserve">
+    <value>Done integration</value>
+  </data>
+  <data name="SettingOption_EG" xml:space="preserve">
+    <value>Egypt</value>
+  </data>
+  <data name="SettingOption_SA" xml:space="preserve">
+    <value>Saudi Arabia</value>
+  </data>
+  <data name="SettingOption_Saturday" xml:space="preserve">
+    <value>Saturday</value>
+  </data>
+  <data name="SettingOption_Sunday" xml:space="preserve">
+    <value>Sunday</value>
+  </data>
+  <data name="SettingOption_Monday" xml:space="preserve">
+    <value>Monday</value>
+  </data>
+  <data name="SettingOption_Tuesday" xml:space="preserve">
+    <value>Tuesday</value>
+  </data>
+  <data name="SettingOption_Wednesday" xml:space="preserve">
+    <value>Wednesday</value>
+  </data>
+  <data name="SettingOption_Thursday" xml:space="preserve">
+    <value>Thursday</value>
+  </data>
+  <data name="SettingOption_Friday" xml:space="preserve">
+    <value>Friday</value>
+  </data>
+  <data name="SettingOption_ar" xml:space="preserve">
+    <value>Arabic</value>
+  </data>
+  <data name="SettingOption_en" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="SettingOption_WarnOnly" xml:space="preserve">
+    <value>Warning only</value>
+  </data>
+  <data name="SettingOption_ReasonRequired" xml:space="preserve">
+    <value>Approve with a recorded reason</value>
+  </data>
+  <data name="SettingOption_OwnerRequired" xml:space="preserve">
+    <value>Required: every task needs a new owner</value>
+  </data>
+  <data name="SettingOption_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="SettingOption_Anonymize" xml:space="preserve">
+    <value>Anonymize</value>
+  </data>
+</root>
