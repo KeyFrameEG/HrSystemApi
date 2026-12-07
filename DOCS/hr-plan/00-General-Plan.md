@@ -525,6 +525,16 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | 15 | With integration enabled: Done users appear in HR as linked draft employees; leave shows the Done tasks due in the period and reassignment happens in Done; timesheets fill from task hours; appraisal metrics come from Done; the Done account stops on the last day; the cost rate reaches Done. With integration disabled, everything still works as before |
 | 16 | The 10 scenarios of UI/UX section 28 with every role, the permissions matrix, the verification scripts, and the deploy checklist |
 
+**Phase 1 checks: passed on 2026-12-07** (76 of 76, two starts on an empty throwaway database, removed after):
+- Clean build: 0 errors, and no model change without a migration. The 8 migrations alone (`dotnet ef database update`) build the same 18 tables, columns, and indexes as the start does; Hangfire keeps its tables in its own `HangFire` schema.
+- Login, refresh (a used refresh token is refused), and logout (both tokens stop) work. `SetRoles`, `SetRolePermissions`, and deactivation end the user's session, and other sessions are not touched.
+- The six system roles and the 54 permissions have Arabic and English names. After a restart nothing is duplicated (roles, permissions, grants, users, lookups, settings), no audit row is written, and a permission removed from HR Manager stays removed.
+- A private file opens only by its signed URL. A changed signature, expiry, or user is refused, and so is a user without access. Dangerous files (`.exe`, `.exe.pdf`, `.svg`, `.html`), a mismatched content, and an oversized file or request are refused, and nothing is written to disk.
+- A notification reaches the open SignalR connection and the bell. A group the user switched off is neither pushed nor stored, and a mandatory group cannot be switched off.
+- Every change endpoint writes the audit log with the user who made it, the seed is logged as the system, and the password hash is never written.
+- Files and notifications have no caller in Phase 1 yet, so their checks used two temporary endpoints that were removed afterwards.
+- Fixed during the checks: `DeleteRole` now writes an audit entry for each grant it removes (see P1-A9).
+
 ---
 
 ## 9. Parts and status

@@ -34,9 +34,11 @@ Runtime checks: 45 of 45 on a throwaway database over two starts (removed after,
 
 **Fixed inside this part:** removing a permission from a role (`SetRolePermissions`) and taking a role from a user (`SetRoles`) deleted the rows with a bulk delete that skips `SaveChanges`, so those changes would never reach the audit log. They now load and remove the rows, so each removal is a `Deleted` entry.
 
+**Fixed in the Phase 1 checks:** deleting a role (`DeleteRole`) left its permission grants to a database cascade, which the audit log cannot see. The grants are now removed through the context in the same save, so each one is a `Deleted` entry next to the role's.
+
 **How it works:**
 - `Context.SaveChanges` collects the changes (`DAL/Audit/AuditTrail.cs`), saves them, then saves their `AuditLog` rows in the same transaction (the caller's, or its own), because an added record gets its key only on the first save. An update is compared with the database values, so a record attached without tracking (Identity's users and roles) logs only what really changed.
-- Not logged: the logs themselves, login sessions, notifications and their settings, Identity's tokens and logins (records the system writes for its own work), and the fields `CreatedBy`/`At`, `UpdatedBy`/`At`, stamps, normalized names, and the failed-login count. A bulk update (`ExecuteUpdate`/`ExecuteDelete`) skips `SaveChanges`: use it only on records that are not logged.
+- Not logged: the logs themselves, login sessions, notifications and their settings, Identity's tokens and logins (records the system writes for its own work), and the fields `CreatedBy`/`At`, `UpdatedBy`/`At`, stamps, normalized names, and the failed-login count. A bulk update (`ExecuteUpdate`/`ExecuteDelete`) and a database cascade delete skip `SaveChanges`: use them only on records that are not logged, and remove a logged record's children through the context before deleting it.
 - `[Encrypted]` on a text or decimal property (`DAL/Security/ColumnEncryption.cs`) stores it with ASP.NET Data Protection; the keys are in `DataProtection:KeysPath` (`App_Data/Keys` in Development, ignored by git). Outside Development the start stops if the path is not set. Back the folder up with the database: without it the encrypted values cannot be read.
 - `ISensitiveViewLogger.LogAsync(employeeId, SensitiveFieldGroups.X)` saves at once in its own context; a failure fails the request, so nothing sensitive is shown without its row.
 

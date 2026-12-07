@@ -142,6 +142,9 @@ namespace BLL.Business
             if (await _uow.DbContext.UserRoles.AnyAsync(ur => ur.RoleId == role.Id))
                 throw new ConflictException("RoleHasUsers");
 
+            // Removed through the context so the audit log records each grant; a database cascade would remove them unseen.
+            _uow.DbContext.RoleClaims.RemoveRange(
+                await _uow.DbContext.RoleClaims.AsTracking().Where(rc => rc.RoleId == role.Id).ToListAsync());
             EnsureSucceeded(await _roles.DeleteAsync(role));
         }
 
