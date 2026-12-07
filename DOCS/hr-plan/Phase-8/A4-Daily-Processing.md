@@ -17,9 +17,10 @@ Each employee day gets a processed result from the punches, the shift, leave, an
 
 ## Scope
 
-1. **Processing job** (and `POST Attendance/Process` for a period, `HrAttendance.Manage`): first in, last out, break by policy, worked hours, late and early minutes after grace, recorded overtime, status (present, absent, late, early leave, on leave, holiday, weekly off, missing punch).
+1. **Processing job** (and `POST Attendance/Process` for a period, `HrAttendance.Manage`) over web and device punches together: first in, last out, break by policy, worked hours, late and early minutes after grace, recorded overtime, status (present, absent, late, early leave, on leave, holiday, weekly off, missing punch).
 2. Edge cases with their reason: night shift on a holiday, double punch, in without out (missing punch, not absence, until the policy applies), new employee without a shift, punch of a terminated employee.
-3. **Board** `POST Attendance/GetDaily`: filters day, period, department, location, shift, status, within scope; **details** `GET Attendance/GetDayDetails`: raw punches with source, corrections, and approvals; the raw punch is distinct from the approved result.
+3. **Board** `POST Attendance/GetDaily`: filters day, period, company, department, branch, shift, source (web or device), status, within scope; each row returns the source of its first punch (web or the device code) and its deduction (added by P10-A5); **details** `GET Attendance/GetDayDetails`: raw punches with source, corrections, and approvals; the raw punch is distinct from the approved result.
+4. A punch that arrives late (P8-A3) processes its day again.
 
 ## Checks
 

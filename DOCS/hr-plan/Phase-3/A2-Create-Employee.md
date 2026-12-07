@@ -18,7 +18,7 @@ HR creates an employee in steps, from a new user or an existing one, without eve
 ## Scope
 
 1. **Step 1, the person:** new user (names, work email, phone; creates the user with the `Employee` role) or link an existing user without a file. If the user already has a file, the response points to the existing file (scenario 1).
-2. **Step 2, job data:** sector, department, position (linked lists), line manager (cannot be themself or one of their reports; the top of the structure is an allowed exception with a reason), employment type, hire date, probation end (after hire date), location, grade, cost center (suggested from the department), starting status (Onboarding, Probation, or Active only).
+2. **Step 2, job data:** company and branch first (decisions of 2026-12-07), then sector, department, position (linked lists inside the company), line manager (cannot be themself or one of their reports; the top of the structure is an allowed exception with a reason), employment type, hire date, probation end (after hire date; the default length comes from the branch country's settings), grade, cost center (suggested from the department), starting status (Onboarding, Probation, or Active only).
 3. **Step 3, first contract:** optional at creation, saved through P3-A8 when it exists (until then, the step stores the contract data on the draft).
 4. **Step 4, review and save:** returns the summary (no salary for users without the permission) and saves in one transaction; the employee code is generated on save.
 5. **Drafts:** `SaveDraft` keeps an incomplete employee that is not counted as an employee (decision "البيانات الإلزامية عند التعيين": the required fields per step come from settings).

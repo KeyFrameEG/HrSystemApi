@@ -17,9 +17,9 @@ Users find employees within their scope and see the organization as a tree.
 
 ## Scope
 
-1. **Directory** `POST Employees/GetEmployees`: columns code, name (both languages), photo, department, position, manager, employment type, hire date, service status, availability badge. Filters: search by name or code, sector, department, position, manager, location, employment type, status. Paging and sorting. Identity, bank, and salary are never list columns.
+1. **Directory** `POST Employees/GetEmployees`: columns code, name (both languages), photo, department, position, manager, employment type, hire date, service status, availability badge. Filters: search by name or code, company, sector, department, position, manager, location, employment type, status. Paging and sorting. Identity, bank, and salary are never list columns.
 2. Terminated employees appear only with the status filter and only for HR scope; they are never suggested for new work (BR-05).
-3. **Org chart** `POST Employees/GetOrgChart`: company, sector, department, employees, and vacant positions when headcount is enabled; cards hold no sensitive data; also returned as a flat list for mobile and keyboard use.
+3. **Org chart** `POST Employees/GetOrgChart`: the group, then each company (or the chosen one), sector, department, employees, and vacant positions when headcount is enabled; cards hold no sensitive data; also returned as a flat list for mobile and keyboard use.
 4. **Pickers** `POST Employees/GetEmployeePicker` (light list for manager, delegate, and assignee pickers, active only, within the scope the picker needs).
 
 ## Checks

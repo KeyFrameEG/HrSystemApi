@@ -17,7 +17,7 @@ A new employee gets a checklist from a template, with an owner and a due date fo
 
 ## Scope
 
-1. **Template:** items with the responsible party (IT, HR, line manager, a specific user, a role) and days before or after the start date.
+1. **Template:** items with the responsible party (IT, HR, line manager, a specific user, a role) and days before or after the start date (for example: register the fingerprint on the branch device, P8-A3).
 2. **Run:** created once per employee at creation (P3-A2); items with owner, due date, status (not started, in progress, done, waiting proof), proof when the policy requires it, progress percentage.
 3. Item owners see and update their own items; `HrOnboarding.Manage` sees all.
 4. A field `externalTaskId` stays empty until Phase 15 (Done tasks, P15-A7).

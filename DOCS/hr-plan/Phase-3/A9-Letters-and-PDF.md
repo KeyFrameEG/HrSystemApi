@@ -17,7 +17,7 @@ HR issues letters from templates in Arabic or English, previews them, and the is
 
 ## Scope
 
-1. **PDF in the browser, like the Reqaba project** (decision 2026-12-06): the backend builds the filled HTML (template, data, company header, footer, and logo, right to left for Arabic); the frontend turns it into a PDF in the browser. No PDF library and no browser on the server. Payslips use the same way (P11-A4).
+1. **PDF in the browser, like the Reqaba project** (decision 2026-12-06): the backend builds the filled HTML (template, data, the header, footer, and logo of the employee's company, right to left for Arabic); the frontend turns it into a PDF in the browser. No PDF library and no browser on the server. Payslips use the same way (P11-A4).
 2. **Templates:** type (offer, salary certificate, experience certificate, warning, contract), language, HTML body with placeholders (employee name, code, position, hire date, end date, salary for salary certificates), company header and footer and logo.
 3. **Preview** returns the filled HTML and the list of missing data before issuing.
 4. **Issue** checks the data again, gives a reference number, and receives the PDF the frontend made from the preview (upload rules of P1-A7: PDF only, size limit). It saves the file as an employee document and records who issued it. A retry with the same issue key never creates a second letter.
@@ -26,7 +26,7 @@ HR issues letters from templates in Arabic or English, previews them, and the is
 
 ## Checks
 
-- [ ] The preview HTML has the company header, footer, and logo, right to left for an Arabic letter and left to right for an English one.
+- [ ] The preview HTML has the header, footer, and logo of the employee's company, right to left for an Arabic letter and left to right for an English one.
 - [ ] Issuing without a file, or with a file that is not a PDF, is refused; a retry does not create a second letter.
 - [ ] Missing data is listed in the preview and blocks issuing.
 - [ ] A salary certificate is refused for a user without `HrPackage.View`.

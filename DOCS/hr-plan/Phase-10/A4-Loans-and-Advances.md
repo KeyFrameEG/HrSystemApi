@@ -17,7 +17,7 @@ Loans and advances have schedules and clear statuses, and installments are deduc
 
 ## Scope
 
-1. **Loan:** employee, amount, currency, reason, request (P4-A2 loan request), approved amount, disbursement date, deduction start, installments count or value; statuses requested, approved, disbursed, deducting, closed.
+1. **Loan:** employee, amount (system currency), reason, request (P4-A2 loan request), approved amount, disbursement date, deduction start, installments count or value; statuses requested, approved, disbursed, deducting, closed.
 2. **Schedule:** each installment with its month and status (scheduled, in run, deducted, not deducted with reason).
 3. Approval does not set "disbursed": disbursement is confirmed separately (it can happen outside the system).
 4. **Actions** with reason and visible effect: early settlement, waiver, postpone an installment (`HrLoan.Manage`).

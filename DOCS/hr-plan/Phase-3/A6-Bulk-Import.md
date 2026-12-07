@@ -18,7 +18,7 @@ HR imports employees from Excel with a preview, validation per row, and an error
 ## Scope
 
 1. **Steps:** upload, map columns, preview rows, validate, commit, error report. Endpoints `POST EmployeeImport/Upload`, `POST EmployeeImport/MapColumns`, `POST EmployeeImport/Validate`, `POST EmployeeImport/Commit`, `GET EmployeeImport/GetErrors` (`HrEmployee.Import`).
-2. **Checks per row:** required fields, duplicate or missing codes, unknown departments or positions, duplicate users or emails, similar employment types (reported for review).
+2. **Checks per row:** required fields, duplicate or missing codes, unknown companies, branches, departments, or positions, a department or branch of another company, duplicate users or emails, similar employment types (reported for review).
 3. Success of some rows never hides the failure of others; commit imports valid rows only, and the result lists each failed row with its reason.
 4. File format and batch size are settings (pending decision).
 

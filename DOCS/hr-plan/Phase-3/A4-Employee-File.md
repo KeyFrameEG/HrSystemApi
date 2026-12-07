@@ -21,7 +21,7 @@ The employee file shows each tab to the users allowed to see it, and saves each 
 2. **Tabs as sections:** personal, identity documents data, contact, emergency contacts (one primary), dependents, education and experience (end after start), bank (masked, restricted), and the read-only tabs filled by later parts (contracts, documents, assets, attendance and leave, performance).
 3. **Edit rules:** HR edits sections with `HrEmployee.Edit`; job data changes only through P3-A5; the employee sees their own file and changes the allowed fields through a data change request (P4-A2), not directly.
 4. **Endpoints:** `GET Employees/GetEmployeeById` (sections allowed for the user), `GET Employees/GetSection?section=`, `POST Employees/EditSection`, `GET Employees/ExportMyData` (the employee's own data as JSON, personal data law, SRS NFR-08).
-5. Birth date cannot be in the future; identity numbers follow the rules of their document type (company settings, seeded from the country template); an expired identity document can be saved as history with its status.
+5. Birth date cannot be in the future; identity numbers follow the rules of their document type (country settings of the branch's country, seeded from the country templates); an expired identity document can be saved as history with its status.
 
 ## Checks
 

@@ -17,9 +17,9 @@ Each employee has an effective-dated package and a separate hourly cost rate, ea
 
 ## Scope
 
-1. **SalaryPackage** (employee, currency, effective from, lines from components with amounts, notes); totals with earnings and deductions separate; history kept.
+1. **SalaryPackage** (employee, effective from, lines from components with amounts in the system currency, notes); totals with earnings and deductions separate; history kept.
 2. **Pay change** added to job changes (P3-A5): current and new package, effective date (mid-month allowed), reason, document; through the job change workflow when active.
-3. **CostRate** (employee, rate, currency, effective from): separate from the package; `HrCostRate.View` and `HrCostRate.Manage`.
+3. **CostRate** (employee, rate in the system currency, effective from): separate from the package; `HrCostRate.View` and `HrCostRate.Manage`.
 4. Grade band check: a package outside the grade band gives a warning (policy).
 5. **Endpoints:** `GET Payroll/GetPackage?employeeId=` and `GetPackageHistory` (`HrPackage.View`, logged), `POST Payroll/SavePackage` (`HrPackage.Manage`), `GET Payroll/GetCostRate`, `POST Payroll/SaveCostRate`.
 

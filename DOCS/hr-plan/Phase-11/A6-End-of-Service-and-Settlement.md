@@ -17,7 +17,7 @@ The final settlement of a leaving employee is calculated with its sources and re
 
 ## Scope
 
-1. Settlement lines: remaining salary for the last month, leave encashment from the balance, end-of-service benefit by the payroll rules of P10-A3 (service years, termination reason), loan recovery, other dues.
+1. Settlement lines: remaining salary for the last month, leave encashment from the balance, end-of-service benefit by the payroll rules of the branch's country (P10-A3: service years, termination reason), the decided attendance deductions of the last month (P10-A5), loan recovery, other dues.
 2. Visible only to `HrPayroll.View` and `HrOffboarding.Manage` holders with `HrPackage.View`.
 3. The settlement is included in the run of its month or paid off-cycle by setting.
 

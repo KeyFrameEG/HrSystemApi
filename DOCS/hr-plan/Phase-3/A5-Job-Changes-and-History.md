@@ -17,7 +17,7 @@ Every transfer, promotion, rehire, suspension, or resumption is an effective-dat
 
 ## Scope
 
-1. **Change types:** transfer (department, position, manager, location, cost center), promotion (position, grade), rehire (new service period, keeps the previous one), suspend and resume (not a termination). Pay change is added in P10-A2.
+1. **Change types:** transfer (company, branch, department, position, manager, cost center; a branch in another country changes the employee's country rules from the effective date, shown in the preview), promotion (position, grade), rehire (new service period, keeps the previous one), suspend and resume (not a termination). Pay change is added in P10-A2.
 2. **Preview** `POST JobChanges/Preview`: before and after, effects (pending requests with the current manager: stay or move, a decision the user takes, never automatic; projects never move by a transfer).
 3. **Save or send for approval:** `POST JobChanges/Save` (direct, `HrEmployee.JobChange`) or `POST JobChanges/SubmitForApproval` when the job change workflow is active (P4-A1, workflow type `JobChange`).
 4. **Future changes** are stored as scheduled and applied by a daily job on their date; `GET JobChanges/GetScheduled`, `POST JobChanges/Cancel` before the date.

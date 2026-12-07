@@ -19,7 +19,7 @@ Recorded overtime and approved overtime are separate, and only approved overtime
 
 1. **Recorded** overtime comes from processing (P8-A4). **Approved** overtime comes from an overtime request: employee, date, hours or period, reason, project or cost center, attachment.
 2. `POST Overtime/Request` runs the overtime workflow (condition example: more than 10 hours adds the sector head); `POST Overtime/GetAll` within scope shows recorded, approved, and status (pending, approved, included in payroll month).
-3. Rate multipliers and hour limits are payroll rules in the company settings (P10-A3), not values in code.
+3. Rate multipliers and hour limits are payroll rules in the country settings (P10-A3), not values in code.
 
 ## Checks
 

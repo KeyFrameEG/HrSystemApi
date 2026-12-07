@@ -1,8 +1,8 @@
-# P1-A10: HR settings, company settings and country templates, phase flags, background jobs
+# P1-A10: HR settings, country settings and templates, system currency, phase flags, background jobs
 
 | Item | Value |
 |---|---|
-| Status | Done |
+| Status | In Progress (rework of 2026-12-07) |
 | Owner | Mustafa |
 | Depends on | P1-A4 |
 | Branch | `feature/hr-p1` |
@@ -10,6 +10,32 @@
 | Sources | SRS HrSetting, NFR-04, NFR-07; UI/UX sections 16, 29 |
 
 Read `00-General-Plan.md` first.
+
+## Rework of 2026-12-07
+
+The part was built for one company in one country per installation (decision 2026-12-06). The decisions of 2026-12-07 (plan section 2.10) put several companies, with branches in different countries, in one installation, with one currency. The scope and checks below change what was built; the original scope, checks, and decisions after them stay as the record of the first version.
+
+**Scope:**
+
+1. **Country settings and system settings:** each setting in `SettingCatalog` is either system-wide or per country (plan section 2.9). A country setting keeps one history per supported country (`EG`, `SA`); a system setting keeps one. Of the current settings only `General.WeeklyOffDays` is per country; the leave, attendance, and payroll parts add theirs as country settings.
+2. **No installation country:** `General.Country` and the `Company:Country` configuration go. A new database seeds both countries: the country settings get the Egyptian and the Saudi starting values, and the `Bank` lookup gets both bank lists, each value with its country (the lookup gets an optional `CountryCode`; `GetLookups` for `Bank` takes an optional `country`).
+3. **System currency:** `General.Currency` is one system value, `USD` to start (the prototype's example); HR changes it at setup. Once an amount exists it refuses a change (the first amounts are the grade bands of P2-A3, which add that check).
+4. **System starting values:** Hijri display off, the same code pattern, language, alerts, retention, and phase flags as before.
+5. **Endpoints:** `GetSettings`, `PreviewChanges`, and `SaveSettings` take `country` for a country setting (required) and refuse it for a system setting; each setting returns its scope (`System` or `Country`). New `GET Settings/GetCountries` (`HrSettings.Manage`): each supported country with the summary of its settings; P2-A1 and P2-A4 add its companies and branches.
+6. **Existing databases:** `DoneHR_Dev` was set up for Egypt. The migration keeps its country rows as Egypt's and removes `General.Country`; the start adds the Saudi values and banks that are missing. No customer database exists yet.
+7. Update `API-Contract.md`: the "Money" rule (every amount in the system currency; issued records keep their currency code), the `Settings` section, and the `Bank` list.
+
+**Checks:**
+
+- [ ] A new database starts with both countries: `General.WeeklyOffDays` has an Egyptian and a Saudi value, both bank lists exist with their country, the currency is `USD`, and nothing needs `Company:Country`.
+- [ ] Saving the Saudi value of a country setting leaves the Egyptian value and its history unchanged; a country setting without `country`, or a system setting with it, answers 400 on its row.
+- [ ] `General.Country` no longer exists in the settings, the endpoints, or the code.
+- [ ] `DoneHR_Dev` with its phase 1 data upgrades by the start without losing a row: its weekly off days become Egypt's, and the Saudi values and banks are added.
+- [ ] The phase 1 checks (plan section 8) still pass, with their counts updated.
+- [ ] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors; one migration for the rework.
+- [ ] Every new or changed endpoint is in `API-Contract.md`, and every new message is in both `SharedResource` files.
+
+## First version (2026-12-06)
 
 ## Goal
 
