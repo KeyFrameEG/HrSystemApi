@@ -7,11 +7,11 @@ using Microsoft.Extensions.Logging;
 namespace DAL.Seeder
 {
     /// <summary>
-    /// A new installation (no country stored yet) gets the template of the configured country once: its
-    /// banks in the Bank list and the starting value of every setting. On later starts only a setting
-    /// added to SettingCatalog since is added, with the starting value of the stored country; values HR
-    /// changed are never touched. Starting values apply from the beginning (EffectiveFrom is the minimum
-    /// date), so a calculation for any past day finds them.
+    /// Adds every setting of SettingCatalog that has no value yet, with its starting value: a system
+    /// setting once, a country setting once for each supported country. A country is set up in the run
+    /// that first gives it country settings, and its banks join the Bank list then. Values HR changed are
+    /// never touched. Starting values apply from the beginning (EffectiveFrom is the minimum date), so a
+    /// calculation for any past day finds them.
     /// </summary>
     public class SettingSeeder
     {
@@ -24,41 +24,31 @@ namespace DAL.Seeder
             _logger = logger;
         }
 
-        public async Task SeedAsync(string? configuredCountry)
+        public async Task SeedAsync()
         {
-            var country = await StoredCountryAsync();
-            if (country == null)
+            var stored = await _context.HrSettings.Select(s => new { s.Key, s.Country }).Distinct().ToListAsync();
+            var setUpCountries = stored.Select(s => s.Country).OfType<string>().ToHashSet();
+            var missing = (from entry in SettingCatalog.All
+                           from country in entry.StoredCountries
+                           where !stored.Any(s => s.Key.Equals(entry.Key, StringComparison.OrdinalIgnoreCase) && s.Country == country)
+                           select new HrSetting
+                           {
+                               Key = entry.Key,
+                               Country = country,
+                               Value = entry.StartingValue(country),
+                               EffectiveFrom = DateOnly.MinValue,
+                           }).ToList();
+
+            foreach (var country in Countries.All.Where(c => !setUpCountries.Contains(c)))
             {
-                country = NewInstallationCountry(configuredCountry);
                 await AddBanksAsync(country);
-                _logger.LogInformation("Applied the {Country} template.", country);
-            }
-            else if (configuredCountry != null && !configuredCountry.Equals(country, StringComparison.OrdinalIgnoreCase))
-            {
-                _logger.LogWarning("Company:Country is {Configured}, but this installation was set up for {Stored}; the stored country is kept.", configuredCountry, country);
+                _logger.LogInformation("Set up the {Country} settings and banks.", country);
             }
 
-            var storedKeys = await _context.HrSettings.Select(s => s.Key).Distinct().ToListAsync();
-            var missing = SettingCatalog.All.Where(entry => !storedKeys.Contains(entry.Key, StringComparer.OrdinalIgnoreCase)).ToList();
-            _context.HrSettings.AddRange(missing.Select(entry => new HrSetting
-            {
-                Key = entry.Key,
-                Value = entry.StartingValue(country),
-                EffectiveFrom = DateOnly.MinValue,
-            }));
+            _context.HrSettings.AddRange(missing);
             await _context.SaveChangesAsync();
             if (missing.Count > 0)
                 _logger.LogInformation("Seeded {Count} setting(s).", missing.Count);
-        }
-
-        private Task<string?> StoredCountryAsync() =>
-            _context.HrSettings.Where(s => s.Key == SettingKeys.Country).Select(s => s.Value).FirstOrDefaultAsync();
-
-        private static string NewInstallationCountry(string? configuredCountry)
-        {
-            var country = Countries.All.FirstOrDefault(c => c.Equals(configuredCountry?.Trim(), StringComparison.OrdinalIgnoreCase));
-            return country ?? throw new InvalidOperationException(
-                $"'{CompanyOptions.Section}:Country' must be {string.Join(" or ", Countries.All)} to set up a new installation (it is '{configuredCountry}').");
         }
 
         /// <summary>A bank already in the list under either name is left as it is.</summary>
@@ -72,7 +62,7 @@ namespace DAL.Seeder
                 var exists = bankList.Values.Any(v => v.NameAr.Equals(bank.NameAr, StringComparison.OrdinalIgnoreCase)
                     || v.NameEn.Equals(bank.NameEn, StringComparison.OrdinalIgnoreCase));
                 if (!exists)
-                    bankList.Values.Add(new Lookup { NameAr = bank.NameAr, NameEn = bank.NameEn, SortOrder = ++sortOrder });
+                    bankList.Values.Add(new Lookup { NameAr = bank.NameAr, NameEn = bank.NameEn, CountryCode = country, SortOrder = ++sortOrder });
             }
         }
     }

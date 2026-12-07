@@ -9,7 +9,7 @@ using Microsoft.Extensions.Localization;
 
 namespace API.Controllers
 {
-    /// <summary>The company settings (ش26): HrSettings.Manage; the enabled phases for the menu: any signed-in user.</summary>
+    /// <summary>The system and country settings (ش26): HrSettings.Manage; the enabled phases for the menu: any signed-in user.</summary>
     [ApiController]
     [Route("api/[controller]/[action]")]
     public class SettingsController : ControllerBase
@@ -41,6 +41,12 @@ namespace API.Controllers
             var changes = await _settings.SaveSettingsAsync(model);
             return Succeeded(changes, changes.Count == 0 ? "SettingsNoChanges" : "SettingsSaved");
         }
+
+        /// <summary>The supported countries with their country settings in force (tab "الشركات والدول").</summary>
+        [HttpGet]
+        [Authorize(Permission.HrSettings.Manage)]
+        public async Task<RequestResponse<List<CountryVM>>> GetCountries() =>
+            Succeeded(await _settings.GetCountriesAsync(), "RequestSucceeded");
 
         [HttpGet]
         public async Task<RequestResponse<List<FeatureVM>>> GetEnabledFeatures() =>

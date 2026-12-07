@@ -1,9 +1,9 @@
 namespace DAL.Seeder
 {
     /// <summary>
-    /// What a new installation gets for its country besides the settings' starting values: the country's
-    /// banks as values of the Bank list. Leave policies, holidays, payroll rules, and the bank file format
-    /// are added here by their parts.
+    /// What each supported country gets besides its settings' starting values: its banks as values of the
+    /// Bank list, added when the country is set up. Leave policies, holidays, payroll rules, and the bank
+    /// file format are added here by their parts.
     /// </summary>
     public static class CountryTemplates
     {

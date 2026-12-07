@@ -10,7 +10,8 @@ namespace DAL.Config.Settings
         {
             builder.Property(s => s.Key).HasMaxLength(100).IsRequired();
             builder.Property(s => s.Value).HasMaxLength(500).IsRequired();
-            builder.HasIndex(s => new { s.Key, s.EffectiveFrom });
+            builder.Property(s => s.Country).HasMaxLength(2);
+            builder.HasIndex(s => new { s.Key, s.Country, s.EffectiveFrom });
         }
     }
 }

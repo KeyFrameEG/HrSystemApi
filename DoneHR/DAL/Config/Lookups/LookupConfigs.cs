@@ -21,6 +21,7 @@ namespace DAL.Config.Lookups
         {
             builder.Property(l => l.NameAr).HasMaxLength(200).IsRequired();
             builder.Property(l => l.NameEn).HasMaxLength(200).IsRequired();
+            builder.Property(l => l.CountryCode).HasMaxLength(2);
             builder.HasIndex(l => l.SystemKey).IsUnique().HasFilter("[SystemKey] IS NOT NULL");
             builder.HasIndex(l => new { l.CategoryId, l.NameAr }).IsUnique();
             builder.HasIndex(l => new { l.CategoryId, l.NameEn }).IsUnique();

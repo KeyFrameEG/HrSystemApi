@@ -14,7 +14,7 @@ This is the reference the frontend developer integrates against. Every endpoint 
 - **401:** no token, an expired token, or the session was ended after the user's roles or permissions changed.
 - **Sensitive fields** (`00-General-Plan.md` section 4.5) are left out of the response for users without the permission. The frontend shows the field only when it is present.
 - **Files** are returned as names; the signed URL for display comes from `POST Files/SignUrls`.
-- **Money** is always returned with its currency code, and totals of different currencies are returned separately.
+- **Money** is in the system currency (`General.Currency`, one for all companies), so totals add up across companies and countries. A record that is issued (payslip, bank file, journal) also returns the currency code it was issued with.
 - **Dates** are `yyyy-MM-dd`; attendance times are returned with their time zone offset.
 
 ## Refused requests
@@ -269,21 +269,21 @@ The user object (`UserVM`), in `GetUsers` and `GetUserById`: `id` (string), `use
 
 Reference lists for the dropdowns of every screen, and the lookups tab of the HR settings (ش26). Every list has a key (`category`), and every value has an `id`. A **system value** has a `systemKey` such as `DocumentType.Passport`: the system's rules depend on it, so it cannot be deactivated and its key never changes (its names and order can). Other values have `systemKey: null`: values the list started with, or values HR added. Values are never deleted, only deactivated: a deactivated value leaves the dropdowns, and records that already hold it still show its name. Save the value's `id` in other records, never its name.
 
-Lists (`category`): `Nationality`, `Gender`, `MaritalStatus`, `Religion`, `Bank` (empty until the country settings fill it), `DocumentType`, `EducationLevel`, `Relationship`, `AssetType`, `TerminationReason`, `ContractType`, `EmploymentType`, `HrRequestCategory`. `Gender`, `MaritalStatus` and `HrRequestCategory` are fixed: no value can be added to them (`allowsCustomValues: false`, hide the add button).
+Lists (`category`): `Nationality`, `Gender`, `MaritalStatus`, `Religion`, `Bank` (each value with its country: 12 Egyptian and 11 Saudi banks to start), `DocumentType`, `EducationLevel`, `Relationship`, `AssetType`, `TerminationReason`, `ContractType`, `EmploymentType`, `HrRequestCategory`. `Gender`, `MaritalStatus` and `HrRequestCategory` are fixed: no value can be added to them (`allowsCustomValues: false`, hide the add button).
 
-The value object (`LookupVM`): `id` (int), `systemKey` (string or `null`), `name` (in the request language: use it in dropdowns), `nameAr`, `nameEn` (for the edit form), `isSystem` (bool: disable the deactivate button), `isActive`, `sortOrder` (int, from 1). Values come sorted by `sortOrder`.
+The value object (`LookupVM`): `id` (int), `systemKey` (string or `null`), `name` (in the request language: use it in dropdowns), `nameAr`, `nameEn` (for the edit form), `isSystem` (bool: disable the deactivate button), `isActive`, `sortOrder` (int, from 1), `countryCode` (`EG`, `SA`, or `null` for a value of every country; set on banks). Values come sorted by `sortOrder`.
 
 ```json
 { "id": 52, "systemKey": "DocumentType.Passport", "name": "Passport", "nameAr": "جواز السفر", "nameEn": "Passport",
-  "isSystem": true, "isActive": true, "sortOrder": 2 }
+  "isSystem": true, "isActive": true, "sortOrder": 2, "countryCode": null }
 ```
 
 ### GetLookups
-- Verb / Route: `GET api/Lookups/GetLookups?category={category}&includeInactive={bool}`
+- Verb / Route: `GET api/Lookups/GetLookups?category={category}&includeInactive={bool}&country={country}`
 - Permission: token only (any signed-in user)
-- Request: `category` (string, query, required: one of the lists above), `includeInactive` (bool, query, optional, default `false`: `true` for the settings tab)
+- Request: `category` (string, query, required: one of the lists above), `includeInactive` (bool, query, optional, default `false`: `true` for the settings tab), `country` (query, optional, `EG` or `SA` in any letter case: the values of that country and the values of every country; for the bank of an employee, pass the country of their branch)
 - Response data: array of `LookupVM`; `message` "Request completed successfully." / "تمت العملية بنجاح."
-- Errors: 400 `errors.category` "This field is required."; 400 `errors.includeInactive` for a value that is not `true` or `false`; 401; 404 when the list does not exist
+- Errors: 400 `errors.category` "This field is required."; 400 `errors.includeInactive` for a value that is not `true` or `false`; 400 `errors.country` "The value of this field is not valid." for another country; 401; 404 when the list does not exist
 - Status: Ready on `feature/hr-p1`
 
 ### GetCategories
@@ -302,17 +302,17 @@ The value object (`LookupVM`): `id` (int), `systemKey` (string or `null`), `name
 ### AddLookup
 - Verb / Route: `POST api/Lookups/AddLookup`
 - Permission: `HrSettings.Manage`
-- Request: `category` (string, required), `nameAr`, `nameEn` (string, required, up to 200, unique in the list). The value is added active, at the end of the list
+- Request: `category` (string, required), `nameAr`, `nameEn` (string, required, up to 200, unique in the list), `countryCode` (optional, `EG` or `SA`: a value of one country, such as a bank; empty for every country). The value is added active, at the end of the list
 - Response data: `null`; the new value's id in `outId`; `message` "The value was added successfully." / "تمت إضافة القيمة بنجاح."
-- Errors: 400 per field "This field is required."; 400 "The value of this field is not valid." for a name over 200 characters; 403; 404 when the list does not exist; 409 "This list has fixed values; new values cannot be added to it." / "قيم هذه القائمة ثابتة ولا يمكن إضافة قيم جديدة إليها."; 409 "Another value in this list already has this Arabic or English name." / "توجد قيمة أخرى في هذه القائمة بنفس الاسم العربي أو الإنجليزي." (a deactivated value counts: activate it instead)
+- Errors: 400 per field "This field is required."; 400 "The value of this field is not valid." for a name over 200 characters or another country in `countryCode`; 403; 404 when the list does not exist; 409 "This list has fixed values; new values cannot be added to it." / "قيم هذه القائمة ثابتة ولا يمكن إضافة قيم جديدة إليها."; 409 "Another value in this list already has this Arabic or English name." / "توجد قيمة أخرى في هذه القائمة بنفس الاسم العربي أو الإنجليزي." (a deactivated value counts: activate it instead)
 - Status: Ready on `feature/hr-p1`
 
 ### EditLookup
 - Verb / Route: `POST api/Lookups/EditLookup`
 - Permission: `HrSettings.Manage`
-- Request: `id` (int, required), `nameAr`, `nameEn` (as in `AddLookup`), `sortOrder` (int, required, from 1). Works on system values too: their `systemKey` stays
+- Request: `id` (int, required), `nameAr`, `nameEn` (as in `AddLookup`), `sortOrder` (int, required, from 1), `countryCode` (as in `AddLookup`; send the current one to keep it: an empty value makes it a value of every country). Works on system values too: their `systemKey` stays
 - Response data: `null`; `message` "The value was edited successfully." / "تم تعديل القيمة بنجاح."
-- Errors: 400 `errors.id`, `errors.nameAr`, `errors.nameEn`, `errors.sortOrder`; 403; 404; 409 "Another value in this list already has this Arabic or English name."
+- Errors: 400 `errors.id`, `errors.nameAr`, `errors.nameEn`, `errors.sortOrder`, `errors.countryCode`; 403; 404; 409 "Another value in this list already has this Arabic or English name."
 - Status: Ready on `feature/hr-p1`
 
 ### SetActive
@@ -447,12 +447,12 @@ The audit log (every create, update, and delete, with old and new values) and th
 
 ## Settings
 
-The company settings screen (ش26: general, alerts, retention, and the phases switched on). One company per installation: the country is chosen at installation and cannot be changed; the other values started from the country's template and are edited here. A change never overwrites a value: it adds a new value from a start day (today, or a later day), and the history stays.
+The settings screen (ش26: general, alerts, retention, the phases switched on, and the tab "الشركات والدول"). An installation holds several companies whose branches can be in different countries. A **system setting** has one value for the installation (the currency, the code pattern, the alerts, ...). A **country setting** has one value per supported country (`EG`, `SA`), and an employee follows the value of their branch's country; both countries start from their templates. A change never overwrites a value: it adds a new value from a start day (today, or a later day), and the history stays (per country for a country setting).
 
-The setting object (`SettingVM`): `key` (such as `General.Currency`), `name` (request language), `section`, `type` (`Text`, `Integer`, `Boolean`, `Choice`, `MultiChoice`, `Currency`, `CodePattern`), `options` (for `Choice` and `MultiChoice`: array of `value` and `name`; `null` otherwise), `min`, `max` (for `Integer`), `isReadOnly`, `value` (text: `true`/`false` for a boolean, values joined with `,` for several, in the options' order), `effectiveFrom` (`yyyy-MM-dd`, or `null` for the value the installation started with), `changedBy` (user name) and `changedAt` (UTC), both `null` for a starting value, `scheduledValue` and `scheduledFrom` (a saved value that starts on a later day, or `null`).
+The setting object (`SettingVM`): `key` (such as `General.Currency`), `name` (request language), `section`, `scope` (`System` or `Country`), `country` (`EG` or `SA` for a country setting, `null` for a system setting), `type` (`Text`, `Integer`, `Boolean`, `Choice`, `MultiChoice`, `Currency`, `CodePattern`), `options` (for `Choice` and `MultiChoice`: array of `value` and `name`; `null` otherwise), `min`, `max` (for `Integer`), `value` (text: `true`/`false` for a boolean, values joined with `,` for several, in the options' order), `effectiveFrom` (`yyyy-MM-dd`, or `null` for the value the installation started with), `changedBy` (user name) and `changedAt` (UTC), both `null` for a starting value, `scheduledValue` and `scheduledFrom` (a saved value that starts on a later day, or `null`).
 
 Keys by section:
-- `general`: `General.Country` (read only, `EG` / `SA`), `General.Currency` (three letters), `General.WeeklyOffDays` (days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`)
+- `general`: `General.Currency` (system: three letters, `USD` to start; one currency for all companies), `General.WeeklyOffDays` (country setting: days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`)
 - `alerts`: `Alerts.DocumentExpiryDays` (1 to 365), `Alerts.ContractExpiryDays` (1 to 365), `Alerts.ProbationEndDays` (1 to 180), `Alerts.MandatoryNotificationGroups` (the notification groups users cannot switch off; see Notifications)
 - `retention`: `Retention.YearsAfterLeaving` (1 to 50), `Retention.Action` (`Archive`, `Anonymize`)
 - `features`: `Features.Organization`, `Features.Employees`, `Features.Requests`, `Features.Leave`, `Features.Offboarding`, `Features.Dashboard`, `Features.Attendance`, `Features.Timesheets`, `Features.PayrollSetup`, `Features.Payroll`, `Features.Performance`, `Features.Recruitment`, `Features.SmartReports`, `Features.DoneIntegration` (booleans, named after the phase)
@@ -460,25 +460,28 @@ Keys by section:
 **Saving is two steps:** send the form to `PreviewChanges`, show the list of changes to confirm, then send the same body to `SaveSettings`.
 
 ### GetSettings
-- Verb / Route: `GET api/Settings/GetSettings?section={section}`
+- Verb / Route: `GET api/Settings/GetSettings?section={section}&country={country}`
 - Permission: `HrSettings.Manage`
-- Request: `section` (query, required: `general`, `alerts`, `retention`, `features`)
-- Response data: array of `SettingVM` in screen order
-- Errors: 400 `errors.section`; 401; 403; 404 for an unknown section
+- Request: `section` (query, required: `general`, `alerts`, `retention`, `features`), `country` (query, optional, `EG` or `SA`: the country settings of that country only; without it each country setting comes once per country, Egypt first)
+- Response data: array of `SettingVM` in screen order; system settings always
+- Errors: 400 `errors.section`; 400 `errors.country` for another country; 401; 403; 404 for an unknown section
 - Status: Ready on `feature/hr-p1`
 
 ```json
-{ "key": "General.Currency", "name": "Currency", "section": "general", "type": "Currency", "options": null, "min": null, "max": null,
-  "isReadOnly": false, "value": "EGP", "effectiveFrom": "2026-12-07", "changedBy": "admin", "changedAt": "2026-12-07T09:12:44.513",
+{ "key": "General.Currency", "name": "System currency", "section": "general", "scope": "System", "country": null, "type": "Currency",
+  "options": null, "min": null, "max": null, "value": "USD", "effectiveFrom": null, "changedBy": null, "changedAt": null,
   "scheduledValue": null, "scheduledFrom": null }
+{ "key": "General.WeeklyOffDays", "name": "Weekly days off", "section": "general", "scope": "Country", "country": "SA", "type": "MultiChoice",
+  "options": [{ "value": "Sunday", "name": "Sunday" }, "..."], "min": null, "max": null, "value": "Thursday,Friday",
+  "effectiveFrom": "2026-12-07", "changedBy": "admin", "changedAt": "2026-12-07T12:20:31.402", "scheduledValue": null, "scheduledFrom": null }
 ```
 
 ### PreviewChanges
 - Verb / Route: `POST api/Settings/PreviewChanges`
 - Permission: `HrSettings.Manage`
-- Request: `settings` (array, required, up to 100: `key`, `value` as text), `effectiveFrom` (`yyyy-MM-dd`, optional: today when not sent; never before today). Send the whole form or only what changed
-- Response data: the changes the save would make, nothing saved: array of `key`, `name`, `section`, `oldValue` (the value in force on the start day), `newValue` (as it will be stored: "egp" becomes `EGP`), `effectiveFrom`. A value equal to the one in force is not listed; an empty array means nothing would change
-- Errors: 400 `errors.settings`; 400 `errors["settings[0].key"]` for an unknown key and `errors["settings[0].value"]` "The value of this field is not valid." for a value the setting does not accept; 400 `errors.effectiveFrom` "The start date cannot be before today." / "تاريخ بدء السريان لا يمكن أن يكون قبل اليوم."; 409 "This setting cannot be changed after the system is set up." / "لا يمكن تغيير هذا الإعداد بعد إعداد النظام." (a different country); 401; 403
+- Request: `settings` (array, required, up to 100: `key`, `country` (required for a country setting, `EG` or `SA`; leave it out for a system setting), `value` as text), `effectiveFrom` (`yyyy-MM-dd`, optional: today when not sent; never before today). Send the whole form or only what changed
+- Response data: the changes the save would make, nothing saved: array of `key`, `name`, `section`, `country` (`null` for a system setting), `oldValue` (the value in force on the start day), `newValue` (as it will be stored: "egp" becomes `EGP`), `effectiveFrom`. A value equal to the one in force is not listed; an empty array means nothing would change
+- Errors: 400 `errors.settings`; 400 `errors["settings[0].key"]` for an unknown key and `errors["settings[0].value"]` "The value of this field is not valid." for a value the setting does not accept; 400 `errors["settings[0].country"]` for a country setting without a supported country, or a system setting with a country; 400 `errors.effectiveFrom` "The start date cannot be before today." / "تاريخ بدء السريان لا يمكن أن يكون قبل اليوم."; 401; 403
 - Status: Ready on `feature/hr-p1`
 
 ### SaveSettings
@@ -487,6 +490,14 @@ Keys by section:
 - Request: as `PreviewChanges`
 - Response data: the changes saved (as `PreviewChanges`); `message` "The settings were saved." / "تم حفظ الإعدادات.", or "There are no changes to save." / "لا توجد تغييرات لحفظها." with an empty array
 - Errors: as `PreviewChanges`
+- Status: Ready on `feature/hr-p1`
+
+### GetCountries
+- Verb / Route: `GET api/Settings/GetCountries`
+- Permission: `HrSettings.Manage`
+- Request: -
+- Response data: the supported countries (tab "الشركات والدول"): `code` (`EG`, `SA`), `name` (request language: Egypt / مصر, Saudi Arabia / السعودية), `settings` (array of `SettingVM`: the country settings in force for that country). Save a change with `SaveSettings` and the country. The companies and branches of each country are added with phase 2
+- Errors: 401, 403
 - Status: Ready on `feature/hr-p1`
 
 ### GetEnabledFeatures
