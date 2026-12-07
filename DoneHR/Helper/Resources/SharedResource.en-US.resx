@@ -225,4 +225,25 @@
   <data name="LastSystemAdmin" xml:space="preserve">
     <value>The system must keep at least one active System Admin.</value>
   </data>
+  <data name="LookupAdded" xml:space="preserve">
+    <value>The value was added successfully.</value>
+  </data>
+  <data name="LookupEdited" xml:space="preserve">
+    <value>The value was edited successfully.</value>
+  </data>
+  <data name="LookupActivated" xml:space="preserve">
+    <value>The value was activated.</value>
+  </data>
+  <data name="LookupDeactivated" xml:space="preserve">
+    <value>The value was deactivated.</value>
+  </data>
+  <data name="LookupNameExists" xml:space="preserve">
+    <value>Another value in this list already has this Arabic or English name.</value>
+  </data>
+  <data name="LookupCategoryFixed" xml:space="preserve">
+    <value>This list has fixed values; new values cannot be added to it.</value>
+  </data>
+  <data name="SystemLookupCannotBeDeactivated" xml:space="preserve">
+    <value>A system value cannot be deactivated.</value>
+  </data>
 </root>

@@ -400,6 +400,7 @@ The layer names and folders are the same as Done, so a pattern can be copied fro
 | Audit (SEC-04) | One `AuditLog` table: entity, id, action, old and new values, user, time. Viewing salary, package, identity, or bank data writes a `SensitiveViewLog` row |
 | Encryption (SEC-03) | Identity numbers, IBAN, and salary amounts encrypted at rest with EF value converters and ASP.NET Data Protection keys outside the database (P1-A9) |
 | Concurrency | `rowversion` on records that two people can change at once: balances, requests, workflow instances, payroll runs, timesheets |
+| Unique values | A unique name, code, or email has a unique index, is checked before saving (409 with its message), and a save the index refuses because another request took the value at the same moment gets the same 409 (`BLL/Infrastructure/Persistence/DbUpdateErrors.cs`, P1-A6), never 500 |
 | Phase flags | Settings say which phases are enabled; endpoints of a disabled phase return 404 and its menus are not returned (UI/UX section 2) |
 | Company settings | One company per installation. Everything in section 2.9 is a company setting, effective-dated where it affects calculations, seeded once from the Egypt or Saudi Arabia template chosen at setup |
 | Numbers | Money as `decimal(18,2)` with a currency code; hours as `decimal(9,2)` |
@@ -440,7 +441,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `Auth` | Login, RefreshToken, Logout, ChangePassword, ForgotPassword, ResetPassword | Public / token | P1-A3 |
 | `Users` | GetUsers, GetUserById, AddUser, EditUser, SetActive, SetRoles, LinkEmployee | `HrUsers.Manage` | P1-A5 |
 | `Roles` | GetRoles, GetPermissions, AddRole, EditRole, SetRolePermissions, DeleteRole | `HrRoles.Manage` | P1-A4 |
-| `Lookups` | GetLookups (by category), AddLookup, EditLookup, SetActive | Read: token; write: `HrSettings.Manage` | P1-A6 |
+| `Lookups` | GetLookups (by category), GetCategories, AddLookup, EditLookup, SetActive | GetLookups: token; the others: `HrSettings.Manage` | P1-A6 |
 | `Files` | SignUrls | Token + file rule | P1-A7 |
 | `Notifications` | GetMyNotifications, MarkRead, GetMySettings, SaveMySettings | Token | P1-A8 |
 | `Audit` | GetAuditLog, GetSensitiveViews | `HrAudit.View` | P1-A9 |
@@ -536,7 +537,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P1-A3 | Identity and login: users, JWT, refresh, logout, passwords, session revocation | P1-A2 | Mustafa | Done |
 | P1-A4 | Dynamic permissions, system roles, default grants, roles screen | P1-A3 | Mustafa | Done |
 | P1-A5 | Users screen: HR-only users and employee accounts | P1-A4 | Mustafa | Done |
-| P1-A6 | Lookups with system keys | P1-A2 | - | Not Started |
+| P1-A6 | Lookups with system keys | P1-A2 | Mustafa | Done |
 | P1-A7 | Private files and signed URLs | P1-A3 | - | Not Started |
 | P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | - | Not Started |
 | P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | - | Not Started |

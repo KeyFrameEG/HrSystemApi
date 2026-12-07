@@ -1,8 +1,10 @@
 using System.Linq.Expressions;
 using BLL.Infrastructure.Auth;
+using BLL.Infrastructure.Persistence;
 using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Users;
+using DAL.Config.Identity;
 using DAL.Entities.Identity;
 using Helper;
 using Helper.Auth;
@@ -105,11 +107,11 @@ namespace BLL.Business
                 CreatedAt = DateTime.UtcNow,
             };
 
-            await _uow.InTransactionAsync(async () =>
+            await RefuseTakenUserNameOrEmailAsync(() => _uow.InTransactionAsync(async () =>
             {
                 EnsureSucceeded(await _users.CreateAsync(user, model.Password));
                 await AddRolesAsync(user.Id, roles.Select(r => r.Id));
-            });
+            }));
             return user.Id;
         }
 
@@ -120,7 +122,7 @@ namespace BLL.Business
             user.NameAr = model.NameAr.Trim();
             user.NameEn = model.NameEn.Trim();
             user.PreferredLanguage = model.PreferredLanguage;
-            EnsureSucceeded(await _users.UpdateAsync(user));
+            await RefuseTakenUserNameOrEmailAsync(async () => EnsureSucceeded(await _users.UpdateAsync(user)));
         }
 
         /// <summary>Deactivating ends the user's sessions at once; activating lets them log in again.</summary>
@@ -292,6 +294,26 @@ namespace BLL.Business
         {
             _uow.DbContext.UserRoles.AddRange(roleIds.Select(roleId => new IdentityUserRole<string> { UserId = userId, RoleId = roleId }));
             await _uow.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// A user name or email taken by another request between Identity's check and the save is refused by
+        /// the unique indexes; UserManager lets that error through, so it gets the same conflict as the check.
+        /// </summary>
+        private static async Task RefuseTakenUserNameOrEmailAsync(Func<Task> save)
+        {
+            try
+            {
+                await save();
+            }
+            catch (DbUpdateException exception) when (exception.IsUniqueViolation(ApplicationUserConfig.UserNameIndex))
+            {
+                throw new ConflictException(nameof(IdentityErrorDescriber.DuplicateUserName));
+            }
+            catch (DbUpdateException exception) when (exception.IsUniqueViolation(ApplicationUserConfig.EmailIndex))
+            {
+                throw new ConflictException(nameof(IdentityErrorDescriber.DuplicateEmail));
+            }
         }
 
         /// <summary>

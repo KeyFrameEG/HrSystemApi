@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -36,9 +37,15 @@ builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection(AuthOpt
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+// A failed command or save is logged by whoever handles it: the error middleware logs an unexpected one
+// with its exception, and a save refused by a unique index becomes a 409. EF's own error entries would
+// repeat it and add the refused value (an email, for example) to the log, so they go to Debug.
 builder.Services.AddDbContext<Context>(options => options
     .UseSqlServer(connectionString)
-    .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
+    .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
+    .ConfigureWarnings(warnings => warnings.Log(
+        (RelationalEventId.CommandError, LogLevel.Debug),
+        (CoreEventId.SaveChangesFailed, LogLevel.Debug))));
 
 // Identity: users, roles and tokens only (no cookies; the API signs in with JWT). A user name has no
 // "@", so the login box (user name or email) can never match two users.

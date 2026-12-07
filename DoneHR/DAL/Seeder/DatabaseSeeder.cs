@@ -8,8 +8,8 @@ namespace DAL.Seeder
 {
     /// <summary>
     /// Runs on every start after the migrations, in one transaction: creates the missing system roles,
-    /// writes the permission names, grants the default permissions, and creates the first System Admin
-    /// user only while the database has no user at all.
+    /// writes the permission names, grants the default permissions, seeds the lookups (LookupSeeder), and
+    /// creates the first System Admin user only while the database has no user at all.
     /// A default permission is granted once only: in the run that creates its role, or in the run that
     /// adds the permission. A permission the admin later removes from a role is therefore never granted
     /// again, because by then both already exist.
@@ -41,6 +41,7 @@ namespace DAL.Seeder
             var systemRoles = await SeedSystemRolesAsync();
             var addedPermissions = await SeedPermissionNamesAsync();
             await GrantDefaultPermissionsAsync(systemRoles, addedPermissions);
+            await new LookupSeeder(_context, _logger).SeedAsync();
             await SeedFirstAdminAsync(systemRoles.Single(r => r.Role.SystemKey == SystemRoleKeys.SystemAdmin).Role);
             await transaction.CommitAsync();
         }

@@ -264,6 +264,64 @@ The user object (`UserVM`), in `GetUsers` and `GetUserById`: `id` (string), `use
 - Errors: 400 `errors.employeeId`; 403 when the user is a System Admin and the caller is not; 404 when the user or the employee does not exist. Employee files come with the employee part (P3-A1): until then the answer is always 404
 - Status: Ready on `feature/hr-p1` (works from P3-A1)
 
+## Lookups
+
+Reference lists for the dropdowns of every screen, and the lookups tab of the HR settings (ش26). Every list has a key (`category`), and every value has an `id`. A **system value** has a `systemKey` such as `DocumentType.Passport`: the system's rules depend on it, so it cannot be deactivated and its key never changes (its names and order can). Other values have `systemKey: null`: values the list started with, or values HR added. Values are never deleted, only deactivated: a deactivated value leaves the dropdowns, and records that already hold it still show its name. Save the value's `id` in other records, never its name.
+
+Lists (`category`): `Nationality`, `Gender`, `MaritalStatus`, `Religion`, `Bank` (empty until the country settings fill it), `DocumentType`, `EducationLevel`, `Relationship`, `AssetType`, `TerminationReason`, `ContractType`, `EmploymentType`, `HrRequestCategory`. `Gender`, `MaritalStatus` and `HrRequestCategory` are fixed: no value can be added to them (`allowsCustomValues: false`, hide the add button).
+
+The value object (`LookupVM`): `id` (int), `systemKey` (string or `null`), `name` (in the request language: use it in dropdowns), `nameAr`, `nameEn` (for the edit form), `isSystem` (bool: disable the deactivate button), `isActive`, `sortOrder` (int, from 1). Values come sorted by `sortOrder`.
+
+```json
+{ "id": 52, "systemKey": "DocumentType.Passport", "name": "Passport", "nameAr": "جواز السفر", "nameEn": "Passport",
+  "isSystem": true, "isActive": true, "sortOrder": 2 }
+```
+
+### GetLookups
+- Verb / Route: `GET api/Lookups/GetLookups?category={category}&includeInactive={bool}`
+- Permission: token only (any signed-in user)
+- Request: `category` (string, query, required: one of the lists above), `includeInactive` (bool, query, optional, default `false`: `true` for the settings tab)
+- Response data: array of `LookupVM`; `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.category` "This field is required."; 400 `errors.includeInactive` for a value that is not `true` or `false`; 401; 404 when the list does not exist
+- Status: Ready on `feature/hr-p1`
+
+### GetCategories
+- Verb / Route: `GET api/Lookups/GetCategories`
+- Permission: `HrSettings.Manage`
+- Request: -
+- Response data: array of the lists in screen order: `key` (the `category` of the other endpoints), `name` (request language), `nameAr`, `nameEn`, `allowsCustomValues` (bool), `valuesCount` (all values), `activeValuesCount`
+- Errors: 401, 403
+- Status: Ready on `feature/hr-p1`
+
+```json
+{ "key": "Nationality", "name": "الجنسية", "nameAr": "الجنسية", "nameEn": "Nationality", "allowsCustomValues": true,
+  "valuesCount": 42, "activeValuesCount": 42 }
+```
+
+### AddLookup
+- Verb / Route: `POST api/Lookups/AddLookup`
+- Permission: `HrSettings.Manage`
+- Request: `category` (string, required), `nameAr`, `nameEn` (string, required, up to 200, unique in the list). The value is added active, at the end of the list
+- Response data: `null`; the new value's id in `outId`; `message` "The value was added successfully." / "تمت إضافة القيمة بنجاح."
+- Errors: 400 per field "This field is required."; 400 "The value of this field is not valid." for a name over 200 characters; 403; 404 when the list does not exist; 409 "This list has fixed values; new values cannot be added to it." / "قيم هذه القائمة ثابتة ولا يمكن إضافة قيم جديدة إليها."; 409 "Another value in this list already has this Arabic or English name." / "توجد قيمة أخرى في هذه القائمة بنفس الاسم العربي أو الإنجليزي." (a deactivated value counts: activate it instead)
+- Status: Ready on `feature/hr-p1`
+
+### EditLookup
+- Verb / Route: `POST api/Lookups/EditLookup`
+- Permission: `HrSettings.Manage`
+- Request: `id` (int, required), `nameAr`, `nameEn` (as in `AddLookup`), `sortOrder` (int, required, from 1). Works on system values too: their `systemKey` stays
+- Response data: `null`; `message` "The value was edited successfully." / "تم تعديل القيمة بنجاح."
+- Errors: 400 `errors.id`, `errors.nameAr`, `errors.nameEn`, `errors.sortOrder`; 403; 404; 409 "Another value in this list already has this Arabic or English name."
+- Status: Ready on `feature/hr-p1`
+
+### SetActive
+- Verb / Route: `POST api/Lookups/SetActive`
+- Permission: `HrSettings.Manage`
+- Request: `id` (int, required), `isActive` (bool)
+- Response data: `null`; `message` "The value was deactivated." / "تم إيقاف القيمة." or "The value was activated." / "تم تفعيل القيمة." Sending the current state changes nothing
+- Errors: 400 `errors.id`; 403; 404; 409 "A system value cannot be deactivated." / "لا يمكن إيقاف قيمة من قيم النظام."
+- Status: Ready on `feature/hr-p1`
+
 ## Health
 
 ### Health

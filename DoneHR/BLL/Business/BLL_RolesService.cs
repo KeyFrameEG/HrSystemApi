@@ -1,4 +1,5 @@
 using BLL.Infrastructure.Auth;
+using BLL.Infrastructure.Persistence;
 using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Roles;
@@ -87,11 +88,11 @@ namespace BLL.Business
             await EnsureNamesFreeAsync(role.NameAr, role.NameEn, exceptRoleId: null);
             var permissions = await KnownPermissionsAsync(model.Permissions);
 
-            await _uow.InTransactionAsync(async () =>
+            await RefuseTakenNamesAsync(() => _uow.InTransactionAsync(async () =>
             {
                 EnsureSucceeded(await _roles.CreateAsync(role));
                 await GrantAsync(role.Id, permissions);
-            });
+            }));
             return role.Id;
         }
 
@@ -101,7 +102,7 @@ namespace BLL.Business
             role.NameAr = model.NameAr.Trim();
             role.NameEn = model.NameEn.Trim();
             await EnsureNamesFreeAsync(role.NameAr, role.NameEn, exceptRoleId: role.Id);
-            EnsureSucceeded(await _roles.UpdateAsync(role));
+            await RefuseTakenNamesAsync(async () => EnsureSucceeded(await _roles.UpdateAsync(role)));
         }
 
         /// <summary>
@@ -180,6 +181,22 @@ namespace BLL.Business
                 .AnyAsync(r => r.Id != exceptRoleId && (r.NameAr == nameAr || r.NameEn == nameEn));
             if (taken)
                 throw new ConflictException("RoleNameExists");
+        }
+
+        /// <summary>
+        /// A name taken by another request between the check and the save is refused by the unique name indexes;
+        /// RoleManager lets that error through, so it is turned into the same conflict here.
+        /// </summary>
+        private static async Task RefuseTakenNamesAsync(Func<Task> save)
+        {
+            try
+            {
+                await save();
+            }
+            catch (DbUpdateException exception) when (exception.IsUniqueViolation())
+            {
+                throw new ConflictException("RoleNameExists");
+            }
         }
 
         /// <summary>

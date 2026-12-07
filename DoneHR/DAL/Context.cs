@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using DAL.Entities;
 using DAL.Entities.Identity;
+using DAL.Entities.Lookups;
 using Helper;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,8 @@ namespace DAL
 
         public DbSet<UserSession> UserSessions => Set<UserSession>();
         public DbSet<PermissionDefinition> PermissionDefinitions => Set<PermissionDefinition>();
+        public DbSet<LookupCategory> LookupCategories => Set<LookupCategory>();
+        public DbSet<Lookup> Lookups => Set<Lookup>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

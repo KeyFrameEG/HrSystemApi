@@ -36,5 +36,6 @@ Runtime checks: 82 of 82 on a throwaway database (removed after), the 58 checks 
 **Notes for the next parts:**
 - P3-A1: `LinkEmployee` answers 404 for the employee until the employee table exists; it then links the user (BR-01: the unique index on `AspNetUsers.EmployeeId` is already there), gives the `Employee` role, and fills `employeeCode` in `UserVM` (now always `null`). `doneLink` stays `null` until Phase 15.
 - A user name has no `@` (Identity's allowed characters in `Program.cs`), so the login box finds a user by user name or by email without ambiguity.
+- Added in P1-A6: `EmailIndex` is unique, and `AddUser` / `EditUser` answer 409 (not 500) when another request takes the same user name or email at the same moment.
 - `ICurrentUser.IsSystemAdmin` reads the token; use it in the BLL where a rule depends on it. `IUnitOfWork.InTransactionAsync` runs work in one transaction.
 - Lists take `PagingParameters` in a POST body and return `totalCount`; an unknown `sortBy` answers 400 `errors.sortBy`, `pageSize` is 1 to 100.

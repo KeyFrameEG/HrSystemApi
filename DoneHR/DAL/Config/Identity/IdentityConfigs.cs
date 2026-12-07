@@ -6,8 +6,16 @@ namespace DAL.Config.Identity
 {
     public class ApplicationUserConfig : IEntityTypeConfiguration<ApplicationUser>
     {
+        /// <summary>Identity's index names; a save refused by one of them names it in the database error.</summary>
+        public const string UserNameIndex = "UserNameIndex";
+        public const string EmailIndex = "EmailIndex";
+
         public void Configure(EntityTypeBuilder<ApplicationUser> builder)
         {
+            // Identity checks for a taken email before saving, so two requests at once could both pass;
+            // the unique index refuses the second (the login box finds a user by email).
+            builder.HasIndex(u => u.NormalizedEmail).HasDatabaseName(EmailIndex).IsUnique().HasFilter("[NormalizedEmail] IS NOT NULL");
+
             builder.Property(u => u.NameAr).HasMaxLength(200).IsRequired();
             builder.Property(u => u.NameEn).HasMaxLength(200).IsRequired();
             builder.Property(u => u.PreferredLanguage).HasMaxLength(5).IsRequired();

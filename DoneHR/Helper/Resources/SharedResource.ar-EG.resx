@@ -225,4 +225,25 @@
   <data name="LastSystemAdmin" xml:space="preserve">
     <value>يجب أن يبقى في النظام مسؤول نظام واحد مفعّل على الأقل.</value>
   </data>
+  <data name="LookupAdded" xml:space="preserve">
+    <value>تمت إضافة القيمة بنجاح.</value>
+  </data>
+  <data name="LookupEdited" xml:space="preserve">
+    <value>تم تعديل القيمة بنجاح.</value>
+  </data>
+  <data name="LookupActivated" xml:space="preserve">
+    <value>تم تفعيل القيمة.</value>
+  </data>
+  <data name="LookupDeactivated" xml:space="preserve">
+    <value>تم إيقاف القيمة.</value>
+  </data>
+  <data name="LookupNameExists" xml:space="preserve">
+    <value>توجد قيمة أخرى في هذه القائمة بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="LookupCategoryFixed" xml:space="preserve">
+    <value>قيم هذه القائمة ثابتة ولا يمكن إضافة قيم جديدة إليها.</value>
+  </data>
+  <data name="SystemLookupCannotBeDeactivated" xml:space="preserve">
+    <value>لا يمكن إيقاف قيمة من قيم النظام.</value>
+  </data>
 </root>
