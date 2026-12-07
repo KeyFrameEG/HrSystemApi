@@ -17,7 +17,7 @@ Any request type runs through configurable approval steps chosen by conditions, 
 
 ## Scope
 
-1. **Definition:** name, request type, scope (company, country, sector), conditions (days, amount, department, leave type), ordered steps, escalation hours per step, fallback rule, active, version.
+1. **Definition:** name, request type, scope (company, sector, department), conditions (days, amount, department, leave type), ordered steps, escalation hours per step, fallback rule, active, version.
 2. **Step kinds:** line manager, department head, sector head, role (a role id: for example HR or finance), specific user. No role names in code.
 3. **Instance:** created on submission from the matching definition version; current step, actions (approve, reject with reason, return for edit), history.
 4. **Validation before activation:** a step with no approver blocks activation; a request that may reach its submitter skips to the next level; overlapping conditions or two matching workflows are reported and must be ordered, never chosen silently.

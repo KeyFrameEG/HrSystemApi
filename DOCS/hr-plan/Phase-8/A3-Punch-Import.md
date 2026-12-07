@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | Not Started |
+| Status | Deferred |
 | Owner | - |
 | Depends on | P8-A2 |
 | Branch | `feature/hr-p8` |
@@ -10,6 +10,8 @@
 | Sources | SRS FR-ATT-04; UI/UX section 18 |
 
 Read `00-General-Plan.md` first.
+
+**Deferred (decision 2026-12-06):** biometric devices wait until they are discussed with Eng. Zaro. This part is not in the current scope and has no hours in the estimate; do not start it. The scope below is kept for reference.
 
 ## Goal
 

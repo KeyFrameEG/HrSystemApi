@@ -17,14 +17,14 @@ Leave days can be counted correctly before the attendance phase exists.
 
 ## Scope
 
-1. **Weekly off days** per country profile (company default), overridable per shift later (P8-A1).
-2. **Public holidays:** name, from, to, country or location, year; a holiday of one country never applies to employees of another (UI/UX section 18).
+1. **Weekly off days** in the company settings, overridable per shift later (P8-A1).
+2. **Public holidays** of the company: name, from, to, year, and an optional location when a holiday applies to one branch only.
 3. **Working days calculator** in `BLL`: for an employee and a period, returns each day as working, weekly off, or holiday, with the holiday names. Used by leave, attendance, and payroll.
-4. **Endpoints** (`HrHoliday.Manage`): `GET Leave/GetHolidays?year=&country=`, `POST Leave/SaveHoliday`, `POST Leave/DeleteHoliday` (soft).
+4. **Endpoints** (`HrHoliday.Manage`): `GET Leave/GetHolidays?year=`, `POST Leave/SaveHoliday`, `POST Leave/DeleteHoliday` (soft).
 
 ## Checks
 
-- [ ] A period with a weekend and a holiday returns the right working days for an Egypt employee and a Saudi employee.
+- [ ] A period with a weekend and a holiday returns the right working days with Thursday-Friday and with Friday-Saturday as the weekly off days.
 - [ ] A holiday spanning two months is counted in both.
 - [ ] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors.
 - [ ] Every new endpoint is in `API-Contract.md`, every new message is in both `SharedResource` files, and every new permission has its Arabic and English name.

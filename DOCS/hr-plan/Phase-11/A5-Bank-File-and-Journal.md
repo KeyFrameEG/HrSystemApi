@@ -1,4 +1,4 @@
-# P11-A5: Bank or WPS file and journal export
+# P11-A5: Bank file and journal export
 
 | Item | Value |
 |---|---|
@@ -13,13 +13,13 @@ Read `00-General-Plan.md` first.
 
 ## Goal
 
-Payroll produces the bank or WPS file and the accounting journal from a published run.
+Payroll produces the bank file and the accounting journal from a published run.
 
 ## Scope
 
 1. `POST Payroll/PreviewBankFile`: beneficiaries count, total, missing bank data; `POST Payroll/GenerateBankFile` (`HrPayroll.Export`) in the format chosen in settings; the file records who created it and when, and creating it does not prove payment.
 2. `POST Payroll/ExportJournal`: totals by department or cost center for accounting (an export, not a ledger).
-3. Formats are configurable per country; no bank format is assumed before finance chooses it.
+3. **Formats** (decision 2026-12-06): a bank file format is a setting (`BankFileFormat`: columns, order, separator, header and totals rows). We start with the one bank finance chooses, and WPS in a Saudi installation; other banks are added later as new formats.
 
 ## Checks
 

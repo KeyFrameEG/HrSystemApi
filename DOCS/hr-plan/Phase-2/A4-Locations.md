@@ -13,12 +13,12 @@ Read `00-General-Plan.md` first.
 
 ## Goal
 
-Work locations exist with their country, time zone, and check-in limits.
+Work locations exist with their time zone and the check-in radius.
 
 ## Scope
 
-1. **Location:** name, address, country, time zone (IANA id), latitude and longitude (optional; manual entry when the map fails), attendance radius in meters, allowed network addresses, active.
-2. The geo-fence and network fields are optional until the attendance method is decided (UI/UX section 10).
+1. **Location:** name, address, time zone (IANA id), latitude and longitude (manual entry when the map fails), attendance radius in meters, active. No network addresses: check-in uses the phone's GPS only (decision 2026-12-06).
+2. A location where employees check in needs coordinates and a radius; a location without them is kept for addresses only and refuses check-in with a clear reason (P8-A2).
 3. **Endpoints** under `Org`: `GetLocations`, `AddLocation`, `EditLocation`, `SetLocationActive`.
 
 ## Checks

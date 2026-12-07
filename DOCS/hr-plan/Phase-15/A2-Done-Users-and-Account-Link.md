@@ -18,9 +18,9 @@ Done's users exist in HR as linked employees, so their performance can come from
 ## Scope
 
 1. **Import** Done users (except clients and suppliers) as draft employee files for HR review, with their Done user id; existing HR employees are matched by email or code before creating anything (no duplicates).
-2. **Link** (`DoneLink`): HR user or employee to Done user; shown in the users screen (`doneLink`).
+2. **Link** (`DoneLink`): separate accounts (decision 2026-12-06): the HR user or employee is linked to the Done user by employee code or email; shown in the users screen (`doneLink`).
 3. **Ongoing sync** of new Done users as drafts (scheduled or on demand).
-4. **Single sign-on** decision (separate logins linked vs one login) taken here, and implemented only if approved.
+4. **Single sign-on** is a later decision and is not needed for the system to work; it is not part of this part.
 
 ## Checks
 

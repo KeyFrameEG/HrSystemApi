@@ -1,4 +1,4 @@
-# P10-A3: Country payroll rules
+# P10-A3: Payroll rules (company settings)
 
 | Item | Value |
 |---|---|
@@ -13,12 +13,12 @@ Read `00-General-Plan.md` first.
 
 ## Goal
 
-Social insurance, tax, end of service, overtime rates, and cut-off are settings per country, not code.
+Social insurance, tax, end of service, overtime rates, and cut-off are company settings, not code.
 
 ## Scope
 
-1. Payroll section in the country profile: social insurance (employee and employer rates, caps, insurable components), tax rule reference (Egypt), end-of-service rule (by service years and termination reason), overtime multipliers, input cut-off day, rounding.
-2. Seeded with example values clearly marked as examples until finance confirms them.
+1. Payroll section in the company settings: social insurance (employee and employer rates, caps, insurable components, by nationality when needed), income tax brackets (or none), end-of-service rule (by service years and termination reason), overtime multipliers, input cut-off day, rounding.
+2. Finance (the customer's or ours) gives the rules in writing with calculated examples (decision 2026-12-06); they are entered as settings and the examples become the unit test cases of P11-A2. Seeded from the country template, marked as examples until finance confirms them.
 3. Changes are effective-dated and logged.
 
 ## Checks
