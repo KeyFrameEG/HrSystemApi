@@ -7,7 +7,7 @@
 | Depends on | Phase 2 |
 | Branch | `feature/hr-p3` |
 | Screens | Base for ش02 to ش05 |
-| Sources | SRS FR-EMP-02 to 04, SEC-01, SEC-02; UI/UX sections 3, 5 |
+| Sources | SRS FR-EMP-02 to 04, SEC-01, SEC-02; UI/UX sections 3, 5; plan section 2.11 |
 
 Read `00-General-Plan.md` first.
 
@@ -26,6 +26,7 @@ The employee record exists with its effective-dated job data, and every read goe
 7. Set the head employee fields of sectors and departments (P2-A1, P2-A2) to the employee entity.
 
 8. **Company and country:** the department and the branch of a job record must belong to its company. `IEmployeeCountry.CountryOn(employeeId, date)` returns the country of the employee's branch on a date; every country rule (leave, holidays, weekly off days, payroll, bank) reads it, so a transfer to a branch in another country changes the rules from its effective date. Employee lists take the optional `companyId` filter (P2-A1).
+9. **Arabic name search** (plan section 5.3): one normalizer in `Helper` and a stored normalized column for the Arabic and English names, filled on every save. Employees use it from the start. The users list (P1-A5) moves to it here, and the migration fills the column for the users that exist.
 
 ## Rules
 
@@ -36,6 +37,7 @@ The employee record exists with its effective-dated job data, and every read goe
 - [ ] Scope matrix with seeded data: the employee, the line manager, the manager above, the department head, the sector head, a `ViewAll` holder, and an unrelated user, each sees exactly the expected employees.
 - [ ] The same rule gives the same result in a list and a single read.
 - [ ] A job record with a department or branch of another company is refused; the country follows the branch on each date.
+- [ ] Searching "احمد" finds "أحمد", "مني" finds "منى", and "فاطمه" finds "فاطمة", and the other way round, for employees and in `Users/GetUsers`, including users created before the migration.
 - [ ] Field groups are removed for users without the permission, and a sensitive view is logged.
 - [ ] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors.
 - [ ] Every new endpoint is in `API-Contract.md`, every new message is in both `SharedResource` files, and every new permission has its Arabic and English name.

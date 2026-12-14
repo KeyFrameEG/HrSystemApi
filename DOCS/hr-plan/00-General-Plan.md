@@ -6,11 +6,11 @@ Read this file first, before any work on the HR System. It covers the whole busi
 |---|---|
 | Scope | Backend only (`DoneHR_API`). A standalone system, outside Done, with its own users, database, and deployment. The frontend consumes the endpoints from `API-Contract.md` |
 | Business sources | `docs/HR Module/HR_Module_SRS.md` (SRS) and `docs/HR Module/HR_UIUX_Business_Analysis_Arabic.docx` (UI/UX BA, screens ش01 to ش49), in the workspace root |
-| Prototype | The senior's clickable prototype, v3 of 2026-12-07 (the five additions of section 12 and the changes of section 2.10): https://claude.ai/artifact/DQFKxqr7uWco6whaSfogWq (source in `DOCS/prototype/index.html`; the senior's v3 is https://claude.ai/artifact/RY5L96jEJT2rmV48J8Nho2, and his first version is `DOCS/prototype/senior-original.html`, https://claude.ai/artifact/SC2CrAf6DLFZBHn4NAi1dQ). The first two pages, "ابدأ هنا" and "الربط مع Done", explain the prototype and the integration; the business starts after them |
+| Prototype | The senior's clickable prototype, version of 2026-12-08, used as he sent it: https://claude.ai/artifact/2iiQ5MhfzoxccWPdja7xjr (source in `DOCS/prototype/index.html`; what it changed is in section 2.11). Older versions: v3 of 2026-12-07 is https://claude.ai/artifact/RY5L96jEJT2rmV48J8Nho2, our copy of v3 with the cancelled exchange rate is https://claude.ai/artifact/DQFKxqr7uWco6whaSfogWq, and his first version is `DOCS/prototype/senior-original.html`, https://claude.ai/artifact/SC2CrAf6DLFZBHn4NAi1dQ). The first two pages, "ابدأ هنا" and "الربط مع Done", explain the prototype and the integration; the business starts after them |
 | Stack | .NET 10, ASP.NET Core Web API, EF Core, ASP.NET Identity, JWT, SQL Server, SignalR, Hangfire |
 | Solution | `DoneHR_API/DoneHR.sln`, layers `DoneHR/API`, `DoneHR/BLL`, `DoneHR/DAL`, `DoneHR/Helper` (the same layers as Done) |
 | Base branch | `Main-Branch` |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-14 |
 
 ---
 
@@ -156,16 +156,15 @@ The senior decided the points that change the hours (section 11). A later change
 1. Weekly off days (Thursday and Friday, Friday and Saturday, Saturday and Sunday) and working hours, including Ramadan hours.
 2. Public holidays, updated every year.
 3. Leave types and entitlements: annual days and their increase with service, sick leave tiers, maternity, hajj, marriage, bereavement, exams, carry forward.
-4. The exchange rate of each payroll month from the system currency to the country's currency (P10-A3).
-5. Social insurance: employee and employer rates and caps, which may differ by nationality.
-6. Income tax brackets, or no income tax.
-7. End-of-service formula, by service years and termination reason.
-8. Overtime multipliers (normal day, night, rest day).
-9. Probation length and notice period.
-10. Payroll cut-off day, pay day, and rounding.
-11. Bank file format (WPS in Saudi Arabia).
-12. Required documents and their expiry alerts, identity number rules, and the banks list.
-13. Attendance rules: grace minutes and the automatic deduction rules (P10-A5).
+4. Social insurance: employee and employer rates and caps, which may differ by nationality.
+5. Income tax brackets, or no income tax.
+6. End-of-service formula, by service years and termination reason.
+7. Overtime multipliers (normal day, night, rest day).
+8. Probation length and notice period.
+9. Payroll cut-off day, pay day, and rounding.
+10. Bank file format (WPS in Saudi Arabia).
+11. Required documents and their expiry alerts, identity number rules, and the banks list.
+12. Attendance rules: grace minutes and the automatic deduction rules (P10-A5).
 
 **What is one value for the whole installation (system settings):** the currency (P1-A10), the employee code pattern (one code sequence for all companies), Hijri display, the default language, alerts, phase flags, and whether organization records need their names in both Arabic and English (P2-A1).
 
@@ -176,10 +175,22 @@ After the prototype demo the project manager changed three points, and the senio
 | Topic | Decision | Part |
 |---|---|---|
 | Companies and countries | One installation holds several companies (the prototype's example: one company with branches in Cairo and Riyadh, another with a branch in Alexandria). Each branch has a country, and the country's rules (leave, holidays, weekly off days, social insurance, tax, end of service, bank file or WPS) follow the branch, even inside one company. One currency for all companies (USD in the prototype), so totals add up across companies. A company choice in the header filters the screens. Creating an employee chooses the company and the branch | P1-A10, P2-A1, P2-A2, P2-A4, P3-A1, P3-A2, P5-A1, P5-A2, P10-A3, P11-A2, P11-A5 |
-| Exchange rate | The law works in the local currency (Saudi WPS and social insurance in riyals; Egyptian social insurance, tax brackets, and the bank file in pounds), while the system has one currency. Finance enters a rate per country for each payroll month; it is used only for those law amounts and files, and stored amounts stay in the system currency | P10-A3, P11-A2, P11-A5 |
 | Attendance | Web check-in and biometric devices both, into one attendance record. Web: the check-in button appears when the phone's GPS is inside the branch radius (150 m in the prototype); the server checks the location again. Devices: punches are pulled every few minutes; a punch kept on a disconnected device is pulled later with its original time, so no wrong lateness is counted; a device user number not linked to an employee stays pending until HR links it. The daily board shows the source of each punch and its deduction | P8-A1 to P8-A4 |
 | Device type | Open: the device type and how it connects (direct pull, device push, or file) wait for the project manager. The device-independent part (devices, employee mapping, raw punches, push endpoint, file import, sync job) is built now; the connector is P8-A7, `Blocked` until then | P8-A3, P8-A7 |
 | Automatic deductions | Lateness after the grace period (15 minutes, then all late minutes are deducted), early leave, absence, and missing punches become salary deductions automatically. Hour pay = basic / 30 / 8 and day pay = basic / 30; every rule is a setting. At month end HR or payroll approves each deduction or makes an exception with a reason, recorded with who made it, and the employee gets full pay; an approved permission, business trip, or leave for the same day makes the exception automatically. The payroll run is not sent for approval while a deduction has no decision, and the decisions lock when it is sent. The employee sees their provisional deductions in My HR, can submit a justification, and sees them on the payslip | P10-A5, P8-A5, P11-A1 to P11-A4 |
+
+### 2.11 Currency decision and the prototype of 2026-12-08
+
+The senior's prototype of 2026-12-08 is the reference as he sent it. It keeps the screens, roles, statuses, and rules of v3; what changes for the backend is below.
+
+| Topic | Decision | Part |
+|---|---|---|
+| One currency, no exchange rate (decided 2026-12-13) | Every company and branch works in the one system currency chosen in the settings (for example US dollars), even with a company in Egypt and a branch in Saudi Arabia. There is no exchange rate in the system: packages, insurance caps, tax brackets, totals, payslips, and bank files are all in the system currency. The monthly rate per country planned on 2026-12-07 is cancelled | P1-A10, P10-A3, P11-A1, P11-A2, P11-A5 |
+| Choosing a person by typing | Every field that chooses an employee is a search box instead of a full list: manager, department head, job change, letters, documents, assets, leave balances, leave delegate, approval delegation, task reassignment, handover, a named approver, packages, device numbers. The account to link when creating an employee works the same way | P3-A1, P3-A2, P3-A3 |
+| Arabic spelling in search | The search ignores case, diacritics, and tatweel, and treats أ, إ, آ as ا, ى as ي, and ة as ه. SQL Server's comparison does not do this, so the backend searches a normalized copy of the names (section 5.3) | P3-A1, P3-A3 |
+| Branch editing | The branch card is read only, and "تعديل" opens a form of name, address, latitude, longitude, and attendance radius, all required. The company and the country are shown and not edited | P2-A4, P8-A2 |
+| Employee file | The overview holds the job facts in one card: company, sector, department, position, grade, employment type, line manager, hire date, branch and country. The header keeps the name, code, service status, and availability | P3-A4 |
+| Display only, nothing in the backend | Done's colors and logo, sidebar sections that open and close, the section "مساحتي" renamed "حسابي", and the department form in a dialog over the list | - |
 
 ---
 
@@ -193,7 +204,7 @@ Screen IDs come from the UI/UX BA. The prototype shows each one; the endpoints a
 | ش01 HR dashboard | What needs action today, by period, sector, department, location | P7-A1 |
 | ش02 Employee directory | List, filters, availability badge, import tab | P3-A3, P3-A6 |
 | ش03 Create employee | Stepped form: person, job data (company and branch first), first contract, review | P3-A2 |
-| ش04 Employee file | Tabs: overview, personal, contact, job and history, contracts, documents, bank and pay, dependents, education and experience, assets, attendance and leave, performance | P3-A4 |
+| ش04 Employee file | Tabs: overview (job facts in one card), personal, contact, job and history, contracts, documents, bank and pay, dependents, education and experience, assets, attendance and leave, performance | P3-A4 |
 | ش05 Job change | Transfer, promotion, pay change, rehire, suspend or resume, with before and after | P3-A5, P10-A2 |
 | ش06, ش07 Contracts | List, add, edit, renew, versions, expiry alert | P3-A8 |
 | ش08 Letters | Template, preview, issue, save in documents | P3-A9 |
@@ -203,7 +214,7 @@ Screen IDs come from the UI/UX BA. The prototype shows each one; the endpoints a
 | ش12 Org chart | Sector, department, employees, vacancies | P3-A3 |
 | ش13 Sectors and departments | Departments with hierarchy, head, cost center; tab "الشركات والفروع" (companies and their branches) | P2-A1, P2-A2, P2-A4 |
 | ش14 Positions and grades | Headcount budget, salary bands | P2-A3 |
-| ش15 Locations (branches) | Company, country, address, geo-fence, time zone, devices count | P2-A4 |
+| ش15 Locations (branches) | Company, country, address, coordinates, geo-fence, devices count; edit form in a dialog. The time zone and adding a branch have no field or button in the prototype yet; the endpoints support both | P2-A4 |
 | ش16 My HR, My team | Self-service summary (with the provisional attendance deductions, P10-A5), team view | P4-A5, P10-A5 |
 | ش17, ش18 My requests, request details | List, new request, details, resubmit | P4-A2 |
 | ش19 Leave types and policies | Company policies, eligibility, impact review | P5-A1 |
@@ -424,6 +435,7 @@ The layer names and folders are the same as Done, so a pattern can be copied fro
 | Concurrency | `rowversion` on records that two people can change at once: balances, requests, workflow instances, payroll runs, timesheets |
 | Private files | Stored outside the web root under `Files:RootPath`, one `StoredFile` row per file, opened only through a signed URL of `Files/SignUrls` (SEC-05). Size limits and the link lifetime are installation configuration (`Files` section). Each area's part registers who may open its files; until then System Admins only (P1-A7) |
 | Unique values | A unique name, code, or email has a unique index, is checked before saving (409 with its message), and a save the index refuses because another request took the value at the same moment gets the same 409 (`BLL/Infrastructure/Persistence/DbUpdateErrors.cs`, P1-A6), never 500 |
+| Arabic name search | A name search compares normalized text on both sides: lower case, trimmed, no diacritics or tatweel, أ إ آ as ا, ى as ي, ة as ه. The normalized names are stored in their own column, written with the record; the names themselves are stored and shown as typed (P3-A1) |
 | Phase flags | Settings say which phases are enabled (section `features`, `Features.{phase}`); endpoints of a disabled phase return 404 (`[Phase(n)]`), its recurring jobs do not run, and `Settings/GetEnabledFeatures` gives the menu (UI/UX section 2, P1-A10) |
 | System and country settings | Several companies per installation (decisions of 2026-12-07). Section 2.9 lists the country settings and the system settings. A country setting has one value per supported country (`EG`, `SA`), both seeded on the first start from their templates (`DAL/Seeder/SettingCatalog.cs`, `CountryTemplates.cs`, P1-A10, reworked for the decisions of 2026-12-07); a system setting has one value. Both are effective-dated where they affect calculations. The employee's country is the country of their branch on the date |
 | Numbers | Money as `decimal(18,2)` in the system currency (P1-A10); issued records keep the currency code they were issued with; hours as `decimal(9,2)` |
@@ -446,7 +458,7 @@ All entities inherit the base entity. Configurations in `DAL/Config/`, with a qu
 | Leave | `LeaveType`, `LeavePolicy`, `WorkCalendar`, `PublicHoliday`, `LeaveBalance`, `LeaveBalanceEntry`, `LeaveRequest`, `LeaveRequestDay`, `LeaveCancellation` | Phase 5 |
 | Offboarding | `OffboardingCase`, `HandoverItem`, `ClearanceItem`, `ExitInterview`, `Settlement`, `SettlementLine` | Phase 6, P11-A6 |
 | Time | `Shift`, `ShiftAssignment`, `CheckInPolicy`, `Punch`, `BiometricDevice`, `DeviceUser`, `DevicePunch`, `DeviceSyncLog`, `AttendanceDay`, `AttendanceCorrection`, `AttendanceDeduction`, `OvertimeRequest`, `Project` (local reference), `Timesheet`, `TimesheetLine`, `TimesheetDecision` | Phases 8, 9, P10-A5 |
-| Payroll | `ExchangeRate`, `PayComponent`, `SalaryPackage`, `SalaryPackageLine`, `CostRate`, `Loan`, `LoanInstallment`, `PayrollRun`, `PayrollRunEmployee`, `PayrollRunLine`, `Payslip`, `PayrollAdjustment`, `BankFileFormat`, `BankFileExport`, `JournalExport`, `ProjectCostEntry` | Phases 10, 11 |
+| Payroll | `PayComponent`, `SalaryPackage`, `SalaryPackageLine`, `CostRate`, `Loan`, `LoanInstallment`, `PayrollRun`, `PayrollRunEmployee`, `PayrollRunLine`, `Payslip`, `PayrollAdjustment`, `BankFileFormat`, `BankFileExport`, `JournalExport`, `ProjectCostEntry` | Phases 10, 11 |
 | Performance | `AppraisalCycle`, `AppraisalTemplate`, `AppraisalSection`, `AppraisalCriterion`, `Appraisal`, `AppraisalScore`, `Goal`, `DisciplinaryAction` | Phase 12 |
 | Recruitment | `Requisition`, `Vacancy`, `Candidate`, `CandidateApplication`, `Interview`, `InterviewFeedback`, `Offer` | Phase 13 |
 | Integration | `DoneLink` (user and employee links), `DoneSyncLog`, `ExternalTaskRef` | Phase 15 |
@@ -493,7 +505,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `Attendance` | CheckIn, CheckOut, GetMyDay, Process, GetDaily, GetDayDetails, RequestCorrection | `HrAttendance.*` + scope | P8-A2, P8-A4, P8-A5 |
 | `Overtime` | Request, GetAll | Scope, workflow | P8-A6 |
 | `Timesheets` | GetWeek, SaveLines, Submit, Approve, Return, ApproveProjectLines, GetVariance | Scope, project manager | Phase 9 |
-| `Payroll` | ExchangeRates, PayComponents, Packages, CostRates, Loans, Runs (Create, LockInputs, Calculate, GetReview, SubmitForApproval, Approve, Reject, Publish), Payslips, BankFile, Journal, ProjectCost | `HrPay*` | Phases 10, 11 |
+| `Payroll` | PayComponents, Packages, CostRates, Loans, Runs (Create, LockInputs, Calculate, GetReview, SubmitForApproval, Approve, Reject, Publish), Payslips, BankFile, Journal, ProjectCost | `HrPay*` | Phases 10, 11 |
 | `Appraisals` | Cycles, Templates, GetMine, GetAppraisal, SaveSelf, SaveManager, Calibrate, Acknowledge, Goals, Disciplinary | `HrAppraisal.*`, relationship | Phase 12 |
 | `Recruitment` | Requisitions, Vacancies, Candidates, Interviews, Feedback, Offers, ConvertToEmployee | `HrRecruitment.Manage` | Phase 13 |
 | `Inquiries` | Ask | `HrAi.Use` | P14-A2 |
@@ -514,7 +526,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | 7 | HR dashboard, core reports, release 1 test | R1 | `feature/hr-p7` | A1 to A3 |
 | 8 | Shifts, attendance, and biometric devices | R2 | `feature/hr-p8` | A1 to A7 |
 | 9 | Timesheets | R2 | `feature/hr-p9` | A1, A2 |
-| 10 | Payroll setup: components, packages, cost rate, payroll rules and exchange rates, loans, attendance deductions | R2 | `feature/hr-p10` | A1 to A5 |
+| 10 | Payroll setup: components, packages, cost rate, payroll rules, loans, attendance deductions | R2 | `feature/hr-p10` | A1 to A5 |
 | 11 | Payroll runs, payslips, exports, end of service, project cost | R2 | `feature/hr-p11` | A1 to A7 |
 | 12 | Performance | R2 | `feature/hr-p12` | A1 to A3 |
 | 13 | Recruitment | R3 | `feature/hr-p13` | A1 to A3 |
@@ -620,7 +632,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P9-A2 | Timesheet submit, approvals, variance and tolerance | P9-A1 | - | Not Started |
 | P10-A1 | Pay components (ش36) | Phase 7 | - | Not Started |
 | P10-A2 | Salary packages, pay change, cost rate (ش37) | P10-A1 | - | Not Started |
-| P10-A3 | Payroll rules per country (insurance, tax, end of service, overtime, cut-off) and monthly exchange rates | P10-A1 | - | Not Started |
+| P10-A3 | Payroll rules per country (insurance, tax, end of service, overtime, cut-off) | P10-A1 | - | Not Started |
 | P10-A4 | Loans and advances (ش38) | P10-A2 | - | Not Started |
 | P10-A5 | Attendance deductions and the month-end review | P10-A2, Phase 8 | - | Not Started |
 | P11-A1 | Payroll run lifecycle (ش39, ش40) | Phase 10, Phase 8 | - | Not Started |
@@ -657,7 +669,7 @@ From UI/UX section 29 ("عدم إضافة نطاق ضمنيًا"), unless asked 
 - A public jobs portal or posting to external job sites.
 - External calendar integration and sending interview invitations outside the system.
 - Offline check-in with later sync.
-- Currency conversion, apart from the monthly rate per country used for law amounts and bank files (section 2.10).
+- Currency conversion and exchange rates: the system has one currency (section 2.11).
 - A full accounting ledger (the journal is an export only).
 - Government portals (Mudad, GOSI, Egyptian Social Insurance) beyond file exports.
 - A general form builder (request types are configurable from fixed field sets).
@@ -685,12 +697,12 @@ Deferred by the decisions of 2026-12-06 and 2026-12-07 (sections 2.9, 2.10):
 | 5 | Login between HR and Done after integration | Decided 2026-12-06: separate accounts linked by employee code or email; single sign-on later |
 | 6 | Hosting | One instance and database per customer, like Done |
 | 7 | Encryption keys | Data Protection keys stored outside the database, per customer instance: built in P1-A9 as the folder `DataProtection:KeysPath`, which the installation sets and backs up with the database |
-| 8 | Prototype additions | Approved by the senior on 2026-12-05 and added to the prototype (section 12) |
+| 8 | Prototype additions | Approved by the senior on 2026-12-05 and added to the prototype (section 12); the version in use is the one of 2026-12-08 (section 2.11) |
 | 9 | Attendance method and devices | Decided 2026-12-07: web check-in with the phone's GPS and biometric devices, into one record (section 2.10) |
 | 10 | Bank file formats and payroll rules | Decided 2026-12-06: finance gives the rules in writing with examples; the first bank format first, others later |
 | 11 | Smart inquiries provider and cost | Open: last phase, decided later with Eng. Zaro (P14-A2) |
 | 12 | Biometric device type and connection method | Open: waits for the project manager. P8-A7 is `Blocked` until then; the device-independent work (P8-A3) is built |
-| 13 | Law amounts in the local currency with one system currency | Decided 2026-12-07: finance enters a rate per country for each payroll month (section 2.10, P10-A3) |
+| 13 | WPS file and social insurance in Saudi Arabia | One currency with no exchange rate is decided (2026-12-13, section 2.11), so they are built in the system currency. Open with finance, as the prototype's overview lists it: the law asks for them in riyals. Nothing before phase 11 waits for it |
 
 ---
 
@@ -708,4 +720,6 @@ The senior's first prototype covered the business of both files except these poi
 
 After the decisions of 2026-12-06 (section 2.9) the prototype was updated again: the demo company is in Egypt only (the Riyadh branch became an Egyptian branch), settings show the company's country and its rules instead of a country choice, check-in uses the phone's GPS only (no office network, no device import), the bank file starts with one bank format, accounts are linked by employee code or email, and the overview page lists the decisions in a card "قرارات اتحسمت".
 
-The senior's v3 (2026-12-07) adds the changes of section 2.10: the check-in screen has two tabs (web and device), the new screens "أجهزة البصمة" and "خصومات الحضور", the company choice in the header, the tab "الشركات والفروع" in sectors and departments, the tab "الشركات والدول" and the deduction rules in the settings, and the company and branch in creating an employee. Its overview page lists them in a card of the client's requests. Our copy adds the monthly exchange rate decision (it covers Egypt too) and keeps the device type as the one open point.
+The senior's v3 (2026-12-07) adds the changes of section 2.10: the check-in screen has two tabs (web and device), the new screens "أجهزة البصمة" and "خصومات الحضور", the company choice in the header, the tab "الشركات والفروع" in sectors and departments, the tab "الشركات والدول" and the deduction rules in the settings, and the company and branch in creating an employee. Its overview page lists them in a card of the client's requests.
+
+The senior's version of 2026-12-08 is built on his v3 and replaces it; its changes are in section 2.11. Its overview page lists two open points: the device type (section 11, point 12) and the riyal amounts of Saudi Arabia (section 11, point 13).

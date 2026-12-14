@@ -18,7 +18,7 @@ Payroll runs move through their statuses with the right permission at each step,
 ## Scope
 
 1. **PayrollRun:** period, scope (all companies, one company, a sector, or a department), the system currency, inputs cut-off date, status (draft, calculating, review, awaiting approval, approved, published and locked), preparer, approver, times.
-2. **Create** `POST Payroll/CreateRun` (`HrPayroll.Prepare`): refused if a run exists for the same scope and period. **Inputs** `GET Payroll/GetRunInputs`: attendance (web and device), attendance deductions (approved, exceptions, and the pending count, P10-A5), the month's exchange rates per country (P10-A3), unpaid leave, approved overtime (with pending items listed), loan installments, one-off additions and deductions; `POST Payroll/LockInputs`.
+2. **Create** `POST Payroll/CreateRun` (`HrPayroll.Prepare`): refused if a run exists for the same scope and period. **Inputs** `GET Payroll/GetRunInputs`: attendance (web and device), attendance deductions (approved, exceptions, and the pending count, P10-A5), unpaid leave, approved overtime (with pending items listed), loan installments, one-off additions and deductions; `POST Payroll/LockInputs`.
 3. A lock protects a run from two concurrent calculations (NFR-03).
 4. `POST Payroll/GetRuns`: period, scope, currency, employees included, totals (with permission), status, preparer and approver.
 

@@ -19,7 +19,7 @@ An employee checks in and out from the website (on the phone); the check-in butt
 
 1. `GET Attendance/GetMyDay`: day, shift, branch with its coordinates and radius (so the app shows the button only inside it), the allowed methods and the branch devices (P8-A1), current state (not checked in, checked in at, checked out at), and today's punches with their source (web or device).
 2. `POST Attendance/CheckIn` and `POST Attendance/CheckOut`: the server sets the time (UTC + the location's time zone); body has the GPS location (required by the policy) and nothing that sets the time.
-3. **Results with a reason and a next step:** web check-in not allowed for this employee (device only), location permission refused (scenario 9, the next step names the branch device), location not found, outside the radius, location without coordinates, already checked in, no connection (the client retries; no offline queue). Never a success without saving.
+3. **Results with a reason and a next step:** web check-in not allowed for this employee (device only), location permission refused (scenario 9, the next step names the branch device), location not found, outside the radius, already checked in, no connection (the client retries; no offline queue). Never a success without saving.
 4. The punch is stored raw (source web, coordinates, accuracy, IP and device info for audit) and never edited.
 
 ## Checks

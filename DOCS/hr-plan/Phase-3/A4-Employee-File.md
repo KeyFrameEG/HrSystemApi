@@ -7,7 +7,7 @@
 | Depends on | P3-A2 |
 | Branch | `feature/hr-p3` |
 | Screens | ش04 |
-| Sources | SRS FR-EMP-02, NFR-08; UI/UX section 7 |
+| Sources | SRS FR-EMP-02, NFR-08; UI/UX section 7; plan section 2.11 |
 
 Read `00-General-Plan.md` first.
 
@@ -17,7 +17,7 @@ The employee file shows each tab to the users allowed to see it, and saves each 
 
 ## Scope
 
-1. **Header and overview:** name, code, position, department, manager, status, hire date; required actions (missing documents, contract or probation ending, open onboarding or offboarding).
+1. **Header:** name in both languages, code, service status, availability. **Overview:** one card of job facts (company, sector, department, position, grade, employment type, line manager, hire date, branch and country); required actions (missing documents, contract or probation ending, open onboarding or offboarding).
 2. **Tabs as sections:** personal, identity documents data, contact, emergency contacts (one primary), dependents, education and experience (end after start), bank (masked, restricted), and the read-only tabs filled by later parts (contracts, documents, assets, attendance and leave, performance).
 3. **Edit rules:** HR edits sections with `HrEmployee.Edit`; job data changes only through P3-A5; the employee sees their own file and changes the allowed fields through a data change request (P4-A2), not directly.
 4. **Endpoints:** `GET Employees/GetEmployeeById` (sections allowed for the user), `GET Employees/GetSection?section=`, `POST Employees/EditSection`, `GET Employees/ExportMyData` (the employee's own data as JSON, personal data law, SRS NFR-08).
