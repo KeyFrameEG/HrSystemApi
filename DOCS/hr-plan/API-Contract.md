@@ -67,8 +67,11 @@ The access token is a JWT with these claims: `sub` (user id), `role` (one per ro
 { "accessToken": "...", "accessTokenExpiresAt": "2026-12-06T15:00:00Z",
   "refreshToken": "...", "refreshTokenExpiresAt": "2026-12-13T14:30:00Z",
   "user": { "id": "3f2a...-...", "userName": "admin", "email": "admin@...", "nameAr": "مسؤول النظام", "nameEn": "System Admin",
-            "preferredLanguage": "ar", "employeeId": null, "roles": ["SystemAdmin"], "permissions": [] } }
+            "preferredLanguage": "ar", "employeeId": null, "roles": ["SystemAdmin"],
+            "permissions": ["HrUsers.Manage", "HrRoles.Manage", "HrSettings.Manage", "HrAudit.View", "..."] } }
 ```
+
+`user.roles` holds internal role names: the `systemKey` of a system role, the id of a role made on screen; do not show them. `user.permissions` holds every permission key the user has (a System Admin has all of them): show pages and buttons by it.
 
 ### Login
 - Verb / Route: `POST api/Auth/Login`
@@ -496,7 +499,7 @@ Keys by section:
 - Verb / Route: `GET api/Settings/GetCountries`
 - Permission: `HrSettings.Manage`
 - Request: -
-- Response data: the supported countries (tab "الشركات والدول"): `code` (`EG`, `SA`), `name` (request language: Egypt / مصر, Saudi Arabia / السعودية), `settings` (array of `SettingVM`: the country settings in force for that country). Save a change with `SaveSettings` and the country. The companies table of the tab comes from `Org/GetCompanies`; the branches of each company and their countries come with the locations (P2-A4)
+- Response data: the supported countries (tab "الشركات والدول"): `code` (`EG`, `SA`), `name` (request language: Egypt / مصر, Saudi Arabia / السعودية), `settings` (array of `SettingVM`: the country settings in force for that country). Save a change with `SaveSettings` and the country. The companies table of the tab comes from `Org/GetCompanies`, with each company's branches, their cities and countries in `branches`
 - Errors: 401, 403
 - Status: Ready on `feature/hr-p1`
 
