@@ -146,6 +146,7 @@ namespace DAL.Config.Organization
             builder.Property(l => l.Country).HasMaxLength(2).IsRequired();
             builder.Property(l => l.NameAr).HasMaxLength(OrgLengths.Name);
             builder.Property(l => l.NameEn).HasMaxLength(OrgLengths.Name);
+            builder.Property(l => l.City).HasMaxLength(OrgLengths.City).IsRequired();
             builder.Property(l => l.Address).HasMaxLength(OrgLengths.Address).IsRequired();
             builder.Property(l => l.Latitude).HasPrecision(OrgLengths.CoordinatePrecision, OrgLengths.CoordinateScale);
             builder.Property(l => l.Longitude).HasPrecision(OrgLengths.CoordinatePrecision, OrgLengths.CoordinateScale);

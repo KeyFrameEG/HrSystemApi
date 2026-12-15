@@ -17,6 +17,10 @@ namespace DAL.Entities.Organization
 
         public string? NameAr { get; set; }
         public string? NameEn { get; set; }
+
+        /// <summary>The short label of the branch in the org chart and the companies lists, such as "القاهرة".</summary>
+        public string City { get; set; } = string.Empty;
+
         public string Address { get; set; } = string.Empty;
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }

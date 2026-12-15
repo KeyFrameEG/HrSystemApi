@@ -64,6 +64,7 @@ namespace BLL.Business
                         {
                             Id = l.Id,
                             Name = (arabic ? l.NameAr ?? l.NameEn : l.NameEn ?? l.NameAr)!,
+                            City = l.City,
                             Country = l.Country,
                         })
                         .OrderBy(b => b.Name)

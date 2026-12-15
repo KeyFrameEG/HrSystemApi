@@ -305,6 +305,9 @@ namespace API.Validations.Organization
         {
             validator.RuleFor(x => x.NameAr).OrgName(localizer);
             validator.RuleFor(x => x.NameEn).OrgName(localizer);
+            validator.RuleFor(x => x.City).Cascade(CascadeMode.Stop)
+                .Must(city => !string.IsNullOrWhiteSpace(city)).WithMessage(_ => localizer["FieldRequired"])
+                .MaxTrimmed(OrgLengths.City, localizer);
             validator.RuleFor(x => x.Address).Cascade(CascadeMode.Stop)
                 .Must(address => !string.IsNullOrWhiteSpace(address)).WithMessage(_ => localizer["FieldRequired"])
                 .MaxTrimmed(OrgLengths.Address, localizer);

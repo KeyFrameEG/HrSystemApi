@@ -55,6 +55,7 @@ namespace BLL.Business
                     CompanyId = l.CompanyId,
                     CompanyName = (arabic ? l.Company.NameAr ?? l.Company.NameEn : l.Company.NameEn ?? l.Company.NameAr)!,
                     Country = l.Country,
+                    City = l.City,
                     Address = l.Address,
                     Latitude = l.Latitude,
                     Longitude = l.Longitude,
@@ -145,6 +146,7 @@ namespace BLL.Business
 
             location.NameAr = names.NameAr;
             location.NameEn = names.NameEn;
+            location.City = model.City!.Trim();
             location.Address = model.Address!.Trim();
             location.Latitude = model.Latitude!.Value;
             location.Longitude = model.Longitude!.Value;

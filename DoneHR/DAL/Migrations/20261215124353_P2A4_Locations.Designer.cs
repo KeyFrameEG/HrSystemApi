@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DAL.Migrations
 {
     [DbContext(typeof(Context))]
-    [Migration("20261215121103_P2A4_Locations")]
+    [Migration("20261215124353_P2A4_Locations")]
     partial class P2A4_Locations
     {
         /// <inheritdoc />
@@ -1078,6 +1078,11 @@ namespace DAL.Migrations
 
                     b.Property<int>("AttendanceRadius")
                         .HasColumnType("int");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("CompanyId")
                         .HasColumnType("int");

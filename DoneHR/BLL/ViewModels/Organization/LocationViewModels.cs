@@ -22,6 +22,7 @@ namespace BLL.ViewModels.Organization
         public string CompanyName { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
         public string CountryName { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }
@@ -44,6 +45,7 @@ namespace BLL.ViewModels.Organization
     {
         public string? NameAr { get; set; }
         public string? NameEn { get; set; }
+        public string? City { get; set; }
         public string? Address { get; set; }
         public decimal? Latitude { get; set; }
         public decimal? Longitude { get; set; }
@@ -74,11 +76,12 @@ namespace BLL.ViewModels.Organization
         public bool IsActive { get; set; }
     }
 
-    /// <summary>An active branch of a company, in the companies list.</summary>
+    /// <summary>An active branch of a company, in the companies list; City is its label there ("القاهرة (مصر)").</summary>
     public class CompanyBranchVM
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
         public string CountryName { get; set; } = string.Empty;
     }

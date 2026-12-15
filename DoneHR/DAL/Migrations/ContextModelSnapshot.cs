@@ -1076,6 +1076,11 @@ namespace DAL.Migrations
                     b.Property<int>("AttendanceRadius")
                         .HasColumnType("int");
 
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("CompanyId")
                         .HasColumnType("int");
 
