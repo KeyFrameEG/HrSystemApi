@@ -45,6 +45,7 @@ namespace DAL
         public DbSet<CostCenter> CostCenters => Set<CostCenter>();
         public DbSet<Grade> Grades => Set<Grade>();
         public DbSet<Position> Positions => Set<Position>();
+        public DbSet<Location> Locations => Set<Location>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

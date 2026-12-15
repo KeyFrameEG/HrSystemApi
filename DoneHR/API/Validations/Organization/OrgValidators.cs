@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using BLL.ViewModels.Organization;
 using DAL.Config.Organization;
+using DAL.Seeder;
 using FluentValidation;
 using Helper.Resources;
 using Microsoft.Extensions.Localization;
@@ -201,12 +202,53 @@ namespace API.Validations.Organization
         }
     }
 
+    public class GetLocationsVMValidator : AbstractValidator<GetLocationsVM>
+    {
+        public GetLocationsVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.CompanyId).GreaterThan(0).When(x => x.CompanyId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+            RuleFor(x => x.Country).SupportedCountry(localizer);
+        }
+    }
+
+    public class AddLocationVMValidator : AbstractValidator<AddLocationVM>
+    {
+        public AddLocationVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            RuleFor(x => x.Country).Cascade(CascadeMode.Stop)
+                .NotEmpty().WithMessage(_ => localizer["FieldRequired"])
+                .SupportedCountry(localizer);
+            this.LocationFields(localizer);
+        }
+    }
+
+    public class EditLocationVMValidator : AbstractValidator<EditLocationVM>
+    {
+        public EditLocationVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            this.LocationFields(localizer);
+        }
+    }
+
+    public class SetLocationActiveVMValidator : AbstractValidator<SetLocationActiveVM>
+    {
+        public SetLocationActiveVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+        }
+    }
+
     /// <summary>The field rules every organization record uses (companies, sectors, departments, positions, grades, locations).</summary>
     internal static class OrgFieldRules
     {
         private static readonly Regex CodePattern = new("^[A-Za-z0-9_-]+$", RegexOptions.Compiled);
         private const int SuggestedRoleIdLength = 450;
         private const int MaxHeadcount = 10000;
+        private const int MaxLatitude = 90;
+        private const int MaxLongitude = 180;
+        private const int MaxAttendanceRadius = 10000;
 
         public static void CompanyFields<T>(this AbstractValidator<T> validator, IStringLocalizer<SharedResource> localizer)
             where T : AddCompanyVM
@@ -253,6 +295,33 @@ namespace API.Validations.Organization
             validator.RuleFor(x => x.SuggestedRoleId).MaxTrimmed(SuggestedRoleIdLength, localizer);
             validator.RuleFor(x => x.ApprovedHeadcount).InclusiveBetween(1, MaxHeadcount).WithMessage(_ => localizer["HeadcountInvalid"]);
         }
+
+        /// <summary>
+        /// Everything but the time zone is required. Coordinates have at most 6 decimals (the column); the
+        /// time zone, when sent, is an IANA id. The service checks the names and the company.
+        /// </summary>
+        public static void LocationFields<T>(this AbstractValidator<T> validator, IStringLocalizer<SharedResource> localizer)
+            where T : LocationDetailsVM
+        {
+            validator.RuleFor(x => x.NameAr).OrgName(localizer);
+            validator.RuleFor(x => x.NameEn).OrgName(localizer);
+            validator.RuleFor(x => x.Address).Cascade(CascadeMode.Stop)
+                .Must(address => !string.IsNullOrWhiteSpace(address)).WithMessage(_ => localizer["FieldRequired"])
+                .MaxTrimmed(OrgLengths.Address, localizer);
+            validator.RuleFor(x => x.Latitude).Coordinate(MaxLatitude, "LatitudeInvalid", localizer);
+            validator.RuleFor(x => x.Longitude).Coordinate(MaxLongitude, "LongitudeInvalid", localizer);
+            validator.RuleFor(x => x.AttendanceRadius).Cascade(CascadeMode.Stop)
+                .NotNull().WithMessage(_ => localizer["FieldRequired"])
+                .InclusiveBetween(1, MaxAttendanceRadius).WithMessage(_ => localizer["AttendanceRadiusInvalid", MaxAttendanceRadius]);
+            validator.RuleFor(x => x.TimeZone)
+                .Must(zone => string.IsNullOrWhiteSpace(zone) || TimeZones.Find(zone) != null).WithMessage(_ => localizer["TimeZoneInvalid"]);
+        }
+
+        private static IRuleBuilderOptions<T, decimal?> Coordinate<T>(this IRuleBuilderInitial<T, decimal?> rule, int maxDegrees, string messageKey, IStringLocalizer<SharedResource> localizer) =>
+            rule.Cascade(CascadeMode.Stop)
+                .NotNull().WithMessage(_ => localizer["FieldRequired"])
+                .InclusiveBetween(-maxDegrees, maxDegrees).WithMessage(_ => localizer[messageKey])
+                .PrecisionScale(OrgLengths.CoordinatePrecision, OrgLengths.CoordinateScale, ignoreTrailingZeros: true).WithMessage(_ => localizer[messageKey]);
 
         /// <summary>Zero or more, with at most two decimals, within the column (OrgLengths.AmountPrecision).</summary>
         public static IRuleBuilderOptions<T, decimal> Amount<T>(this IRuleBuilder<T, decimal> rule, IStringLocalizer<SharedResource> localizer) =>

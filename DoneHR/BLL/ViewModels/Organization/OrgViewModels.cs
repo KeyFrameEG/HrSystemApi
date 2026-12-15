@@ -25,6 +25,9 @@ namespace BLL.ViewModels.Organization
         /// <summary>The names of its active sectors in the request language, sorted (the companies tab lists them).</summary>
         public List<string> SectorNames { get; set; } = [];
 
+        /// <summary>Its active branches with their countries, sorted by name (the companies tabs list them).</summary>
+        public List<CompanyBranchVM> Branches { get; set; } = [];
+
         /// <summary>Its employees in service; zero until employees exist (Phase 3).</summary>
         public int EmployeeCount { get; set; }
     }
@@ -88,7 +91,7 @@ namespace BLL.ViewModels.Organization
     /// <summary>One thing that blocks a deactivation, with the step that handles it.</summary>
     public class ImpactBlockerVM
     {
-        /// <summary>Sectors, CostCenters, Departments, SubDepartments, Positions, Employees; later parts add their own (branches, ...).</summary>
+        /// <summary>Sectors, CostCenters, Locations, Departments, SubDepartments, Positions, Employees; later parts add their own.</summary>
         public string Type { get; set; } = string.Empty;
 
         public int Count { get; set; }
@@ -101,6 +104,8 @@ namespace BLL.ViewModels.Organization
         public int ActiveSectors { get; set; }
         public int CostCenters { get; set; }
         public int ActiveCostCenters { get; set; }
+        public int Locations { get; set; }
+        public int ActiveLocations { get; set; }
 
         /// <summary>Zero until employees exist (Phase 3).</summary>
         public int Employees { get; set; }

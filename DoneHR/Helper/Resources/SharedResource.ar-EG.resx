@@ -478,7 +478,7 @@
     <value>توجد شركة أخرى بنفس الاسم العربي أو الإنجليزي.</value>
   </data>
   <data name="CompanyInUse" xml:space="preserve">
-    <value>هذه الشركة لها قطاعات أو مراكز تكلفة نشطة. انقلها أو أوقفها أولًا.</value>
+    <value>هذه الشركة لها قطاعات أو مراكز تكلفة أو فروع نشطة. انقلها أو أوقفها أولًا.</value>
   </data>
   <data name="LastActiveCompany" xml:space="preserve">
     <value>لا يمكن إيقاف آخر شركة نشطة.</value>
@@ -671,5 +671,38 @@
   </data>
   <data name="SettingOption_Block" xml:space="preserve">
     <value>منع</value>
+  </data>
+  <data name="LocationAdded" xml:space="preserve">
+    <value>تمت إضافة الفرع بنجاح.</value>
+  </data>
+  <data name="LocationEdited" xml:space="preserve">
+    <value>تم تعديل بيانات الفرع.</value>
+  </data>
+  <data name="LocationActivated" xml:space="preserve">
+    <value>تم تفعيل الفرع.</value>
+  </data>
+  <data name="LocationDeactivated" xml:space="preserve">
+    <value>تم إيقاف الفرع.</value>
+  </data>
+  <data name="LocationNameExists" xml:space="preserve">
+    <value>يوجد فرع آخر في نفس الشركة بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="LocationCompanyInactive" xml:space="preserve">
+    <value>شركة هذا الفرع موقوفة. فعّل الشركة أولًا.</value>
+  </data>
+  <data name="LatitudeInvalid" xml:space="preserve">
+    <value>أدخل خط عرض من -90 إلى 90 بست خانات عشرية على الأكثر.</value>
+  </data>
+  <data name="LongitudeInvalid" xml:space="preserve">
+    <value>أدخل خط طول من -180 إلى 180 بست خانات عشرية على الأكثر.</value>
+  </data>
+  <data name="AttendanceRadiusInvalid" xml:space="preserve">
+    <value>أدخل نصف قطر الحضور بالمتر، رقمًا صحيحًا من 1 إلى {0}.</value>
+  </data>
+  <data name="TimeZoneInvalid" xml:space="preserve">
+    <value>أدخل منطقة زمنية معروفة بصيغة IANA، مثل Africa/Cairo.</value>
+  </data>
+  <data name="ImpactStepLocations" xml:space="preserve">
+    <value>أوقف فروعها النشطة ({0}).</value>
   </data>
 </root>

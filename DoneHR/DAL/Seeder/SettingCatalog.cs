@@ -13,6 +13,32 @@ namespace DAL.Seeder
         /// <summary>The supported code written as stored ("sa" is "SA"), or null.</summary>
         public static string? Find(string? code) =>
             All.FirstOrDefault(country => country.Equals(code?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>The IANA time zone a branch of the country gets when none is chosen.</summary>
+        public static string TimeZoneOf(string country) => country switch
+        {
+            Egypt => "Africa/Cairo",
+            Saudi => "Asia/Riyadh",
+            _ => throw new ArgumentOutOfRangeException(nameof(country), country, null),
+        };
+    }
+
+    public static class TimeZones
+    {
+        /// <summary>
+        /// The IANA id without surrounding spaces, or null for an unknown id or a Windows one ("Egypt
+        /// Standard Time"), which other systems cannot read. The letter case must match ("Africa/Cairo"):
+        /// IANA ids are case sensitive, and on Windows a lookup in another case succeeds only when the
+        /// zone is already cached, so accepting it would depend on earlier requests.
+        /// </summary>
+        public static string? Find(string? id)
+        {
+            var trimmed = id?.Trim();
+            return !string.IsNullOrEmpty(trimmed) && TimeZoneInfo.TryFindSystemTimeZoneById(trimmed, out var zone)
+                && zone.HasIanaId && zone.Id == trimmed
+                ? trimmed
+                : null;
+        }
     }
 
     public static class SettingSections

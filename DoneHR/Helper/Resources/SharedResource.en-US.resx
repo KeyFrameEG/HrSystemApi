@@ -478,7 +478,7 @@
     <value>Another company already has this Arabic or English name.</value>
   </data>
   <data name="CompanyInUse" xml:space="preserve">
-    <value>This company has active sectors or cost centers. Move or deactivate them first.</value>
+    <value>This company has active sectors, cost centers, or branches. Move or deactivate them first.</value>
   </data>
   <data name="LastActiveCompany" xml:space="preserve">
     <value>The last active company cannot be deactivated.</value>
@@ -671,5 +671,38 @@
   </data>
   <data name="SettingOption_Block" xml:space="preserve">
     <value>Block</value>
+  </data>
+  <data name="LocationAdded" xml:space="preserve">
+    <value>Branch added.</value>
+  </data>
+  <data name="LocationEdited" xml:space="preserve">
+    <value>Branch updated.</value>
+  </data>
+  <data name="LocationActivated" xml:space="preserve">
+    <value>Branch activated.</value>
+  </data>
+  <data name="LocationDeactivated" xml:space="preserve">
+    <value>Branch deactivated.</value>
+  </data>
+  <data name="LocationNameExists" xml:space="preserve">
+    <value>Another branch of this company already has this Arabic or English name.</value>
+  </data>
+  <data name="LocationCompanyInactive" xml:space="preserve">
+    <value>This branch's company is inactive. Activate the company first.</value>
+  </data>
+  <data name="LatitudeInvalid" xml:space="preserve">
+    <value>Enter a latitude from -90 to 90 with at most 6 decimals.</value>
+  </data>
+  <data name="LongitudeInvalid" xml:space="preserve">
+    <value>Enter a longitude from -180 to 180 with at most 6 decimals.</value>
+  </data>
+  <data name="AttendanceRadiusInvalid" xml:space="preserve">
+    <value>Enter an attendance radius in whole meters from 1 to {0}.</value>
+  </data>
+  <data name="TimeZoneInvalid" xml:space="preserve">
+    <value>Enter a known IANA time zone, such as Africa/Cairo.</value>
+  </data>
+  <data name="ImpactStepLocations" xml:space="preserve">
+    <value>Deactivate its active branches ({0}).</value>
   </data>
 </root>

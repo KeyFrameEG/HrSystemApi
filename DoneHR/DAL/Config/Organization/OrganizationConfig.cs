@@ -15,6 +15,13 @@ namespace DAL.Config.Organization
         /// <summary>Money amounts (salary bands): 16 digits before the point and 2 after.</summary>
         public const int AmountPrecision = 18;
         public const int AmountScale = 2;
+
+        public const int Address = 500;
+        public const int TimeZone = 64;
+
+        /// <summary>Coordinates in degrees with 6 decimals (about 0.1 meter).</summary>
+        public const int CoordinatePrecision = 9;
+        public const int CoordinateScale = 6;
     }
 
     public class CompanyConfig : IEntityTypeConfiguration<Company>
@@ -129,6 +136,25 @@ namespace DAL.Config.Organization
             builder.HasOne(p => p.Department).WithMany().HasForeignKey(p => p.DepartmentId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(p => p.Grade).WithMany().HasForeignKey(p => p.GradeId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(p => p.SuggestedRole).WithMany().HasForeignKey(p => p.SuggestedRoleId).OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+
+    public class LocationConfig : IEntityTypeConfiguration<Location>
+    {
+        public void Configure(EntityTypeBuilder<Location> builder)
+        {
+            builder.Property(l => l.Country).HasMaxLength(2).IsRequired();
+            builder.Property(l => l.NameAr).HasMaxLength(OrgLengths.Name);
+            builder.Property(l => l.NameEn).HasMaxLength(OrgLengths.Name);
+            builder.Property(l => l.Address).HasMaxLength(OrgLengths.Address).IsRequired();
+            builder.Property(l => l.Latitude).HasPrecision(OrgLengths.CoordinatePrecision, OrgLengths.CoordinateScale);
+            builder.Property(l => l.Longitude).HasPrecision(OrgLengths.CoordinatePrecision, OrgLengths.CoordinateScale);
+            builder.Property(l => l.TimeZone).HasMaxLength(OrgLengths.TimeZone).IsRequired();
+
+            builder.HasIndex(l => new { l.CompanyId, l.NameAr }).IsUnique().HasFilter("[NameAr] IS NOT NULL");
+            builder.HasIndex(l => new { l.CompanyId, l.NameEn }).IsUnique().HasFilter("[NameEn] IS NOT NULL");
+
+            builder.HasOne(l => l.Company).WithMany().HasForeignKey(l => l.CompanyId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

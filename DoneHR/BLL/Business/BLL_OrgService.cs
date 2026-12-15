@@ -41,7 +41,7 @@ namespace BLL.Business
         public async Task<List<CompanyListItemVM>> GetCompaniesAsync(GetCompaniesVM model)
         {
             var arabic = OrgNames.IsArabicRequest();
-            return await _uow.DbContext.Companies
+            var companies = await _uow.DbContext.Companies
                 .Where(c => model.IncludeInactive || c.IsActive)
                 .Select(c => new CompanyListItemVM
                 {
@@ -58,9 +58,23 @@ namespace BLL.Business
                         .Select(s => (arabic ? s.NameAr ?? s.NameEn : s.NameEn ?? s.NameAr)!)
                         .OrderBy(name => name)
                         .ToList(),
+                    Branches = _uow.DbContext.Locations
+                        .Where(l => l.CompanyId == c.Id && l.IsActive)
+                        .Select(l => new CompanyBranchVM
+                        {
+                            Id = l.Id,
+                            Name = (arabic ? l.NameAr ?? l.NameEn : l.NameEn ?? l.NameAr)!,
+                            Country = l.Country,
+                        })
+                        .OrderBy(b => b.Name)
+                        .ToList(),
                 })
                 .OrderBy(c => c.Name)
                 .ToListAsync();
+
+            foreach (var branch in companies.SelectMany(c => c.Branches))
+                branch.CountryName = _localizer["Country_" + branch.Country];
+            return companies;
         }
 
         public async Task<CompanyVM> GetCompanyAsync(GetCompanyVM model)

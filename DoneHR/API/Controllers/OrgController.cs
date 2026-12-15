@@ -21,13 +21,20 @@ namespace API.Controllers
         private readonly IOrgService _org;
         private readonly IDepartmentsService _departments;
         private readonly IPositionsService _positions;
+        private readonly ILocationsService _locations;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public OrgController(IOrgService org, IDepartmentsService departments, IPositionsService positions, IStringLocalizer<SharedResource> localizer)
+        public OrgController(
+            IOrgService org,
+            IDepartmentsService departments,
+            IPositionsService positions,
+            ILocationsService locations,
+            IStringLocalizer<SharedResource> localizer)
         {
             _org = org;
             _departments = departments;
             _positions = positions;
+            _locations = locations;
             _localizer = localizer;
         }
 
@@ -189,6 +196,34 @@ namespace API.Controllers
                 throw new ForbiddenException();
             var id = await _positions.SaveGradeAsync(model);
             return new RequestResponse(isDone: true) { Message = _localizer[model.Id == 0 ? "GradeAdded" : "GradeEdited"], OutId = id };
+        }
+
+        [HttpGet]
+        public async Task<RequestResponse<List<LocationVM>>> GetLocations([FromQuery] GetLocationsVM model) =>
+            Succeeded(await _locations.GetLocationsAsync(model), "RequestSucceeded");
+
+        [HttpPost]
+        [Authorize(Permission.HrOrg.Manage)]
+        public async Task<RequestResponse> AddLocation(AddLocationVM model)
+        {
+            var id = await _locations.AddLocationAsync(model);
+            return new RequestResponse(isDone: true) { Message = _localizer["LocationAdded"], OutId = id };
+        }
+
+        [HttpPost]
+        [Authorize(Permission.HrOrg.Manage)]
+        public async Task<RequestResponse> EditLocation(EditLocationVM model)
+        {
+            await _locations.EditLocationAsync(model);
+            return Succeeded("LocationEdited");
+        }
+
+        [HttpPost]
+        [Authorize(Permission.HrOrg.Manage)]
+        public async Task<RequestResponse> SetLocationActive(SetLocationActiveVM model)
+        {
+            await _locations.SetLocationActiveAsync(model);
+            return Succeeded(model.IsActive ? "LocationActivated" : "LocationDeactivated");
         }
 
         private RequestResponse<T> Succeeded<T>(T data, string messageKey) =>

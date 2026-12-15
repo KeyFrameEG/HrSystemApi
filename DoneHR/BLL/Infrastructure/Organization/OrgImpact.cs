@@ -10,7 +10,7 @@ namespace BLL.Infrastructure.Organization
 {
     /// <summary>
     /// What still uses an organization record, and what must be handled before it is deactivated.
-    /// Each later part counts its own records here (positions, branches, employees).
+    /// Each later part counts its own records here (employees, devices).
     /// </summary>
     public interface IOrgImpact : IScopedService
     {
@@ -28,6 +28,7 @@ namespace BLL.Infrastructure.Organization
     {
         public const string Sectors = "Sectors";
         public const string CostCenters = "CostCenters";
+        public const string Locations = "Locations";
         public const string Departments = "Departments";
         public const string SubDepartments = "SubDepartments";
         public const string Positions = "Positions";
@@ -49,15 +50,19 @@ namespace BLL.Infrastructure.Organization
 
             var sectors = _uow.DbContext.Sectors.Where(s => s.CompanyId == companyId);
             var costCenters = _uow.DbContext.CostCenters.Where(c => c.CompanyId == companyId);
+            var locations = _uow.DbContext.Locations.Where(l => l.CompanyId == companyId);
             var impact = new CompanyImpactVM
             {
                 Sectors = await sectors.CountAsync(),
                 ActiveSectors = await sectors.CountAsync(s => s.IsActive),
                 CostCenters = await costCenters.CountAsync(),
                 ActiveCostCenters = await costCenters.CountAsync(c => c.IsActive),
+                Locations = await locations.CountAsync(),
+                ActiveLocations = await locations.CountAsync(l => l.IsActive),
             };
             AddBlocker(impact.Blockers, Sectors, impact.ActiveSectors, "ImpactStepSectors");
             AddBlocker(impact.Blockers, CostCenters, impact.ActiveCostCenters, "ImpactStepCostCenters");
+            AddBlocker(impact.Blockers, Locations, impact.ActiveLocations, "ImpactStepLocations");
             impact.CanDeactivate = impact.Blockers.Count == 0;
             return impact;
         }

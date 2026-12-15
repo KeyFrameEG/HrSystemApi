@@ -19,7 +19,7 @@ Punches from the biometric devices of every branch reach the same attendance rec
 
 ## Scope
 
-1. **BiometricDevice:** name, code (for example `BIO-01`), branch, network address, connection type (filled by P8-A7), active; computed status (online, offline after the set minutes without a sync), last sync, punches today, enrolled users.
+1. **BiometricDevice:** name, code (for example `BIO-01`), branch (an active `Location`, P2-A4; count its active devices in `deviceCount` of `Org/GetLocations`, and a branch with active devices is not deactivated: a `Devices` blocker in `SetLocationActive`), network address, connection type (filled by P8-A7), active; computed status (online, offline after the set minutes without a sync), last sync, punches today, enrolled users.
 2. **DeviceUser:** the employee's number on the devices, linked to one employee (unique per installation; one number serves all devices of the employee's branches), with the devices where it is enrolled and the number of enrolled fingerprints when the device gives it. Status linked, not linked, needs enrollment.
 3. **DevicePunch** (raw, never edited or deleted): device, device user number, time recorded on the device (converted to UTC with the branch time zone), direction when the device gives one, received at, status (matched, duplicate ignored, unknown number pending). A duplicate (same employee within `Attendance.DeviceDuplicateSeconds`, 60) is kept and ignored. A punch from an unlinked number stays pending; linking the number turns its pending punches into attendance punches with their original time. Nothing is dropped silently.
 4. **Ways in, built now and independent of the device type:**
