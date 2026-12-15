@@ -757,7 +757,7 @@ The position object (`PositionVM`): `id`, `name` (title in the request language)
 ### AddPosition
 - Verb / Route: `POST api/Org/AddPosition`
 - Permission: `HrOrg.Manage`
-- Request: `nameAr`, `nameEn` (the titles, up to 200; required as in Names; each unique among the positions of the department), `departmentId` (int, required: an active department), `gradeId` (int, required: an active grade, from `GetGrades`), `suggestedRoleId` (string, optional: a role id from `Roles/GetRoles`), `approvedHeadcount` (int, required, 1 to 10000). The position is added active
+- Request: `nameAr`, `nameEn` (the titles, up to 200; required as in Names; each unique among the positions of the department), `departmentId` (int, required: an active department), `gradeId` (int, required: an active grade, from `GetGrades`), `suggestedRoleId` (string, optional: a role id from `GetRoleOptions`), `approvedHeadcount` (int, required, 1 to 10000). The position is added active
 - Response data: `null`; the new position's id in `outId`; `message` "Position added." / "تمت إضافة الوظيفة بنجاح."
 - Errors: 400 per name field as in `AddCompany`; each wrong choice is a 400 on its field, all at once: `errors.departmentId` "Choose an active department." / "اختر إدارة نشطة." (unknown or inactive), `errors.gradeId` "Choose an active grade." / "اختر درجة نشطة.", `errors.suggestedRoleId` "Choose an existing role." / "اختر دورًا موجودًا."; 400 "This field is required." on `departmentId` or `gradeId` 0; 400 `errors.approvedHeadcount` "Enter an approved headcount from 1 to 10000." / "أدخل عددًا معتمدًا من 1 إلى 10000."; 401; 403; 409 "Another position of this department already has this Arabic or English title." / "توجد وظيفة أخرى في نفس الإدارة بنفس المسمى العربي أو الإنجليزي."
 - Status: Ready on `feature/hr-p2`
@@ -777,6 +777,18 @@ The position object (`PositionVM`): `id`, `name` (title in the request language)
 - Response data: `null`; `message` "Position activated." / "تم تفعيل الوظيفة." or "Position deactivated." / "تم إيقاف الوظيفة."
 - Errors: 400 `errors.id`; 401; 403; 404 when the position does not exist; 409 "This position's department is inactive. Activate the department first." / "إدارة الوظيفة موقوفة. فعّل الإدارة أولًا." and 409 "This position's grade is inactive. Activate the grade or choose another one first." / "درجة الوظيفة موقوفة. فعّل الدرجة أو اختر درجة أخرى أولًا." (activating)
 - Status: Ready on `feature/hr-p2`
+
+### GetRoleOptions
+- Verb / Route: `GET api/Org/GetRoleOptions`
+- Permission: `HrOrg.Manage` (whoever edits positions fills the suggested role without `HrRoles.Manage`)
+- Request: -
+- Response data: every role, system roles first, then by name in the request language: `id` (string, the value of `suggestedRoleId`), `name` (request language). No permissions or users: the roles screen keeps those (`Roles/GetRoles`); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 401; 403
+- Status: Ready on `feature/hr-p2`
+
+```json
+[ { "id": "7b1e...", "name": "HR Specialist" }, { "id": "c4d2...", "name": "Payroll Officer" } ]
+```
 
 **Grades:** a grade has a code, names, and a salary band (minimum, midpoint, maximum) in the system currency (`General.Currency`). The band rises: minimum <= midpoint <= maximum, each zero or more with at most two decimals. Once a grade exists the currency cannot change (see `SaveSettings`), so an amount never changes its meaning. **The bands are restricted data:** only a user with `HrPackage.View` gets the amounts; anyone else gets `null` amounts (show "بيانات مقيدة" in a column "نطاق الأجر", as in the prototype). The code and each name are unique in the installation (an inactive grade counts). A grade an active position uses is not deactivated.
 

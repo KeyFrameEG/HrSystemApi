@@ -63,6 +63,13 @@ namespace BLL.ViewModels.Organization
         public bool IsActive { get; set; }
     }
 
+    /// <summary>A role for the suggested role dropdown of the position form; Name is in the request language.</summary>
+    public class RoleOptionVM
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+    }
+
     /// <summary>Inactive grades are left out unless asked for (the grades list asks; dropdowns do not).</summary>
     public class GetGradesVM
     {

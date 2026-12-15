@@ -10,6 +10,9 @@ namespace BLL.Services
         Task EditPositionAsync(EditPositionVM model);
         Task SetPositionActiveAsync(SetPositionActiveVM model);
 
+        /// <summary>Every role, system roles first, for the suggested role of a position.</summary>
+        Task<List<RoleOptionVM>> GetRoleOptionsAsync();
+
         /// <summary>The band amounts are left null unless includeBands (the caller holds HrPackage.View).</summary>
         Task<List<GradeVM>> GetGradesAsync(GetGradesVM model, bool includeBands);
 

@@ -122,6 +122,16 @@ namespace BLL.Business
                 await _uow.SaveChangesAsync();
             });
 
+        public async Task<List<RoleOptionVM>> GetRoleOptionsAsync()
+        {
+            var arabic = OrgNames.IsArabicRequest();
+            return await _uow.DbContext.Roles
+                .OrderByDescending(r => r.IsSystem)
+                .ThenBy(r => arabic ? r.NameAr : r.NameEn)
+                .Select(r => new RoleOptionVM { Id = r.Id, Name = arabic ? r.NameAr : r.NameEn })
+                .ToListAsync();
+        }
+
         public async Task<List<GradeVM>> GetGradesAsync(GetGradesVM model, bool includeBands)
         {
             var arabic = OrgNames.IsArabicRequest();

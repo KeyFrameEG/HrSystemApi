@@ -182,6 +182,15 @@ namespace API.Controllers
             return Succeeded(model.IsActive ? "PositionActivated" : "PositionDeactivated");
         }
 
+        /// <summary>
+        /// The roles for the position form's suggested role, without their permissions or users: whoever edits
+        /// positions chooses one without needing HrRoles.Manage.
+        /// </summary>
+        [HttpGet]
+        [Authorize(Permission.HrOrg.Manage)]
+        public async Task<RequestResponse<List<RoleOptionVM>>> GetRoleOptions() =>
+            Succeeded(await _positions.GetRoleOptionsAsync(), "RequestSucceeded");
+
         /// <summary>The salary bands are restricted data: only a user with HrPackage.View gets their amounts.</summary>
         [HttpGet]
         public async Task<RequestResponse<List<GradeVM>>> GetGrades([FromQuery] GetGradesVM model) =>
