@@ -447,4 +447,67 @@
   <data name="SettingOption_Anonymize" xml:space="preserve">
     <value>إخفاء الهوية</value>
   </data>
+  <data name="Setting_General.RequireNamesInBothLanguages" xml:space="preserve">
+    <value>إلزام الاسم بالعربي والإنجليزي</value>
+  </data>
+  <data name="NameRequiredInOneLanguage" xml:space="preserve">
+    <value>أدخل الاسم بالعربي أو الإنجليزي.</value>
+  </data>
+  <data name="CodeInvalid" xml:space="preserve">
+    <value>استخدم حروفًا إنجليزية وأرقامًا و- و_ فقط، بحد أقصى 20 حرفًا.</value>
+  </data>
+  <data name="LogoReplaceOrRemove" xml:space="preserve">
+    <value>ارفع شعارًا جديدًا أو احذف الحالي، وليس الاثنين معًا.</value>
+  </data>
+  <data name="CompanyAdded" xml:space="preserve">
+    <value>تمت إضافة الشركة بنجاح.</value>
+  </data>
+  <data name="CompanyEdited" xml:space="preserve">
+    <value>تم حفظ بيانات الشركة.</value>
+  </data>
+  <data name="CompanyActivated" xml:space="preserve">
+    <value>تم تفعيل الشركة.</value>
+  </data>
+  <data name="CompanyDeactivated" xml:space="preserve">
+    <value>تم إيقاف الشركة.</value>
+  </data>
+  <data name="CompanyCodeExists" xml:space="preserve">
+    <value>توجد شركة أخرى بنفس الرمز.</value>
+  </data>
+  <data name="CompanyNameExists" xml:space="preserve">
+    <value>توجد شركة أخرى بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="CompanyInUse" xml:space="preserve">
+    <value>هذه الشركة لها قطاعات نشطة. انقلها أو أوقفها أولًا.</value>
+  </data>
+  <data name="LastActiveCompany" xml:space="preserve">
+    <value>لا يمكن إيقاف آخر شركة نشطة.</value>
+  </data>
+  <data name="CompanyNotAvailable" xml:space="preserve">
+    <value>اختر شركة نشطة.</value>
+  </data>
+  <data name="ImpactStepSectors" xml:space="preserve">
+    <value>انقل قطاعاتها النشطة ({0}) إلى شركة أخرى أو أوقفها.</value>
+  </data>
+  <data name="SectorAdded" xml:space="preserve">
+    <value>تمت إضافة القطاع بنجاح.</value>
+  </data>
+  <data name="SectorEdited" xml:space="preserve">
+    <value>تم تعديل القطاع بنجاح.</value>
+  </data>
+  <data name="SectorActivated" xml:space="preserve">
+    <value>تم تفعيل القطاع.</value>
+  </data>
+  <data name="SectorDeactivated" xml:space="preserve">
+    <value>تم إيقاف القطاع.</value>
+  </data>
+  <data name="SectorCodeExists" xml:space="preserve">
+    <value>يوجد قطاع آخر بنفس الرمز.</value>
+  </data>
+  <data name="SectorNameExists" xml:space="preserve">
+    <value>يوجد قطاع آخر في نفس الشركة بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="SectorCompanyInactive" xml:space="preserve">
+    <value>شركة هذا القطاع موقوفة. فعّل الشركة أولًا.</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using DAL.Entities.Identity;
+using DAL.Entities.Organization;
 using Helper.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -9,8 +10,8 @@ namespace DAL.Seeder
     /// <summary>
     /// Runs on every start after the migrations, in one transaction: creates the missing system roles,
     /// writes the permission names, grants the default permissions, seeds the lookups (LookupSeeder) and
-    /// the system and country settings (SettingSeeder), and creates the first System Admin
-    /// user only while the database has no user at all.
+    /// the system and country settings (SettingSeeder), creates the first company once, and creates the
+    /// first System Admin user only while the database has no user at all.
     /// A default permission is granted once only: in the run that creates its role, or in the run that
     /// adds the permission. A permission the admin later removes from a role is therefore never granted
     /// again, because by then both already exist.
@@ -44,6 +45,7 @@ namespace DAL.Seeder
             await GrantDefaultPermissionsAsync(systemRoles, addedPermissions);
             await new LookupSeeder(_context, _logger).SeedAsync();
             await new SettingSeeder(_context, _logger).SeedAsync();
+            await SeedFirstCompanyAsync();
             await SeedFirstAdminAsync(systemRoles.Single(r => r.Role.SystemKey == SystemRoleKeys.SystemAdmin).Role);
             await transaction.CommitAsync();
         }
@@ -132,6 +134,17 @@ namespace DAL.Seeder
             _context.RoleClaims.AddRange(grants);
             await _context.SaveChangesAsync();
             _logger.LogInformation("Granted {Count} default permission(s) to the system roles.", grants.Count);
+        }
+
+        /// <summary>The first company starts with general names that HR replaces; HR adds the other companies.</summary>
+        private async Task SeedFirstCompanyAsync()
+        {
+            if (await _context.Companies.IgnoreQueryFilters().AnyAsync())
+                return;
+
+            _context.Companies.Add(new Company { Code = Company.FirstCompanyCode, NameAr = "الشركة", NameEn = "Company" });
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Seeded the first company.");
         }
 
         private async Task SeedFirstAdminAsync(ApplicationRole adminRole)

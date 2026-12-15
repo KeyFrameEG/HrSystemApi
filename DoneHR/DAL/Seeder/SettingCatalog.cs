@@ -81,6 +81,7 @@ namespace DAL.Seeder
         public const string DefaultLanguage = "General.DefaultLanguage";
         public const string ShowHijriDates = "General.ShowHijriDates";
         public const string EmployeeCodePattern = "General.EmployeeCodePattern";
+        public const string RequireNamesInBothLanguages = "General.RequireNamesInBothLanguages";
         public const string TaskCoverage = "Leave.TaskCoverage";
         public const string DocumentExpiryDays = "Alerts.DocumentExpiryDays";
         public const string ContractExpiryDays = "Alerts.ContractExpiryDays";
@@ -115,6 +116,7 @@ namespace DAL.Seeder
             new(SettingKeys.DefaultLanguage, SettingSections.General, SettingType.Choice, "ar", Options: ["ar", "en"]),
             new(SettingKeys.ShowHijriDates, SettingSections.General, SettingType.Boolean, "false"),
             new(SettingKeys.EmployeeCodePattern, SettingSections.General, SettingType.CodePattern, "EMP-{0000}"),
+            new(SettingKeys.RequireNamesInBothLanguages, SettingSections.General, SettingType.Boolean, "true"),
             new(SettingKeys.TaskCoverage, SettingSections.General, SettingType.Choice, "WarnOnly", Options: ["WarnOnly", "ReasonRequired", "OwnerRequired"]),
             new(SettingKeys.DocumentExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ContractExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),

@@ -447,4 +447,67 @@
   <data name="SettingOption_Anonymize" xml:space="preserve">
     <value>Anonymize</value>
   </data>
+  <data name="Setting_General.RequireNamesInBothLanguages" xml:space="preserve">
+    <value>Require names in Arabic and English</value>
+  </data>
+  <data name="NameRequiredInOneLanguage" xml:space="preserve">
+    <value>Enter the name in Arabic or English.</value>
+  </data>
+  <data name="CodeInvalid" xml:space="preserve">
+    <value>Use English letters, digits, - and _ only, up to 20 characters.</value>
+  </data>
+  <data name="LogoReplaceOrRemove" xml:space="preserve">
+    <value>Upload a new logo or remove the current one, not both.</value>
+  </data>
+  <data name="CompanyAdded" xml:space="preserve">
+    <value>Company added.</value>
+  </data>
+  <data name="CompanyEdited" xml:space="preserve">
+    <value>Company details saved.</value>
+  </data>
+  <data name="CompanyActivated" xml:space="preserve">
+    <value>Company activated.</value>
+  </data>
+  <data name="CompanyDeactivated" xml:space="preserve">
+    <value>Company deactivated.</value>
+  </data>
+  <data name="CompanyCodeExists" xml:space="preserve">
+    <value>Another company already has this code.</value>
+  </data>
+  <data name="CompanyNameExists" xml:space="preserve">
+    <value>Another company already has this Arabic or English name.</value>
+  </data>
+  <data name="CompanyInUse" xml:space="preserve">
+    <value>This company has active sectors. Move or deactivate them first.</value>
+  </data>
+  <data name="LastActiveCompany" xml:space="preserve">
+    <value>The last active company cannot be deactivated.</value>
+  </data>
+  <data name="CompanyNotAvailable" xml:space="preserve">
+    <value>Choose an active company.</value>
+  </data>
+  <data name="ImpactStepSectors" xml:space="preserve">
+    <value>Move its active sectors ({0}) to another company or deactivate them.</value>
+  </data>
+  <data name="SectorAdded" xml:space="preserve">
+    <value>Sector added.</value>
+  </data>
+  <data name="SectorEdited" xml:space="preserve">
+    <value>Sector updated.</value>
+  </data>
+  <data name="SectorActivated" xml:space="preserve">
+    <value>Sector activated.</value>
+  </data>
+  <data name="SectorDeactivated" xml:space="preserve">
+    <value>Sector deactivated.</value>
+  </data>
+  <data name="SectorCodeExists" xml:space="preserve">
+    <value>Another sector already has this code.</value>
+  </data>
+  <data name="SectorNameExists" xml:space="preserve">
+    <value>Another sector of this company already has this Arabic or English name.</value>
+  </data>
+  <data name="SectorCompanyInactive" xml:space="preserve">
+    <value>This sector's company is inactive. Activate the company first.</value>
+  </data>
 </root>

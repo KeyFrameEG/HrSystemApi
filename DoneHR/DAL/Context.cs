@@ -7,6 +7,7 @@ using DAL.Entities.Files;
 using DAL.Entities.Identity;
 using DAL.Entities.Lookups;
 using DAL.Entities.Notifications;
+using DAL.Entities.Organization;
 using DAL.Entities.Settings;
 using DAL.Security;
 using Helper;
@@ -38,6 +39,8 @@ namespace DAL
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
         public DbSet<SensitiveViewLog> SensitiveViewLogs => Set<SensitiveViewLog>();
         public DbSet<HrSetting> HrSettings => Set<HrSetting>();
+        public DbSet<Company> Companies => Set<Company>();
+        public DbSet<Sector> Sectors => Set<Sector>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

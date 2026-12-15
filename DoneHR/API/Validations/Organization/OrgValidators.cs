@@ -1,0 +1,121 @@
+using System.Text.RegularExpressions;
+using BLL.ViewModels.Organization;
+using DAL.Config.Organization;
+using FluentValidation;
+using Helper.Resources;
+using Microsoft.Extensions.Localization;
+
+namespace API.Validations.Organization
+{
+    /// <summary>
+    /// Lengths and formats only. Whether both names are required depends on a system setting, so the
+    /// service checks it (OrgNames); a taken code or name is 409 from the service.
+    /// </summary>
+    public class AddCompanyVMValidator : AbstractValidator<AddCompanyVM>
+    {
+        public AddCompanyVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            this.CompanyFields(localizer);
+        }
+    }
+
+    public class EditCompanyVMValidator : AbstractValidator<EditCompanyVM>
+    {
+        public EditCompanyVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            this.CompanyFields(localizer);
+            RuleFor(x => x.RemoveLogo).Equal(false).When(x => x.Logo != null).WithMessage(_ => localizer["LogoReplaceOrRemove"]);
+        }
+    }
+
+    public class GetCompanyVMValidator : AbstractValidator<GetCompanyVM>
+    {
+        public GetCompanyVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+        }
+    }
+
+    public class SetCompanyActiveVMValidator : AbstractValidator<SetCompanyActiveVM>
+    {
+        public SetCompanyActiveVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+        }
+    }
+
+    public class GetSectorsVMValidator : AbstractValidator<GetSectorsVM>
+    {
+        public GetSectorsVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.CompanyId).GreaterThan(0).When(x => x.CompanyId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+        }
+    }
+
+    public class AddSectorVMValidator : AbstractValidator<AddSectorVM>
+    {
+        public AddSectorVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            this.SectorFields(localizer);
+        }
+    }
+
+    public class EditSectorVMValidator : AbstractValidator<EditSectorVM>
+    {
+        public EditSectorVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            this.SectorFields(localizer);
+        }
+    }
+
+    public class SetSectorActiveVMValidator : AbstractValidator<SetSectorActiveVM>
+    {
+        public SetSectorActiveVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+        }
+    }
+
+    /// <summary>The field rules every organization record uses (companies, sectors, departments, positions, grades, locations).</summary>
+    internal static class OrgFieldRules
+    {
+        private static readonly Regex CodePattern = new("^[A-Za-z0-9_-]+$", RegexOptions.Compiled);
+
+        public static void CompanyFields<T>(this AbstractValidator<T> validator, IStringLocalizer<SharedResource> localizer)
+            where T : AddCompanyVM
+        {
+            validator.RuleFor(x => x.NameAr).OrgName(localizer);
+            validator.RuleFor(x => x.NameEn).OrgName(localizer);
+            validator.RuleFor(x => x.Code).OrgCode(localizer);
+            validator.RuleFor(x => x.HeadquartersCity).MaxTrimmed(OrgLengths.City, localizer);
+            validator.RuleFor(x => x.PrintHeaderAr).MaxTrimmed(OrgLengths.PrintText, localizer);
+            validator.RuleFor(x => x.PrintHeaderEn).MaxTrimmed(OrgLengths.PrintText, localizer);
+            validator.RuleFor(x => x.PrintFooterAr).MaxTrimmed(OrgLengths.PrintText, localizer);
+            validator.RuleFor(x => x.PrintFooterEn).MaxTrimmed(OrgLengths.PrintText, localizer);
+        }
+
+        public static void SectorFields<T>(this AbstractValidator<T> validator, IStringLocalizer<SharedResource> localizer)
+            where T : AddSectorVM
+        {
+            validator.RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            validator.RuleFor(x => x.NameAr).OrgName(localizer);
+            validator.RuleFor(x => x.NameEn).OrgName(localizer);
+            validator.RuleFor(x => x.Code).OrgCode(localizer);
+        }
+
+        public static IRuleBuilderOptions<T, string?> OrgName<T>(this IRuleBuilder<T, string?> rule, IStringLocalizer<SharedResource> localizer) =>
+            rule.MaxTrimmed(OrgLengths.Name, localizer);
+
+        public static IRuleBuilderOptions<T, string?> MaxTrimmed<T>(this IRuleBuilder<T, string?> rule, int maxLength, IStringLocalizer<SharedResource> localizer) =>
+            rule.Must(text => text == null || text.Trim().Length <= maxLength).WithMessage(_ => localizer["InvalidFieldValue"]);
+
+        /// <summary>Letters, digits, "-" and "_", as typed; the database compares codes without case.</summary>
+        public static IRuleBuilderOptions<T, string> OrgCode<T>(this IRuleBuilderInitial<T, string> rule, IStringLocalizer<SharedResource> localizer) =>
+            rule.Cascade(CascadeMode.Stop)
+                .Must(code => !string.IsNullOrWhiteSpace(code)).WithMessage(_ => localizer["FieldRequired"])
+                .Must(code => code.Trim().Length <= OrgLengths.Code && CodePattern.IsMatch(code.Trim()))
+                .WithMessage(_ => localizer["CodeInvalid"]);
+    }
+}
