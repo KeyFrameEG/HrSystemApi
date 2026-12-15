@@ -593,7 +593,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P2-A2 | Departments and cost centers (per company) | P2-A1 | Mustafa | Done |
 | P2-A3 | Positions and grades | P2-A2 | Mustafa | Done |
 | P2-A4 | Locations (branches with company and country) | P2-A1 | Mustafa | Done |
-| P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | - | Not Started |
+| P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | Mustafa | In Progress |
 | P3-A2 | Create employee (ش03) | P3-A1 | - | Not Started |
 | P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | - | Not Started |
 | P3-A4 | Employee file tabs (ش04) | P3-A2 | - | Not Started |

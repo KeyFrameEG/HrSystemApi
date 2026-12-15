@@ -2,8 +2,8 @@
 
 | Item | Value |
 |---|---|
-| Status | Not Started |
-| Owner | - |
+| Status | In Progress |
+| Owner | Mustafa |
 | Depends on | Phase 2 |
 | Branch | `feature/hr-p3` |
 | Screens | Base for ش02 to ش05 |
