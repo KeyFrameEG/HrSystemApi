@@ -4,7 +4,7 @@ namespace BLL.Infrastructure.Files
 {
     /// <summary>
     /// Where the files of one kind of record live, and the key their access rule is registered under.
-    /// OwnerId in the folder is the id of the employee, request, or candidate.
+    /// OwnerId in the folder is the id of the employee, request, candidate, or company.
     /// </summary>
     public sealed record FileArea(string Key, string FolderPattern)
     {
@@ -14,6 +14,7 @@ namespace BLL.Infrastructure.Files
         public static readonly FileArea EmployeePayslips = new("EmployeePayslips", "Employees/{0}/Payslips");
         public static readonly FileArea Requests = new("Requests", "Requests/{0}");
         public static readonly FileArea Candidates = new("Candidates", "Candidates/{0}");
+        public static readonly FileArea Company = new("Company", "Company/{0}");
 
         public string Folder(int ownerId) => string.Format(CultureInfo.InvariantCulture, FolderPattern, ownerId);
     }

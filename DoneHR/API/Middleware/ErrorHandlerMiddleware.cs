@@ -59,7 +59,7 @@ namespace API.Middleware
                 NotAuthenticatedException e => (StatusCodes.Status401Unauthorized, ErrorResponses.Failed(localizer, e.StatusCode, e.MessageKey)),
                 ForbiddenException e => (StatusCodes.Status403Forbidden, ErrorResponses.Failed(localizer, e.StatusCode)),
                 NotFoundException e => (StatusCodes.Status404NotFound, ErrorResponses.Failed(localizer, e.StatusCode, e.MessageKey)),
-                ConflictException e => (StatusCodes.Status409Conflict, ErrorResponses.Failed(localizer, e.StatusCode, e.MessageKey)),
+                ConflictException e => (StatusCodes.Status409Conflict, ErrorResponses.Conflict(localizer, e)),
                 _ => (StatusCodes.Status500InternalServerError, ErrorResponses.Failed(localizer, CustomErrorStatusCode.InternalServerError)),
             };
     }

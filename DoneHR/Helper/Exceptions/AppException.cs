@@ -28,13 +28,16 @@ namespace Helper.Exceptions
         }
     }
 
-    /// <summary>A business rule refused the action (HTTP 409).</summary>
+    /// <summary>A business rule refused the action (HTTP 409). Details, when given, is returned as the envelope's data (for example what blocks a deactivation).</summary>
     public class ConflictException : AppException
     {
-        public ConflictException(string messageKey)
+        public ConflictException(string messageKey, object? details = null)
             : base(CustomErrorStatusCode.BusinessConflict, messageKey)
         {
+            Details = details;
         }
+
+        public object? Details { get; }
     }
 
     /// <summary>The caller could not be signed in or their session is over (HTTP 401).</summary>

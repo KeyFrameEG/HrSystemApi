@@ -141,6 +141,8 @@ namespace BLL.Business
                 throw new ConflictException("SystemRoleCannotBeDeleted");
             if (await _uow.DbContext.UserRoles.AnyAsync(ur => ur.RoleId == role.Id))
                 throw new ConflictException("RoleHasUsers");
+            if (await _uow.DbContext.Positions.AnyAsync(p => p.SuggestedRoleId == role.Id))
+                throw new ConflictException("RoleSuggestedByPositions");
 
             // Removed through the context so the audit log records each grant; a database cascade would remove them unseen.
             _uow.DbContext.RoleClaims.RemoveRange(

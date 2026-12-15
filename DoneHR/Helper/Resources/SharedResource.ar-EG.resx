@@ -447,4 +447,262 @@
   <data name="SettingOption_Anonymize" xml:space="preserve">
     <value>إخفاء الهوية</value>
   </data>
+  <data name="Setting_General.RequireNamesInBothLanguages" xml:space="preserve">
+    <value>إلزام الاسم بالعربي والإنجليزي</value>
+  </data>
+  <data name="NameRequiredInOneLanguage" xml:space="preserve">
+    <value>أدخل الاسم بالعربي أو الإنجليزي.</value>
+  </data>
+  <data name="CodeInvalid" xml:space="preserve">
+    <value>استخدم حروفًا إنجليزية وأرقامًا و- و_ فقط، بحد أقصى 20 حرفًا.</value>
+  </data>
+  <data name="LogoReplaceOrRemove" xml:space="preserve">
+    <value>ارفع شعارًا جديدًا أو احذف الحالي، وليس الاثنين معًا.</value>
+  </data>
+  <data name="CompanyAdded" xml:space="preserve">
+    <value>تمت إضافة الشركة بنجاح.</value>
+  </data>
+  <data name="CompanyEdited" xml:space="preserve">
+    <value>تم حفظ بيانات الشركة.</value>
+  </data>
+  <data name="CompanyActivated" xml:space="preserve">
+    <value>تم تفعيل الشركة.</value>
+  </data>
+  <data name="CompanyDeactivated" xml:space="preserve">
+    <value>تم إيقاف الشركة.</value>
+  </data>
+  <data name="CompanyCodeExists" xml:space="preserve">
+    <value>توجد شركة أخرى بنفس الرمز.</value>
+  </data>
+  <data name="CompanyNameExists" xml:space="preserve">
+    <value>توجد شركة أخرى بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="CompanyInUse" xml:space="preserve">
+    <value>هذه الشركة لها قطاعات أو مراكز تكلفة أو فروع نشطة. انقلها أو أوقفها أولًا.</value>
+  </data>
+  <data name="LastActiveCompany" xml:space="preserve">
+    <value>لا يمكن إيقاف آخر شركة نشطة.</value>
+  </data>
+  <data name="CompanyNotAvailable" xml:space="preserve">
+    <value>اختر شركة نشطة.</value>
+  </data>
+  <data name="ImpactStepSectors" xml:space="preserve">
+    <value>أوقف قطاعاتها النشطة ({0})، أو انقل ما ليس فيه إدارات منها إلى شركة أخرى.</value>
+  </data>
+  <data name="SectorAdded" xml:space="preserve">
+    <value>تمت إضافة القطاع بنجاح.</value>
+  </data>
+  <data name="SectorEdited" xml:space="preserve">
+    <value>تم تعديل القطاع بنجاح.</value>
+  </data>
+  <data name="SectorActivated" xml:space="preserve">
+    <value>تم تفعيل القطاع.</value>
+  </data>
+  <data name="SectorDeactivated" xml:space="preserve">
+    <value>تم إيقاف القطاع.</value>
+  </data>
+  <data name="SectorCodeExists" xml:space="preserve">
+    <value>يوجد قطاع آخر بنفس الرمز.</value>
+  </data>
+  <data name="SectorNameExists" xml:space="preserve">
+    <value>يوجد قطاع آخر في نفس الشركة بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="SectorCompanyInactive" xml:space="preserve">
+    <value>شركة هذا القطاع موقوفة. فعّل الشركة أولًا.</value>
+  </data>
+  <data name="SectorInUse" xml:space="preserve">
+    <value>هذا القطاع فيه إدارات نشطة. انقلها أو أوقفها أولًا.</value>
+  </data>
+  <data name="SectorCompanyLocked" xml:space="preserve">
+    <value>هذا القطاع فيه إدارات، فيبقى في شركته.</value>
+  </data>
+  <data name="DepartmentAdded" xml:space="preserve">
+    <value>تمت إضافة الإدارة بنجاح.</value>
+  </data>
+  <data name="DepartmentEdited" xml:space="preserve">
+    <value>تم تعديل الإدارة بنجاح.</value>
+  </data>
+  <data name="DepartmentActivated" xml:space="preserve">
+    <value>تم تفعيل الإدارة.</value>
+  </data>
+  <data name="DepartmentDeactivated" xml:space="preserve">
+    <value>تم إيقاف الإدارة.</value>
+  </data>
+  <data name="DepartmentCodeExists" xml:space="preserve">
+    <value>توجد إدارة أخرى بنفس الرمز.</value>
+  </data>
+  <data name="DepartmentNameExists" xml:space="preserve">
+    <value>توجد إدارة أخرى بنفس الاسم العربي أو الإنجليزي في نفس القطاع وتحت نفس الإدارة الأعلى.</value>
+  </data>
+  <data name="DepartmentParentCycle" xml:space="preserve">
+    <value>لا يمكن أن تتبع الإدارة نفسها أو إحدى إداراتها الفرعية.</value>
+  </data>
+  <data name="ParentDepartmentNotAvailable" xml:space="preserve">
+    <value>اختر إدارة أعلى نشطة.</value>
+  </data>
+  <data name="ParentDepartmentOtherSector" xml:space="preserve">
+    <value>يجب أن تكون الإدارة الأعلى في نفس القطاع.</value>
+  </data>
+  <data name="SectorNotAvailable" xml:space="preserve">
+    <value>اختر قطاعًا نشطًا.</value>
+  </data>
+  <data name="DepartmentOtherCompany" xml:space="preserve">
+    <value>تنتقل الإدارة إلى قطاع في شركتها فقط.</value>
+  </data>
+  <data name="CostCenterNotAvailable" xml:space="preserve">
+    <value>اختر مركز تكلفة نشطًا.</value>
+  </data>
+  <data name="CostCenterOtherCompany" xml:space="preserve">
+    <value>اختر مركز تكلفة من شركة القطاع.</value>
+  </data>
+  <data name="DepartmentActivateParentsFirst" xml:space="preserve">
+    <value>فعّل قطاع الإدارة وإدارتها الأعلى أولًا.</value>
+  </data>
+  <data name="DepartmentCostCenterInactive" xml:space="preserve">
+    <value>مركز تكلفة الإدارة موقوف. فعّله أو اختر مركز تكلفة آخر أولًا.</value>
+  </data>
+  <data name="DepartmentInUse" xml:space="preserve">
+    <value>الإدارة عليها موظفون أو وظائف أو إدارات فرعية نشطة. انقلها أولًا.</value>
+  </data>
+  <data name="ImpactStepEmployees" xml:space="preserve">
+    <value>انقل موظفيها ({0}) إلى إدارة أخرى بتغيير وظيفي.</value>
+  </data>
+  <data name="ImpactStepPositions" xml:space="preserve">
+    <value>انقل وظائفها ({0}) إلى إدارة أخرى أو أوقفها.</value>
+  </data>
+  <data name="ImpactStepSubDepartments" xml:space="preserve">
+    <value>انقل إداراتها الفرعية النشطة ({0}) أو أوقفها.</value>
+  </data>
+  <data name="ImpactStepDepartments" xml:space="preserve">
+    <value>انقل إداراته النشطة ({0}) إلى قطاع آخر في الشركة أو أوقفها.</value>
+  </data>
+  <data name="ImpactStepCostCenters" xml:space="preserve">
+    <value>أوقف مراكز تكلفتها النشطة ({0}).</value>
+  </data>
+  <data name="CostCenterAdded" xml:space="preserve">
+    <value>تمت إضافة مركز التكلفة بنجاح.</value>
+  </data>
+  <data name="CostCenterEdited" xml:space="preserve">
+    <value>تم تعديل مركز التكلفة بنجاح.</value>
+  </data>
+  <data name="CostCenterCodeExists" xml:space="preserve">
+    <value>يوجد مركز تكلفة آخر بنفس الرمز.</value>
+  </data>
+  <data name="CostCenterNameExists" xml:space="preserve">
+    <value>يوجد مركز تكلفة آخر في هذه الشركة بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="CostCenterInUse" xml:space="preserve">
+    <value>إدارات نشطة تستخدم مركز التكلفة هذا. غيّر مركز تكلفتها أولًا.</value>
+  </data>
+  <data name="CostCenterCompanyLocked" xml:space="preserve">
+    <value>إدارات تستخدم مركز التكلفة هذا، فيبقى في شركته.</value>
+  </data>
+  <data name="CostCenterCompanyInactive" xml:space="preserve">
+    <value>شركة مركز التكلفة موقوفة. فعّل الشركة أولًا.</value>
+  </data>
+  <data name="PositionAdded" xml:space="preserve">
+    <value>تمت إضافة الوظيفة بنجاح.</value>
+  </data>
+  <data name="PositionEdited" xml:space="preserve">
+    <value>تم تعديل الوظيفة.</value>
+  </data>
+  <data name="PositionActivated" xml:space="preserve">
+    <value>تم تفعيل الوظيفة.</value>
+  </data>
+  <data name="PositionDeactivated" xml:space="preserve">
+    <value>تم إيقاف الوظيفة.</value>
+  </data>
+  <data name="PositionNameExists" xml:space="preserve">
+    <value>توجد وظيفة أخرى في نفس الإدارة بنفس المسمى العربي أو الإنجليزي.</value>
+  </data>
+  <data name="PositionDepartmentInactive" xml:space="preserve">
+    <value>إدارة الوظيفة موقوفة. فعّل الإدارة أولًا.</value>
+  </data>
+  <data name="PositionGradeInactive" xml:space="preserve">
+    <value>درجة الوظيفة موقوفة. فعّل الدرجة أو اختر درجة أخرى أولًا.</value>
+  </data>
+  <data name="DepartmentNotAvailable" xml:space="preserve">
+    <value>اختر إدارة نشطة.</value>
+  </data>
+  <data name="GradeNotAvailable" xml:space="preserve">
+    <value>اختر درجة نشطة.</value>
+  </data>
+  <data name="SuggestedRoleNotAvailable" xml:space="preserve">
+    <value>اختر دورًا موجودًا.</value>
+  </data>
+  <data name="HeadcountInvalid" xml:space="preserve">
+    <value>أدخل عددًا معتمدًا من 1 إلى 10000.</value>
+  </data>
+  <data name="GradeAdded" xml:space="preserve">
+    <value>تمت إضافة الدرجة بنجاح.</value>
+  </data>
+  <data name="GradeEdited" xml:space="preserve">
+    <value>تم تعديل الدرجة.</value>
+  </data>
+  <data name="GradeCodeExists" xml:space="preserve">
+    <value>توجد درجة أخرى بنفس الرمز.</value>
+  </data>
+  <data name="GradeNameExists" xml:space="preserve">
+    <value>توجد درجة أخرى بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="GradeInUse" xml:space="preserve">
+    <value>وظائف نشطة تستخدم هذه الدرجة. غيّر درجتها أولًا.</value>
+  </data>
+  <data name="GradeCurrencyChangeScheduled" xml:space="preserve">
+    <value>يوجد تغيير مجدول لعملة السيستم. أضف الدرجات بعد سريانه حتى تكون نطاقاتها بالعملة الجديدة.</value>
+  </data>
+  <data name="GradeMidBelowMin" xml:space="preserve">
+    <value>لا يمكن أن يكون الوسط أقل من الحد الأدنى.</value>
+  </data>
+  <data name="GradeMaxBelowMid" xml:space="preserve">
+    <value>لا يمكن أن يكون الحد الأقصى أقل من الوسط.</value>
+  </data>
+  <data name="CurrencyLockedByGrades" xml:space="preserve">
+    <value>لا يمكن تغيير عملة السيستم بعد إضافة الدرجات، لأن نطاقات أجورها مبالغ بهذه العملة.</value>
+  </data>
+  <data name="RoleSuggestedByPositions" xml:space="preserve">
+    <value>وظائف تقترح هذا الدور. غيّر الدور المقترح لها أولًا.</value>
+  </data>
+  <data name="Setting_Org.HeadcountOverflow" xml:space="preserve">
+    <value>تجاوز العدد المعتمد للوظيفة</value>
+  </data>
+  <data name="SettingOption_Warn" xml:space="preserve">
+    <value>تحذير</value>
+  </data>
+  <data name="SettingOption_Block" xml:space="preserve">
+    <value>منع</value>
+  </data>
+  <data name="LocationAdded" xml:space="preserve">
+    <value>تمت إضافة الفرع بنجاح.</value>
+  </data>
+  <data name="LocationEdited" xml:space="preserve">
+    <value>تم تعديل بيانات الفرع.</value>
+  </data>
+  <data name="LocationActivated" xml:space="preserve">
+    <value>تم تفعيل الفرع.</value>
+  </data>
+  <data name="LocationDeactivated" xml:space="preserve">
+    <value>تم إيقاف الفرع.</value>
+  </data>
+  <data name="LocationNameExists" xml:space="preserve">
+    <value>يوجد فرع آخر في نفس الشركة بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="LocationCompanyInactive" xml:space="preserve">
+    <value>شركة هذا الفرع موقوفة. فعّل الشركة أولًا.</value>
+  </data>
+  <data name="LatitudeInvalid" xml:space="preserve">
+    <value>أدخل خط عرض من -90 إلى 90 بست خانات عشرية على الأكثر.</value>
+  </data>
+  <data name="LongitudeInvalid" xml:space="preserve">
+    <value>أدخل خط طول من -180 إلى 180 بست خانات عشرية على الأكثر.</value>
+  </data>
+  <data name="AttendanceRadiusInvalid" xml:space="preserve">
+    <value>أدخل نصف قطر الحضور بالمتر، رقمًا صحيحًا من 1 إلى {0}.</value>
+  </data>
+  <data name="TimeZoneInvalid" xml:space="preserve">
+    <value>أدخل منطقة زمنية معروفة بصيغة IANA، مثل Africa/Cairo.</value>
+  </data>
+  <data name="ImpactStepLocations" xml:space="preserve">
+    <value>أوقف فروعها النشطة ({0}).</value>
+  </data>
 </root>

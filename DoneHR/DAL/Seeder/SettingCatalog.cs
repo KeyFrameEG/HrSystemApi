@@ -13,6 +13,32 @@ namespace DAL.Seeder
         /// <summary>The supported code written as stored ("sa" is "SA"), or null.</summary>
         public static string? Find(string? code) =>
             All.FirstOrDefault(country => country.Equals(code?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>The IANA time zone a branch of the country gets when none is chosen.</summary>
+        public static string TimeZoneOf(string country) => country switch
+        {
+            Egypt => "Africa/Cairo",
+            Saudi => "Asia/Riyadh",
+            _ => throw new ArgumentOutOfRangeException(nameof(country), country, null),
+        };
+    }
+
+    public static class TimeZones
+    {
+        /// <summary>
+        /// The IANA id without surrounding spaces, or null for an unknown id or a Windows one ("Egypt
+        /// Standard Time"), which other systems cannot read. The letter case must match ("Africa/Cairo"):
+        /// IANA ids are case sensitive, and on Windows a lookup in another case succeeds only when the
+        /// zone is already cached, so accepting it would depend on earlier requests.
+        /// </summary>
+        public static string? Find(string? id)
+        {
+            var trimmed = id?.Trim();
+            return !string.IsNullOrEmpty(trimmed) && TimeZoneInfo.TryFindSystemTimeZoneById(trimmed, out var zone)
+                && zone.HasIanaId && zone.Id == trimmed
+                ? trimmed
+                : null;
+        }
     }
 
     public static class SettingSections
@@ -81,7 +107,9 @@ namespace DAL.Seeder
         public const string DefaultLanguage = "General.DefaultLanguage";
         public const string ShowHijriDates = "General.ShowHijriDates";
         public const string EmployeeCodePattern = "General.EmployeeCodePattern";
+        public const string RequireNamesInBothLanguages = "General.RequireNamesInBothLanguages";
         public const string TaskCoverage = "Leave.TaskCoverage";
+        public const string HeadcountOverflow = "Org.HeadcountOverflow";
         public const string DocumentExpiryDays = "Alerts.DocumentExpiryDays";
         public const string ContractExpiryDays = "Alerts.ContractExpiryDays";
         public const string ProbationEndDays = "Alerts.ProbationEndDays";
@@ -115,7 +143,9 @@ namespace DAL.Seeder
             new(SettingKeys.DefaultLanguage, SettingSections.General, SettingType.Choice, "ar", Options: ["ar", "en"]),
             new(SettingKeys.ShowHijriDates, SettingSections.General, SettingType.Boolean, "false"),
             new(SettingKeys.EmployeeCodePattern, SettingSections.General, SettingType.CodePattern, "EMP-{0000}"),
+            new(SettingKeys.RequireNamesInBothLanguages, SettingSections.General, SettingType.Boolean, "true"),
             new(SettingKeys.TaskCoverage, SettingSections.General, SettingType.Choice, "WarnOnly", Options: ["WarnOnly", "ReasonRequired", "OwnerRequired"]),
+            new(SettingKeys.HeadcountOverflow, SettingSections.General, SettingType.Choice, "Warn", Options: ["Warn", "Block"]),
             new(SettingKeys.DocumentExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ContractExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ProbationEndDays, SettingSections.Alerts, SettingType.Integer, "14", Min: 1, Max: 180),

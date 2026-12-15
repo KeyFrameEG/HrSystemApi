@@ -10,7 +10,7 @@ Read this file first, before any work on the HR System. It covers the whole busi
 | Stack | .NET 10, ASP.NET Core Web API, EF Core, ASP.NET Identity, JWT, SQL Server, SignalR, Hangfire |
 | Solution | `DoneHR_API/DoneHR.sln`, layers `DoneHR/API`, `DoneHR/BLL`, `DoneHR/DAL`, `DoneHR/Helper` (the same layers as Done) |
 | Base branch | `Main-Branch` |
-| Last updated | 2026-12-14 |
+| Last updated | 2026-12-15 |
 
 ---
 
@@ -166,7 +166,7 @@ The senior decided the points that change the hours (section 11). A later change
 11. Required documents and their expiry alerts, identity number rules, and the banks list.
 12. Attendance rules: grace minutes and the automatic deduction rules (P10-A5).
 
-**What is one value for the whole installation (system settings):** the currency (P1-A10), the employee code pattern (one code sequence for all companies), Hijri display, the default language, alerts, phase flags, and whether organization records need their names in both Arabic and English (P2-A1).
+**What is one value for the whole installation (system settings):** the currency (P1-A10), the employee code pattern (one code sequence for all companies), Hijri display, the default language, alerts, phase flags, whether organization records need their names in both Arabic and English (P2-A1), and whether filling a position beyond its approved headcount only warns or is refused (`Org.HeadcountOverflow`, P2-A3).
 
 ### 2.10 Decisions of 2026-12-07
 
@@ -188,7 +188,7 @@ The senior's prototype of 2026-12-08 is the reference as he sent it. It keeps th
 | One currency, no exchange rate (decided 2026-12-13) | Every company and branch works in the one system currency chosen in the settings (for example US dollars), even with a company in Egypt and a branch in Saudi Arabia. There is no exchange rate in the system: packages, insurance caps, tax brackets, totals, payslips, and bank files are all in the system currency. The monthly rate per country planned on 2026-12-07 is cancelled | P1-A10, P10-A3, P11-A1, P11-A2, P11-A5 |
 | Choosing a person by typing | Every field that chooses an employee is a search box instead of a full list: manager, department head, job change, letters, documents, assets, leave balances, leave delegate, approval delegation, task reassignment, handover, a named approver, packages, device numbers. The account to link when creating an employee works the same way | P3-A1, P3-A2, P3-A3 |
 | Arabic spelling in search | The search ignores case, diacritics, and tatweel, and treats أ, إ, آ as ا, ى as ي, and ة as ه. SQL Server's comparison does not do this, so the backend searches a normalized copy of the names (section 5.3) | P3-A1, P3-A3 |
-| Branch editing | The branch card is read only, and "تعديل" opens a form of name, address, latitude, longitude, and attendance radius, all required. The company and the country are shown and not edited | P2-A4, P8-A2 |
+| Branch editing | The branch card is read only, and "تعديل" opens a form of name, city, address, latitude, longitude, and attendance radius, all required. The city is the branch's short label in the org chart and the companies lists ("القاهرة (مصر)"), so it is a field of the form (decided with the senior 2026-12-15; the prototype's card and dialog show it). The company and the country are shown and not edited | P2-A4, P8-A2 |
 | Employee file | The overview holds the job facts in one card: company, sector, department, position, grade, employment type, line manager, hire date, branch and country. The header keeps the name, code, service status, and availability | P3-A4 |
 | Display only, nothing in the backend | Done's colors and logo, sidebar sections that open and close, the section "مساحتي" renamed "حسابي", and the department form in a dialog over the list | - |
 
@@ -589,10 +589,10 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P1-A8 | Notifications: dispatcher, SignalR, bell, settings per type | P1-A3 | Mustafa | Done |
 | P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | Mustafa | Done |
 | P1-A10 | HR settings, country settings and templates, system currency, phase flags, background jobs (reworked for the decisions of 2026-12-07) | P1-A4 | Mustafa | Done |
-| P2-A1 | Companies and sectors, company filter | Phase 1 | - | Not Started |
-| P2-A2 | Departments and cost centers (per company) | P2-A1 | - | Not Started |
-| P2-A3 | Positions and grades | P2-A2 | - | Not Started |
-| P2-A4 | Locations (branches with company and country) | P2-A1 | - | Not Started |
+| P2-A1 | Companies and sectors, company filter | Phase 1 | Mustafa | Done |
+| P2-A2 | Departments and cost centers (per company) | P2-A1 | Mustafa | Done |
+| P2-A3 | Positions and grades | P2-A2 | Mustafa | Done |
+| P2-A4 | Locations (branches with company and country) | P2-A1 | Mustafa | Done |
 | P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | - | Not Started |
 | P3-A2 | Create employee (ش03) | P3-A1 | - | Not Started |
 | P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | - | Not Started |

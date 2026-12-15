@@ -1,5 +1,6 @@
 using Helper;
 using Helper.Enums;
+using Helper.Exceptions;
 using Helper.Resources;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
@@ -15,6 +16,13 @@ namespace API.Infrastructure
             Message = localizer[messageKey ?? statusCode.ToString()],
             StatusCode = (int)statusCode,
         };
+
+        public static RequestResponse Conflict(IStringLocalizer<SharedResource> localizer, ConflictException exception)
+        {
+            var response = Failed(localizer, exception.StatusCode, exception.MessageKey);
+            response.Data = exception.Details;
+            return response;
+        }
 
         public static RequestResponse ValidationFailed(IStringLocalizer<SharedResource> localizer, IDictionary<string, string[]> errors, string? messageKey = null)
         {

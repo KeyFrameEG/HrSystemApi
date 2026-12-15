@@ -17,6 +17,9 @@ namespace BLL.Infrastructure.Settings
         /// <summary>A several-values system setting as its values; empty when none is chosen.</summary>
         Task<IReadOnlyList<string>> GetListAsync(string key);
 
+        /// <summary>A yes/no system setting in force today.</summary>
+        Task<bool> GetBoolAsync(string key);
+
         /// <summary>Phase 1 and any phase without a flag are always on.</summary>
         Task<bool> IsPhaseEnabledAsync(int phase);
     }
@@ -58,10 +61,12 @@ namespace BLL.Infrastructure.Settings
         public async Task<IReadOnlyList<string>> GetListAsync(string key) =>
             (await GetAsync(key)).Split(',', StringSplitOptions.RemoveEmptyEntries);
 
+        public async Task<bool> GetBoolAsync(string key) => await GetAsync(key) == "true";
+
         public async Task<bool> IsPhaseEnabledAsync(int phase)
         {
             var feature = SettingCatalog.Features.FirstOrDefault(f => f.Phase == phase);
-            return feature == null || await GetAsync(feature.SettingKey) == "true";
+            return feature == null || await GetBoolAsync(feature.SettingKey);
         }
     }
 }
