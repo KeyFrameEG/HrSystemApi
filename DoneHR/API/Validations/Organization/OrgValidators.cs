@@ -149,10 +149,64 @@ namespace API.Validations.Organization
         }
     }
 
+    public class GetPositionsVMValidator : AbstractValidator<GetPositionsVM>
+    {
+        public GetPositionsVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.CompanyId).GreaterThan(0).When(x => x.CompanyId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+            RuleFor(x => x.DepartmentId).GreaterThan(0).When(x => x.DepartmentId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+            RuleFor(x => x.Search).OrgName(localizer);
+        }
+    }
+
+    public class AddPositionVMValidator : AbstractValidator<AddPositionVM>
+    {
+        public AddPositionVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            this.PositionFields(localizer);
+        }
+    }
+
+    public class EditPositionVMValidator : AbstractValidator<EditPositionVM>
+    {
+        public EditPositionVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            this.PositionFields(localizer);
+        }
+    }
+
+    public class SetPositionActiveVMValidator : AbstractValidator<SetPositionActiveVM>
+    {
+        public SetPositionActiveVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+        }
+    }
+
+    /// <summary>The band rises: minimum, then midpoint, then maximum, each with at most two decimals.</summary>
+    public class SaveGradeVMValidator : AbstractValidator<SaveGradeVM>
+    {
+        public SaveGradeVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThanOrEqualTo(0).WithMessage(_ => localizer["InvalidFieldValue"]);
+            RuleFor(x => x.Code).OrgCode(localizer);
+            RuleFor(x => x.NameAr).OrgName(localizer);
+            RuleFor(x => x.NameEn).OrgName(localizer);
+            RuleFor(x => x.MinSalary).Cascade(CascadeMode.Stop).Amount(localizer);
+            RuleFor(x => x.MidSalary).Cascade(CascadeMode.Stop).Amount(localizer)
+                .GreaterThanOrEqualTo(x => x.MinSalary).WithMessage(_ => localizer["GradeMidBelowMin"]);
+            RuleFor(x => x.MaxSalary).Cascade(CascadeMode.Stop).Amount(localizer)
+                .GreaterThanOrEqualTo(x => x.MidSalary).WithMessage(_ => localizer["GradeMaxBelowMid"]);
+        }
+    }
+
     /// <summary>The field rules every organization record uses (companies, sectors, departments, positions, grades, locations).</summary>
     internal static class OrgFieldRules
     {
         private static readonly Regex CodePattern = new("^[A-Za-z0-9_-]+$", RegexOptions.Compiled);
+        private const int SuggestedRoleIdLength = 450;
+        private const int MaxHeadcount = 10000;
 
         public static void CompanyFields<T>(this AbstractValidator<T> validator, IStringLocalizer<SharedResource> localizer)
             where T : AddCompanyVM
@@ -187,6 +241,23 @@ namespace API.Validations.Organization
             validator.RuleFor(x => x.ParentId).GreaterThan(0).When(x => x.ParentId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
             validator.RuleFor(x => x.CostCenterId).GreaterThan(0).When(x => x.CostCenterId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
         }
+
+        /// <summary>The service checks that the department and grade exist and are active, and that the role exists.</summary>
+        public static void PositionFields<T>(this AbstractValidator<T> validator, IStringLocalizer<SharedResource> localizer)
+            where T : AddPositionVM
+        {
+            validator.RuleFor(x => x.NameAr).OrgName(localizer);
+            validator.RuleFor(x => x.NameEn).OrgName(localizer);
+            validator.RuleFor(x => x.DepartmentId).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            validator.RuleFor(x => x.GradeId).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            validator.RuleFor(x => x.SuggestedRoleId).MaxTrimmed(SuggestedRoleIdLength, localizer);
+            validator.RuleFor(x => x.ApprovedHeadcount).InclusiveBetween(1, MaxHeadcount).WithMessage(_ => localizer["HeadcountInvalid"]);
+        }
+
+        /// <summary>Zero or more, with at most two decimals, within the column (OrgLengths.AmountPrecision).</summary>
+        public static IRuleBuilderOptions<T, decimal> Amount<T>(this IRuleBuilder<T, decimal> rule, IStringLocalizer<SharedResource> localizer) =>
+            rule.GreaterThanOrEqualTo(0).WithMessage(_ => localizer["InvalidFieldValue"])
+                .PrecisionScale(OrgLengths.AmountPrecision, OrgLengths.AmountScale, ignoreTrailingZeros: true).WithMessage(_ => localizer["InvalidFieldValue"]);
 
         public static IRuleBuilderOptions<T, string?> OrgName<T>(this IRuleBuilder<T, string?> rule, IStringLocalizer<SharedResource> localizer) =>
             rule.MaxTrimmed(OrgLengths.Name, localizer);

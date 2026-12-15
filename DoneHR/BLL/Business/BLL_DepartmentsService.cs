@@ -110,6 +110,7 @@ namespace BLL.Business
                     Code = d.Code,
                     Name = (arabic ? d.NameAr ?? d.NameEn : d.NameEn ?? d.NameAr)!,
                     ParentId = d.ParentDepartmentId,
+                    VacantCount = _uow.DbContext.Positions.Where(p => p.DepartmentId == d.Id && p.IsActive).Sum(p => (int?)p.ApprovedHeadcount) ?? 0,
                     IsActive = d.IsActive,
                 }))
                 .ToListAsync();

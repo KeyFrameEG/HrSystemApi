@@ -166,7 +166,7 @@ The senior decided the points that change the hours (section 11). A later change
 11. Required documents and their expiry alerts, identity number rules, and the banks list.
 12. Attendance rules: grace minutes and the automatic deduction rules (P10-A5).
 
-**What is one value for the whole installation (system settings):** the currency (P1-A10), the employee code pattern (one code sequence for all companies), Hijri display, the default language, alerts, phase flags, and whether organization records need their names in both Arabic and English (P2-A1).
+**What is one value for the whole installation (system settings):** the currency (P1-A10), the employee code pattern (one code sequence for all companies), Hijri display, the default language, alerts, phase flags, whether organization records need their names in both Arabic and English (P2-A1), and whether filling a position beyond its approved headcount only warns or is refused (`Org.HeadcountOverflow`, P2-A3).
 
 ### 2.10 Decisions of 2026-12-07
 
@@ -591,7 +591,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P1-A10 | HR settings, country settings and templates, system currency, phase flags, background jobs (reworked for the decisions of 2026-12-07) | P1-A4 | Mustafa | Done |
 | P2-A1 | Companies and sectors, company filter | Phase 1 | Mustafa | Done |
 | P2-A2 | Departments and cost centers (per company) | P2-A1 | Mustafa | Done |
-| P2-A3 | Positions and grades | P2-A2 | - | Not Started |
+| P2-A3 | Positions and grades | P2-A2 | Mustafa | Done |
 | P2-A4 | Locations (branches with company and country) | P2-A1 | - | Not Started |
 | P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | - | Not Started |
 | P3-A2 | Create employee (ش03) | P3-A1 | - | Not Started |

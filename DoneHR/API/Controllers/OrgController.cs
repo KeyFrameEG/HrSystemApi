@@ -1,8 +1,10 @@
 using API.Filters;
+using API.Services;
 using BLL.Services;
 using BLL.ViewModels.Organization;
 using Helper;
 using Helper.Auth;
+using Helper.Exceptions;
 using Helper.Resources;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,12 +20,14 @@ namespace API.Controllers
     {
         private readonly IOrgService _org;
         private readonly IDepartmentsService _departments;
+        private readonly IPositionsService _positions;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public OrgController(IOrgService org, IDepartmentsService departments, IStringLocalizer<SharedResource> localizer)
+        public OrgController(IOrgService org, IDepartmentsService departments, IPositionsService positions, IStringLocalizer<SharedResource> localizer)
         {
             _org = org;
             _departments = departments;
+            _positions = positions;
             _localizer = localizer;
         }
 
@@ -141,6 +145,50 @@ namespace API.Controllers
         {
             var id = await _departments.SaveCostCenterAsync(model);
             return new RequestResponse(isDone: true) { Message = _localizer[model.Id == 0 ? "CostCenterAdded" : "CostCenterEdited"], OutId = id };
+        }
+
+        [HttpGet]
+        public async Task<RequestResponse<List<PositionVM>>> GetPositions([FromQuery] GetPositionsVM model) =>
+            Succeeded(await _positions.GetPositionsAsync(model), "RequestSucceeded");
+
+        [HttpPost]
+        [Authorize(Permission.HrOrg.Manage)]
+        public async Task<RequestResponse> AddPosition(AddPositionVM model)
+        {
+            var id = await _positions.AddPositionAsync(model);
+            return new RequestResponse(isDone: true) { Message = _localizer["PositionAdded"], OutId = id };
+        }
+
+        [HttpPost]
+        [Authorize(Permission.HrOrg.Manage)]
+        public async Task<RequestResponse> EditPosition(EditPositionVM model)
+        {
+            await _positions.EditPositionAsync(model);
+            return Succeeded("PositionEdited");
+        }
+
+        [HttpPost]
+        [Authorize(Permission.HrOrg.Manage)]
+        public async Task<RequestResponse> SetPositionActive(SetPositionActiveVM model)
+        {
+            await _positions.SetPositionActiveAsync(model);
+            return Succeeded(model.IsActive ? "PositionActivated" : "PositionDeactivated");
+        }
+
+        /// <summary>The salary bands are restricted data: only a user with HrPackage.View gets their amounts.</summary>
+        [HttpGet]
+        public async Task<RequestResponse<List<GradeVM>>> GetGrades([FromQuery] GetGradesVM model) =>
+            Succeeded(await _positions.GetGradesAsync(model, User.HasAnyPermission(Permission.HrPackage.View)), "RequestSucceeded");
+
+        /// <summary>Writing a band also needs HrPackage.View, so nobody sets amounts they are not allowed to see.</summary>
+        [HttpPost]
+        [Authorize(Permission.HrOrg.Manage)]
+        public async Task<RequestResponse> SaveGrade(SaveGradeVM model)
+        {
+            if (!User.HasAnyPermission(Permission.HrPackage.View))
+                throw new ForbiddenException();
+            var id = await _positions.SaveGradeAsync(model);
+            return new RequestResponse(isDone: true) { Message = _localizer[model.Id == 0 ? "GradeAdded" : "GradeEdited"], OutId = id };
         }
 
         private RequestResponse<T> Succeeded<T>(T data, string messageKey) =>

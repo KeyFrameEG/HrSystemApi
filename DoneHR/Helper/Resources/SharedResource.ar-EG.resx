@@ -600,4 +600,76 @@
   <data name="CostCenterCompanyInactive" xml:space="preserve">
     <value>شركة مركز التكلفة موقوفة. فعّل الشركة أولًا.</value>
   </data>
+  <data name="PositionAdded" xml:space="preserve">
+    <value>تمت إضافة الوظيفة بنجاح.</value>
+  </data>
+  <data name="PositionEdited" xml:space="preserve">
+    <value>تم تعديل الوظيفة.</value>
+  </data>
+  <data name="PositionActivated" xml:space="preserve">
+    <value>تم تفعيل الوظيفة.</value>
+  </data>
+  <data name="PositionDeactivated" xml:space="preserve">
+    <value>تم إيقاف الوظيفة.</value>
+  </data>
+  <data name="PositionNameExists" xml:space="preserve">
+    <value>توجد وظيفة أخرى في نفس الإدارة بنفس المسمى العربي أو الإنجليزي.</value>
+  </data>
+  <data name="PositionDepartmentInactive" xml:space="preserve">
+    <value>إدارة الوظيفة موقوفة. فعّل الإدارة أولًا.</value>
+  </data>
+  <data name="PositionGradeInactive" xml:space="preserve">
+    <value>درجة الوظيفة موقوفة. فعّل الدرجة أو اختر درجة أخرى أولًا.</value>
+  </data>
+  <data name="DepartmentNotAvailable" xml:space="preserve">
+    <value>اختر إدارة نشطة.</value>
+  </data>
+  <data name="GradeNotAvailable" xml:space="preserve">
+    <value>اختر درجة نشطة.</value>
+  </data>
+  <data name="SuggestedRoleNotAvailable" xml:space="preserve">
+    <value>اختر دورًا موجودًا.</value>
+  </data>
+  <data name="HeadcountInvalid" xml:space="preserve">
+    <value>أدخل عددًا معتمدًا من 1 إلى 10000.</value>
+  </data>
+  <data name="GradeAdded" xml:space="preserve">
+    <value>تمت إضافة الدرجة بنجاح.</value>
+  </data>
+  <data name="GradeEdited" xml:space="preserve">
+    <value>تم تعديل الدرجة.</value>
+  </data>
+  <data name="GradeCodeExists" xml:space="preserve">
+    <value>توجد درجة أخرى بنفس الرمز.</value>
+  </data>
+  <data name="GradeNameExists" xml:space="preserve">
+    <value>توجد درجة أخرى بنفس الاسم العربي أو الإنجليزي.</value>
+  </data>
+  <data name="GradeInUse" xml:space="preserve">
+    <value>وظائف نشطة تستخدم هذه الدرجة. غيّر درجتها أولًا.</value>
+  </data>
+  <data name="GradeCurrencyChangeScheduled" xml:space="preserve">
+    <value>يوجد تغيير مجدول لعملة السيستم. أضف الدرجات بعد سريانه حتى تكون نطاقاتها بالعملة الجديدة.</value>
+  </data>
+  <data name="GradeMidBelowMin" xml:space="preserve">
+    <value>لا يمكن أن يكون الوسط أقل من الحد الأدنى.</value>
+  </data>
+  <data name="GradeMaxBelowMid" xml:space="preserve">
+    <value>لا يمكن أن يكون الحد الأقصى أقل من الوسط.</value>
+  </data>
+  <data name="CurrencyLockedByGrades" xml:space="preserve">
+    <value>لا يمكن تغيير عملة السيستم بعد إضافة الدرجات، لأن نطاقات أجورها مبالغ بهذه العملة.</value>
+  </data>
+  <data name="RoleSuggestedByPositions" xml:space="preserve">
+    <value>وظائف تقترح هذا الدور. غيّر الدور المقترح لها أولًا.</value>
+  </data>
+  <data name="Setting_Org.HeadcountOverflow" xml:space="preserve">
+    <value>تجاوز العدد المعتمد للوظيفة</value>
+  </data>
+  <data name="SettingOption_Warn" xml:space="preserve">
+    <value>تحذير</value>
+  </data>
+  <data name="SettingOption_Block" xml:space="preserve">
+    <value>منع</value>
+  </data>
 </root>

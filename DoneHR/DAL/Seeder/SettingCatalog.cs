@@ -83,6 +83,7 @@ namespace DAL.Seeder
         public const string EmployeeCodePattern = "General.EmployeeCodePattern";
         public const string RequireNamesInBothLanguages = "General.RequireNamesInBothLanguages";
         public const string TaskCoverage = "Leave.TaskCoverage";
+        public const string HeadcountOverflow = "Org.HeadcountOverflow";
         public const string DocumentExpiryDays = "Alerts.DocumentExpiryDays";
         public const string ContractExpiryDays = "Alerts.ContractExpiryDays";
         public const string ProbationEndDays = "Alerts.ProbationEndDays";
@@ -118,6 +119,7 @@ namespace DAL.Seeder
             new(SettingKeys.EmployeeCodePattern, SettingSections.General, SettingType.CodePattern, "EMP-{0000}"),
             new(SettingKeys.RequireNamesInBothLanguages, SettingSections.General, SettingType.Boolean, "true"),
             new(SettingKeys.TaskCoverage, SettingSections.General, SettingType.Choice, "WarnOnly", Options: ["WarnOnly", "ReasonRequired", "OwnerRequired"]),
+            new(SettingKeys.HeadcountOverflow, SettingSections.General, SettingType.Choice, "Warn", Options: ["Warn", "Block"]),
             new(SettingKeys.DocumentExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ContractExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ProbationEndDays, SettingSections.Alerts, SettingType.Integer, "14", Min: 1, Max: 180),

@@ -14,7 +14,8 @@ namespace BLL.Business
     /// <summary>
     /// A save adds a row per changed setting with its start day and never edits one, so every value
     /// keeps its history; a country setting keeps one history per country. Preview and save compute the
-    /// same changes: a value equal to the one in force on the start day is not a change.
+    /// same changes: a value equal to the one in force on the start day is not a change. The currency
+    /// does not change once a grade exists, because the salary bands are amounts in it.
     /// </summary>
     public class BLL_SettingsService : ISettingsService
     {
@@ -143,6 +144,8 @@ namespace BLL.Business
                 });
             }
 
+            if (changes.Any(c => c.Key == SettingKeys.Currency) && await _uow.DbContext.Grades.AnyAsync())
+                throw new ConflictException("CurrencyLockedByGrades");
             return changes;
         }
 

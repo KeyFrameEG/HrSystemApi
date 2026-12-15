@@ -600,4 +600,76 @@
   <data name="CostCenterCompanyInactive" xml:space="preserve">
     <value>This cost center's company is inactive. Activate the company first.</value>
   </data>
+  <data name="PositionAdded" xml:space="preserve">
+    <value>Position added.</value>
+  </data>
+  <data name="PositionEdited" xml:space="preserve">
+    <value>Position updated.</value>
+  </data>
+  <data name="PositionActivated" xml:space="preserve">
+    <value>Position activated.</value>
+  </data>
+  <data name="PositionDeactivated" xml:space="preserve">
+    <value>Position deactivated.</value>
+  </data>
+  <data name="PositionNameExists" xml:space="preserve">
+    <value>Another position of this department already has this Arabic or English title.</value>
+  </data>
+  <data name="PositionDepartmentInactive" xml:space="preserve">
+    <value>This position's department is inactive. Activate the department first.</value>
+  </data>
+  <data name="PositionGradeInactive" xml:space="preserve">
+    <value>This position's grade is inactive. Activate the grade or choose another one first.</value>
+  </data>
+  <data name="DepartmentNotAvailable" xml:space="preserve">
+    <value>Choose an active department.</value>
+  </data>
+  <data name="GradeNotAvailable" xml:space="preserve">
+    <value>Choose an active grade.</value>
+  </data>
+  <data name="SuggestedRoleNotAvailable" xml:space="preserve">
+    <value>Choose an existing role.</value>
+  </data>
+  <data name="HeadcountInvalid" xml:space="preserve">
+    <value>Enter an approved headcount from 1 to 10000.</value>
+  </data>
+  <data name="GradeAdded" xml:space="preserve">
+    <value>Grade added.</value>
+  </data>
+  <data name="GradeEdited" xml:space="preserve">
+    <value>Grade updated.</value>
+  </data>
+  <data name="GradeCodeExists" xml:space="preserve">
+    <value>Another grade already has this code.</value>
+  </data>
+  <data name="GradeNameExists" xml:space="preserve">
+    <value>Another grade already has this Arabic or English name.</value>
+  </data>
+  <data name="GradeInUse" xml:space="preserve">
+    <value>Active positions use this grade. Change their grade first.</value>
+  </data>
+  <data name="GradeCurrencyChangeScheduled" xml:space="preserve">
+    <value>A change of the system currency is scheduled. Add grades after it takes effect, so their bands are in the new currency.</value>
+  </data>
+  <data name="GradeMidBelowMin" xml:space="preserve">
+    <value>The midpoint cannot be less than the minimum.</value>
+  </data>
+  <data name="GradeMaxBelowMid" xml:space="preserve">
+    <value>The maximum cannot be less than the midpoint.</value>
+  </data>
+  <data name="CurrencyLockedByGrades" xml:space="preserve">
+    <value>The system currency cannot change after grades exist, because their salary bands are amounts in it.</value>
+  </data>
+  <data name="RoleSuggestedByPositions" xml:space="preserve">
+    <value>Positions suggest this role. Change their suggested role first.</value>
+  </data>
+  <data name="Setting_Org.HeadcountOverflow" xml:space="preserve">
+    <value>Going over a position's approved headcount</value>
+  </data>
+  <data name="SettingOption_Warn" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="SettingOption_Block" xml:space="preserve">
+    <value>Block</value>
+  </data>
 </root>

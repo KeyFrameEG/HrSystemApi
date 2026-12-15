@@ -67,6 +67,10 @@ namespace BLL.ViewModels.Organization
         public int Level { get; set; }
         public int ChildCount { get; set; }
         public int EmployeeCount { get; set; }
+
+        /// <summary>Open places of the department's active positions (approved minus current, each never below zero).</summary>
+        public int VacantCount { get; set; }
+
         public bool IsActive { get; set; }
     }
 
@@ -102,7 +106,7 @@ namespace BLL.ViewModels.Organization
         /// <summary>Zero until employees exist (Phase 3).</summary>
         public int Employees { get; set; }
 
-        /// <summary>Active positions; zero until positions exist (P2-A3).</summary>
+        /// <summary>Active positions of the department.</summary>
         public int Positions { get; set; }
 
         public int SubDepartments { get; set; }

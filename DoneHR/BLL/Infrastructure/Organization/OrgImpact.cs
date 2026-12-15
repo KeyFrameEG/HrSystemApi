@@ -86,6 +86,7 @@ namespace BLL.Infrastructure.Organization
             var children = _uow.DbContext.Departments.Where(d => d.ParentDepartmentId == departmentId);
             var impact = new DepartmentImpactVM
             {
+                Positions = await _uow.DbContext.Positions.CountAsync(p => p.DepartmentId == departmentId && p.IsActive),
                 SubDepartments = await children.CountAsync(),
                 ActiveSubDepartments = await children.CountAsync(d => d.IsActive),
             };

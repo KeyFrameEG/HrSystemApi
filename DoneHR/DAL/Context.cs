@@ -43,6 +43,8 @@ namespace DAL
         public DbSet<Sector> Sectors => Set<Sector>();
         public DbSet<Department> Departments => Set<Department>();
         public DbSet<CostCenter> CostCenters => Set<CostCenter>();
+        public DbSet<Grade> Grades => Set<Grade>();
+        public DbSet<Position> Positions => Set<Position>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

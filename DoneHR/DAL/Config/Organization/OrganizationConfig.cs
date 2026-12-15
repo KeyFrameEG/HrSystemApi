@@ -11,6 +11,10 @@ namespace DAL.Config.Organization
         public const int Code = 20;
         public const int City = 100;
         public const int PrintText = 500;
+
+        /// <summary>Money amounts (salary bands): 16 digits before the point and 2 after.</summary>
+        public const int AmountPrecision = 18;
+        public const int AmountScale = 2;
     }
 
     public class CompanyConfig : IEntityTypeConfiguration<Company>
@@ -90,6 +94,41 @@ namespace DAL.Config.Organization
             builder.HasIndex(c => new { c.CompanyId, c.NameEn }).IsUnique().HasFilter("[NameEn] IS NOT NULL");
 
             builder.HasOne(c => c.Company).WithMany().HasForeignKey(c => c.CompanyId).OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+
+    public class GradeConfig : IEntityTypeConfiguration<Grade>
+    {
+        public const string CodeIndex = "IX_Grades_Code";
+
+        public void Configure(EntityTypeBuilder<Grade> builder)
+        {
+            builder.Property(g => g.NameAr).HasMaxLength(OrgLengths.Name);
+            builder.Property(g => g.NameEn).HasMaxLength(OrgLengths.Name);
+            builder.Property(g => g.Code).HasMaxLength(OrgLengths.Code).IsRequired();
+            builder.Property(g => g.MinSalary).HasPrecision(OrgLengths.AmountPrecision, OrgLengths.AmountScale);
+            builder.Property(g => g.MidSalary).HasPrecision(OrgLengths.AmountPrecision, OrgLengths.AmountScale);
+            builder.Property(g => g.MaxSalary).HasPrecision(OrgLengths.AmountPrecision, OrgLengths.AmountScale);
+
+            builder.HasIndex(g => g.Code).IsUnique().HasDatabaseName(CodeIndex);
+            builder.HasIndex(g => g.NameAr).IsUnique().HasFilter("[NameAr] IS NOT NULL");
+            builder.HasIndex(g => g.NameEn).IsUnique().HasFilter("[NameEn] IS NOT NULL");
+        }
+    }
+
+    public class PositionConfig : IEntityTypeConfiguration<Position>
+    {
+        public void Configure(EntityTypeBuilder<Position> builder)
+        {
+            builder.Property(p => p.NameAr).HasMaxLength(OrgLengths.Name);
+            builder.Property(p => p.NameEn).HasMaxLength(OrgLengths.Name);
+
+            builder.HasIndex(p => new { p.DepartmentId, p.NameAr }).IsUnique().HasFilter("[NameAr] IS NOT NULL");
+            builder.HasIndex(p => new { p.DepartmentId, p.NameEn }).IsUnique().HasFilter("[NameEn] IS NOT NULL");
+
+            builder.HasOne(p => p.Department).WithMany().HasForeignKey(p => p.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(p => p.Grade).WithMany().HasForeignKey(p => p.GradeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(p => p.SuggestedRole).WithMany().HasForeignKey(p => p.SuggestedRoleId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
