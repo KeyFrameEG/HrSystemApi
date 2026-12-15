@@ -15,5 +15,6 @@ namespace BLL.Services
         Task<int> AddSectorAsync(AddSectorVM model);
         Task EditSectorAsync(EditSectorVM model);
         Task SetSectorActiveAsync(SetSectorActiveVM model);
+        Task<SectorImpactVM> GetSectorImpactAsync(GetImpactVM model);
     }
 }

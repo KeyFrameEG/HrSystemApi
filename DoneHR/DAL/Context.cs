@@ -41,6 +41,8 @@ namespace DAL
         public DbSet<HrSetting> HrSettings => Set<HrSetting>();
         public DbSet<Company> Companies => Set<Company>();
         public DbSet<Sector> Sectors => Set<Sector>();
+        public DbSet<Department> Departments => Set<Department>();
+        public DbSet<CostCenter> CostCenters => Set<CostCenter>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

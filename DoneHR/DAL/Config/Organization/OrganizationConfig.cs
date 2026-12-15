@@ -53,4 +53,43 @@ namespace DAL.Config.Organization
             builder.HasOne(s => s.Company).WithMany().HasForeignKey(s => s.CompanyId).OnDelete(DeleteBehavior.Restrict);
         }
     }
+
+    public class DepartmentConfig : IEntityTypeConfiguration<Department>
+    {
+        public const string CodeIndex = "IX_Departments_Code";
+
+        public void Configure(EntityTypeBuilder<Department> builder)
+        {
+            builder.Property(d => d.NameAr).HasMaxLength(OrgLengths.Name);
+            builder.Property(d => d.NameEn).HasMaxLength(OrgLengths.Name);
+            builder.Property(d => d.Code).HasMaxLength(OrgLengths.Code).IsRequired();
+            builder.HasIndex(d => d.Code).IsUnique().HasDatabaseName(CodeIndex);
+
+            // Root departments of a sector have no parent: SQL Server treats the null parents as equal, so their names are unique too.
+            builder.HasIndex(d => new { d.SectorId, d.ParentDepartmentId, d.NameAr }).IsUnique().HasFilter("[NameAr] IS NOT NULL");
+            builder.HasIndex(d => new { d.SectorId, d.ParentDepartmentId, d.NameEn }).IsUnique().HasFilter("[NameEn] IS NOT NULL");
+
+            builder.HasOne(d => d.Sector).WithMany().HasForeignKey(d => d.SectorId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(d => d.ParentDepartment).WithMany().HasForeignKey(d => d.ParentDepartmentId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(d => d.CostCenter).WithMany().HasForeignKey(d => d.CostCenterId).OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+
+    public class CostCenterConfig : IEntityTypeConfiguration<CostCenter>
+    {
+        public const string CodeIndex = "IX_CostCenters_Code";
+
+        public void Configure(EntityTypeBuilder<CostCenter> builder)
+        {
+            builder.Property(c => c.NameAr).HasMaxLength(OrgLengths.Name);
+            builder.Property(c => c.NameEn).HasMaxLength(OrgLengths.Name);
+            builder.Property(c => c.Code).HasMaxLength(OrgLengths.Code).IsRequired();
+
+            builder.HasIndex(c => c.Code).IsUnique().HasDatabaseName(CodeIndex);
+            builder.HasIndex(c => new { c.CompanyId, c.NameAr }).IsUnique().HasFilter("[NameAr] IS NOT NULL");
+            builder.HasIndex(c => new { c.CompanyId, c.NameEn }).IsUnique().HasFilter("[NameEn] IS NOT NULL");
+
+            builder.HasOne(c => c.Company).WithMany().HasForeignKey(c => c.CompanyId).OnDelete(DeleteBehavior.Restrict);
+        }
+    }
 }

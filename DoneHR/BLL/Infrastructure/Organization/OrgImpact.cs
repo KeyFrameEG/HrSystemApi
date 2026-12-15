@@ -10,17 +10,28 @@ namespace BLL.Infrastructure.Organization
 {
     /// <summary>
     /// What still uses an organization record, and what must be handled before it is deactivated.
-    /// Each later part counts its own records here (cost centers, branches, departments, employees).
+    /// Each later part counts its own records here (positions, branches, employees).
     /// </summary>
     public interface IOrgImpact : IScopedService
     {
         /// <summary>404 when the company does not exist.</summary>
         Task<CompanyImpactVM> CompanyAsync(int companyId);
+
+        /// <summary>404 when the sector does not exist.</summary>
+        Task<SectorImpactVM> SectorAsync(int sectorId);
+
+        /// <summary>404 when the department does not exist.</summary>
+        Task<DepartmentImpactVM> DepartmentAsync(int departmentId);
     }
 
     public class OrgImpact : IOrgImpact
     {
         public const string Sectors = "Sectors";
+        public const string CostCenters = "CostCenters";
+        public const string Departments = "Departments";
+        public const string SubDepartments = "SubDepartments";
+        public const string Positions = "Positions";
+        public const string Employees = "Employees";
 
         private readonly IUnitOfWork _uow;
         private readonly IStringLocalizer<SharedResource> _localizer;
@@ -37,12 +48,50 @@ namespace BLL.Infrastructure.Organization
                 throw new NotFoundException();
 
             var sectors = _uow.DbContext.Sectors.Where(s => s.CompanyId == companyId);
+            var costCenters = _uow.DbContext.CostCenters.Where(c => c.CompanyId == companyId);
             var impact = new CompanyImpactVM
             {
                 Sectors = await sectors.CountAsync(),
                 ActiveSectors = await sectors.CountAsync(s => s.IsActive),
+                CostCenters = await costCenters.CountAsync(),
+                ActiveCostCenters = await costCenters.CountAsync(c => c.IsActive),
             };
             AddBlocker(impact.Blockers, Sectors, impact.ActiveSectors, "ImpactStepSectors");
+            AddBlocker(impact.Blockers, CostCenters, impact.ActiveCostCenters, "ImpactStepCostCenters");
+            impact.CanDeactivate = impact.Blockers.Count == 0;
+            return impact;
+        }
+
+        public async Task<SectorImpactVM> SectorAsync(int sectorId)
+        {
+            if (!await _uow.DbContext.Sectors.AnyAsync(s => s.Id == sectorId))
+                throw new NotFoundException();
+
+            var departments = _uow.DbContext.Departments.Where(d => d.SectorId == sectorId);
+            var impact = new SectorImpactVM
+            {
+                Departments = await departments.CountAsync(),
+                ActiveDepartments = await departments.CountAsync(d => d.IsActive),
+            };
+            AddBlocker(impact.Blockers, Departments, impact.ActiveDepartments, "ImpactStepDepartments");
+            impact.CanDeactivate = impact.Blockers.Count == 0;
+            return impact;
+        }
+
+        public async Task<DepartmentImpactVM> DepartmentAsync(int departmentId)
+        {
+            if (!await _uow.DbContext.Departments.AnyAsync(d => d.Id == departmentId))
+                throw new NotFoundException();
+
+            var children = _uow.DbContext.Departments.Where(d => d.ParentDepartmentId == departmentId);
+            var impact = new DepartmentImpactVM
+            {
+                SubDepartments = await children.CountAsync(),
+                ActiveSubDepartments = await children.CountAsync(d => d.IsActive),
+            };
+            AddBlocker(impact.Blockers, Employees, impact.Employees, "ImpactStepEmployees");
+            AddBlocker(impact.Blockers, Positions, impact.Positions, "ImpactStepPositions");
+            AddBlocker(impact.Blockers, SubDepartments, impact.ActiveSubDepartments, "ImpactStepSubDepartments");
             impact.CanDeactivate = impact.Blockers.Count == 0;
             return impact;
         }

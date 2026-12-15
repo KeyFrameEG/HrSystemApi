@@ -1,3 +1,4 @@
+using System.Globalization;
 using BLL.Infrastructure.Settings;
 using DAL.Seeder;
 using Helper;
@@ -59,5 +60,8 @@ namespace BLL.Infrastructure.Organization
         }
 
         public static string? TrimToNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+        /// <summary>Lists show the name of the request language, or the other name when that one is empty.</summary>
+        public static bool IsArabicRequest() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     }
 }

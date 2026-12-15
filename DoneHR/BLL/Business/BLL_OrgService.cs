@@ -1,4 +1,3 @@
-using System.Globalization;
 using BLL.Infrastructure.Files;
 using BLL.Infrastructure.Organization;
 using BLL.Infrastructure.Persistence;
@@ -16,8 +15,9 @@ namespace BLL.Business
 {
     /// <summary>
     /// The companies and their sectors. Codes are unique in the installation, company names too, and
-    /// sector names inside their company. Records are deactivated, never deleted; a change that
-    /// depends on another record's state runs under the structure lock.
+    /// sector names inside their company. Records are deactivated, never deleted, and not while active
+    /// records under them still use them; a change that depends on another record's state runs under
+    /// the structure lock.
     /// </summary>
     public class BLL_OrgService : IOrgService
     {
@@ -40,7 +40,7 @@ namespace BLL.Business
 
         public async Task<List<CompanyListItemVM>> GetCompaniesAsync(GetCompaniesVM model)
         {
-            var arabic = IsArabicRequest();
+            var arabic = OrgNames.IsArabicRequest();
             return await _uow.DbContext.Companies
                 .Where(c => model.IncludeInactive || c.IsActive)
                 .Select(c => new CompanyListItemVM
@@ -65,7 +65,7 @@ namespace BLL.Business
 
         public async Task<CompanyVM> GetCompanyAsync(GetCompanyVM model)
         {
-            var arabic = IsArabicRequest();
+            var arabic = OrgNames.IsArabicRequest();
             return await _uow.DbContext.Companies
                 .Where(c => c.Id == model.Id)
                 .Select(c => new CompanyVM
@@ -158,7 +158,7 @@ namespace BLL.Business
 
         public async Task<List<SectorVM>> GetSectorsAsync(GetSectorsVM model)
         {
-            var arabic = IsArabicRequest();
+            var arabic = OrgNames.IsArabicRequest();
             return await _uow.DbContext.Sectors
                 .Where(s => model.IncludeInactive || s.IsActive)
                 .Where(s => model.CompanyId == null || s.CompanyId == model.CompanyId)
@@ -172,6 +172,7 @@ namespace BLL.Business
                     NameAr = s.NameAr,
                     NameEn = s.NameEn,
                     IsActive = s.IsActive,
+                    DepartmentCount = _uow.DbContext.Departments.Count(d => d.SectorId == s.Id),
                 })
                 .OrderBy(s => s.CompanyName)
                 .ThenBy(s => s.Name)
@@ -203,7 +204,10 @@ namespace BLL.Business
             });
         }
 
-        /// <summary>A sector is activated only under an active company.</summary>
+        /// <summary>
+        /// A sector is activated only under an active company. A sector with active departments is not
+        /// deactivated: 409 with its impact, so the screen shows what to move first.
+        /// </summary>
         public async Task SetSectorActiveAsync(SetSectorActiveVM model)
         {
             await _uow.InTransactionAsync(async () =>
@@ -217,12 +221,19 @@ namespace BLL.Business
                 if (model.IsActive && !sector.Company.IsActive)
                     throw new ConflictException("SectorCompanyInactive");
 
+                if (!model.IsActive)
+                {
+                    var impact = await _impact.SectorAsync(sector.Id);
+                    if (!impact.CanDeactivate)
+                        throw new ConflictException("SectorInUse", impact);
+                }
+
                 sector.IsActive = model.IsActive;
                 await _uow.SaveChangesAsync();
             });
         }
 
-        private static bool IsArabicRequest() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        public Task<SectorImpactVM> GetSectorImpactAsync(GetImpactVM model) => _impact.SectorAsync(model.Id);
 
         private async Task ApplyAsync(Company company, AddCompanyVM model)
         {
@@ -247,14 +258,18 @@ namespace BLL.Business
 
         /// <summary>
         /// The chosen company must exist and be active; a sector that keeps its current company may be
-        /// edited even when that company is inactive (an inactive sector of an inactive company).
+        /// edited even when that company is inactive (an inactive sector of an inactive company). A
+        /// sector with departments stays in its company, because its departments' cost centers are of
+        /// that company.
         /// </summary>
         private async Task ApplyAsync(Sector sector, AddSectorVM model)
         {
             var names = await _names.CheckAsync(model.NameAr, model.NameEn);
             var keepsCompany = sector.Id != 0 && sector.CompanyId == model.CompanyId;
             if (!keepsCompany && !await _uow.DbContext.Companies.AnyAsync(c => c.Id == model.CompanyId && c.IsActive))
-                throw new InputValidationException(new Dictionary<string, string[]> { [CompanyIdField] = [_localizer["CompanyNotAvailable"]] });
+                throw CompanyFieldError("CompanyNotAvailable");
+            if (!keepsCompany && sector.Id != 0 && await _uow.DbContext.Departments.AnyAsync(d => d.SectorId == sector.Id))
+                throw CompanyFieldError("SectorCompanyLocked");
 
             sector.CompanyId = model.CompanyId;
             sector.NameAr = names.NameAr;
@@ -269,6 +284,9 @@ namespace BLL.Business
             if (nameTaken)
                 throw new ConflictException("SectorNameExists");
         }
+
+        private InputValidationException CompanyFieldError(string messageKey) =>
+            new(new Dictionary<string, string[]> { [CompanyIdField] = [_localizer[messageKey]] });
 
         /// <summary>A code or name taken by another request between the check and the save is refused by the unique indexes.</summary>
         private async Task SaveCompanyAsync()

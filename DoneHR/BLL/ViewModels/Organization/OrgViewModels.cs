@@ -88,7 +88,7 @@ namespace BLL.ViewModels.Organization
     /// <summary>One thing that blocks a deactivation, with the step that handles it.</summary>
     public class ImpactBlockerVM
     {
-        /// <summary>Sectors now; later parts add their own types (cost centers, branches, employees, ...).</summary>
+        /// <summary>Sectors, CostCenters, Departments, SubDepartments, Positions, Employees; later parts add their own (branches, ...).</summary>
         public string Type { get; set; } = string.Empty;
 
         public int Count { get; set; }
@@ -99,6 +99,8 @@ namespace BLL.ViewModels.Organization
     {
         public int Sectors { get; set; }
         public int ActiveSectors { get; set; }
+        public int CostCenters { get; set; }
+        public int ActiveCostCenters { get; set; }
 
         /// <summary>Zero until employees exist (Phase 3).</summary>
         public int Employees { get; set; }
@@ -128,6 +130,12 @@ namespace BLL.ViewModels.Organization
         public string? NameAr { get; set; }
         public string? NameEn { get; set; }
         public bool IsActive { get; set; }
+
+        /// <summary>All its departments, inactive included (the sectors tab counts them all).</summary>
+        public int DepartmentCount { get; set; }
+
+        /// <summary>Employees in its departments; zero until employees exist (Phase 3).</summary>
+        public int EmployeeCount { get; set; }
     }
 
     public class AddSectorVM

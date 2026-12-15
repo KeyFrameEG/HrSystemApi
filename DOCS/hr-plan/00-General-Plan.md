@@ -590,7 +590,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P1-A9 | Audit log, sensitive-view log, encryption at rest | P1-A2 | Mustafa | Done |
 | P1-A10 | HR settings, country settings and templates, system currency, phase flags, background jobs (reworked for the decisions of 2026-12-07) | P1-A4 | Mustafa | Done |
 | P2-A1 | Companies and sectors, company filter | Phase 1 | Mustafa | Done |
-| P2-A2 | Departments and cost centers (per company) | P2-A1 | - | Not Started |
+| P2-A2 | Departments and cost centers (per company) | P2-A1 | Mustafa | Done |
 | P2-A3 | Positions and grades | P2-A2 | - | Not Started |
 | P2-A4 | Locations (branches with company and country) | P2-A1 | - | Not Started |
 | P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | - | Not Started |

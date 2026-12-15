@@ -512,7 +512,7 @@ Keys by section:
 
 ## Organization
 
-The companies and the organization structure (ش13 "القطاعات والإدارات" and its tab "الشركات والفروع", the company choice in the header, and the companies table of the settings tab "الشركات والدول"). Phase 2: when the installation switches off `Features.Organization`, every `Org` endpoint answers 404. Any signed-in user reads (dropdowns, letters); `HrOrg.Manage` changes.
+The companies and the organization structure: sectors, departments, and cost centers (ش13 "القطاعات والإدارات" and its tab "الشركات والفروع", the company choice in the header, and the companies table of the settings tab "الشركات والدول"). Phase 2: when the installation switches off `Features.Organization`, every `Org` endpoint answers 404. Any signed-in user reads (dropdowns, letters); `HrOrg.Manage` changes.
 
 **Names:** every organization record has `nameAr` and `nameEn`. The system setting `General.RequireNamesInBothLanguages` (see Settings) decides whether both are required (the start value) or one is enough. When one is empty it is `null`, and `name` (in the request language) shows the other one, so always display `name`. Records are never deleted: they are deactivated, keep their code, and stay in the records that hold them.
 
@@ -522,7 +522,7 @@ The companies and the organization structure (ش13 "القطاعات والإد�
 
 **Deactivation:** a record that active records still use is not deactivated. `Get...Impact` shows what uses it, and a refused deactivation returns the same object in `data` with a 409, so the screen can show the steps without a second call.
 
-The impact object: `canDeactivate` (bool), `blockers` (array of `type`, `count`, `step`: the localized step that handles it), plus the counts of the record type. Blocker types so far: `Sectors`; the next parts add their own (cost centers, branches, departments, employees).
+The impact object: `canDeactivate` (bool), `blockers` (array of `type`, `count`, `step`: the localized step that handles it), plus the counts of the record type. Blocker types so far: `Sectors`, `CostCenters` (company), `Departments` (sector), `SubDepartments`, `Positions`, `Employees` (department); the next parts add their own (branches, employees of companies and sectors).
 
 ### GetCompanies
 - Verb / Route: `GET api/Org/GetCompanies?includeInactive={bool}`
@@ -572,27 +572,28 @@ The impact object: `canDeactivate` (bool), `blockers` (array of `type`, `count`,
 - Permission: `HrOrg.Manage`
 - Request: `id` (int, required), `isActive` (bool). Sending the current state changes nothing and succeeds. Before deactivating, show `GetCompanyImpact`
 - Response data: `null`; `message` "Company activated." / "تم تفعيل الشركة." or "Company deactivated." / "تم إيقاف الشركة."
-- Errors: 400 `errors.id`; 401; 403; 404 when the company does not exist; 409 "This company has active sectors. Move or deactivate them first." / "هذه الشركة لها قطاعات نشطة. انقلها أو أوقفها أولًا." with the `GetCompanyImpact` object in `data`; 409 "The last active company cannot be deactivated." / "لا يمكن إيقاف آخر شركة نشطة."
+- Errors: 400 `errors.id`; 401; 403; 404 when the company does not exist; 409 "This company has active sectors or cost centers. Move or deactivate them first." / "هذه الشركة لها قطاعات أو مراكز تكلفة نشطة. انقلها أو أوقفها أولًا." with the `GetCompanyImpact` object in `data`; 409 "The last active company cannot be deactivated." / "لا يمكن إيقاف آخر شركة نشطة."
 - Status: Ready on `feature/hr-p2`
 
 ### GetCompanyImpact
 - Verb / Route: `GET api/Org/GetCompanyImpact?id={id}`
 - Permission: token only (any signed-in user)
 - Request: `id` (int, query, required)
-- Response data: the impact object with `sectors` (all), `activeSectors`, `employees` (`0` until Phase 3); blocker `Sectors` while it has active sectors, step "Move its active sectors (2) to another company or deactivate them." / "انقل قطاعاتها النشطة (2) إلى شركة أخرى أو أوقفها."
+- Response data: the impact object with `sectors` (all), `activeSectors`, `costCenters` (all), `activeCostCenters`, `employees` (`0` until Phase 3); blocker `Sectors` while it has active sectors, step "Deactivate its active sectors (2), or move the ones without departments to another company." / "أوقف قطاعاتها النشطة (2)، أو انقل ما ليس فيه إدارات منها إلى شركة أخرى."; blocker `CostCenters` while it has active cost centers, step "Deactivate its active cost centers (1)." / "أوقف مراكز تكلفتها النشطة (1)."
 - Errors: 400 `errors.id`; 401; 404 when the company does not exist
 - Status: Ready on `feature/hr-p2`
 
 ```json
-{ "sectors": 3, "activeSectors": 2, "employees": 0, "canDeactivate": false,
-  "blockers": [{ "type": "Sectors", "count": 2, "step": "Move its active sectors (2) to another company or deactivate them." }] }
+{ "sectors": 3, "activeSectors": 2, "costCenters": 1, "activeCostCenters": 1, "employees": 0, "canDeactivate": false,
+  "blockers": [{ "type": "Sectors", "count": 2, "step": "Deactivate its active sectors (2), or move the ones without departments to another company." },
+               { "type": "CostCenters", "count": 1, "step": "Deactivate its active cost centers (1)." }] }
 ```
 
-The sector object (`SectorVM`): `id` (int), `companyId`, `companyName` (request language), `code`, `name` (request language: use it in dropdowns), `nameAr`, `nameEn` (for the edit form; one may be `null`, see Names), `isActive`. The number of departments and employees of each sector comes with the departments (P2-A2).
+The sector object (`SectorVM`): `id` (int), `companyId`, `companyName` (request language), `code`, `name` (request language: use it in dropdowns), `nameAr`, `nameEn` (for the edit form; one may be `null`, see Names), `isActive`, `departmentCount` (all its departments, inactive included: the column "عدد الإدارات"), `employeeCount` (employees in its departments: the column "الموظفون"; `0` until Phase 3).
 
 ```json
 { "id": 1, "companyId": 2, "companyName": "شركة النخبة للتقنية", "code": "TECH", "name": "قطاع التقنية",
-  "nameAr": "قطاع التقنية", "nameEn": "Technology", "isActive": true }
+  "nameAr": "قطاع التقنية", "nameEn": "Technology", "isActive": true, "departmentCount": 3, "employeeCount": 0 }
 ```
 
 ### GetSectors
@@ -614,17 +615,119 @@ The sector object (`SectorVM`): `id` (int), `companyId`, `companyName` (request 
 ### EditSector
 - Verb / Route: `POST api/Org/EditSector`
 - Permission: `HrOrg.Manage`
-- Request: `id` (int, required), `companyId`, `nameAr`, `nameEn`, `code` (as in `AddSector`). Changing `companyId` moves the sector to that company (it must be active, and the names are checked in it). An inactive sector can be edited, and keeps its company even when that company is inactive
+- Request: `id` (int, required), `companyId`, `nameAr`, `nameEn`, `code` (as in `AddSector`). Changing `companyId` moves the sector to that company (it must be active, and the names are checked in it); a sector with departments, active or not, stays in its company. An inactive sector can be edited, and keeps its company even when that company is inactive
 - Response data: `null`; `message` "Sector updated." / "تم تعديل القطاع بنجاح."
-- Errors: as `AddSector`; 400 `errors.id`; 404 when the sector does not exist
+- Errors: as `AddSector`; 400 `errors.companyId` "This sector has departments, so it stays in its company." / "هذا القطاع فيه إدارات، فيبقى في شركته."; 400 `errors.id`; 404 when the sector does not exist
 - Status: Ready on `feature/hr-p2`
 
 ### SetSectorActive
 - Verb / Route: `POST api/Org/SetSectorActive`
 - Permission: `HrOrg.Manage`
-- Request: `id` (int, required), `isActive` (bool). Sending the current state changes nothing and succeeds. The impact of deactivating a sector (its departments and employees) comes with the departments (P2-A2)
+- Request: `id` (int, required), `isActive` (bool). Sending the current state changes nothing and succeeds. Before deactivating, show `GetSectorImpact`
 - Response data: `null`; `message` "Sector activated." / "تم تفعيل القطاع." or "Sector deactivated." / "تم إيقاف القطاع."
-- Errors: 400 `errors.id`; 401; 403; 404 when the sector does not exist; 409 "This sector's company is inactive. Activate the company first." / "شركة هذا القطاع موقوفة. فعّل الشركة أولًا." when activating it
+- Errors: 400 `errors.id`; 401; 403; 404 when the sector does not exist; 409 "This sector's company is inactive. Activate the company first." / "شركة هذا القطاع موقوفة. فعّل الشركة أولًا." when activating it; 409 "This sector has active departments. Move or deactivate them first." / "هذا القطاع فيه إدارات نشطة. انقلها أو أوقفها أولًا." with the `GetSectorImpact` object in `data` when deactivating it
+- Status: Ready on `feature/hr-p2`
+
+### GetSectorImpact
+- Verb / Route: `GET api/Org/GetSectorImpact?id={id}`
+- Permission: token only (any signed-in user)
+- Request: `id` (int, query, required)
+- Response data: the impact object with `departments` (all its departments, inactive included), `activeDepartments`, `employees` (`0` until Phase 3); blocker `Departments` while it has active departments, step "Move its active departments (4) to another sector of the company or deactivate them." / "انقل إداراته النشطة (4) إلى قطاع آخر في الشركة أو أوقفها."; `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.id`; 401; 404 when the sector does not exist
+- Status: Ready on `feature/hr-p2`
+
+```json
+{ "departments": 4, "activeDepartments": 4, "employees": 0, "canDeactivate": false,
+  "blockers": [{ "type": "Departments", "count": 4, "step": "Move its active departments (4) to another sector of the company or deactivate them." }] }
+```
+
+**Departments:** each department is in one sector and may have a parent department in the same sector; the tree never loops. A department stays in its sector's company: it moves only to another sector of the same company, and its sub-departments move with it. Its cost center is of the same company. An active department always has an active sector, parent, and cost center: these are chosen only when active, a department is activated only under active ones, and a sector, department, or cost center still in use is not deactivated (409). The code is unique among all departments; each name is unique among the departments with the same sector and parent (two sectors can each have a "Human Resources" department). The department head comes with employees (P3-A1).
+
+The department object (`DepartmentVM`): `id`, `code`, `name` (request language), `nameAr`, `nameEn`, `companyId`, `companyName` (its sector's company), `sectorId`, `sectorName`, `parentId` and `parentName` (`null` for a department directly under its sector), `costCenterId`, `costCenterCode`, `costCenterName` (`null` without a cost center), `employeeCount` (`0` until Phase 3), `isActive`.
+
+```json
+{ "id": 2, "code": "D-110", "name": "Human Resources", "nameAr": "الموارد البشرية", "nameEn": "Human Resources",
+  "companyId": 2, "companyName": "Elite Tech", "sectorId": 1, "sectorName": "Administration", "parentId": 1, "parentName": "Executive Office",
+  "costCenterId": 1, "costCenterCode": "CC-100", "costCenterName": "Top management", "employeeCount": 0, "isActive": true }
+```
+
+### GetDepartments
+- Verb / Route: `GET api/Org/GetDepartments?companyId={id}&sectorId={id}&isActive={bool}&search={text}`
+- Permission: token only (any signed-in user)
+- Request (query, all optional): `companyId` (int: the header choice), `sectorId` (int); `isActive` (`true` active only, `false` inactive only, absent both: send `true` for dropdowns, nothing for the status filter "كل الحالات"); `search` (part of the Arabic or English name or of the code, any letter case, up to 200)
+- Response data: array of `DepartmentVM` sorted by `companyName`, `sectorName`, then `name`; `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.companyId` / `errors.sectorId` for 0 or less or a value of the wrong type, `errors.isActive` for a value that is not `true` or `false`, `errors.search` over 200 characters; 401
+- Status: Ready on `feature/hr-p2`
+
+### GetDepartmentTree
+- Verb / Route: `GET api/Org/GetDepartmentTree?companyId={id}&includeInactive={bool}`
+- Permission: token only (any signed-in user)
+- Request (query, optional): `companyId` (int: one company's sectors; leave it out for all companies), `includeInactive` (bool, default `false`: inactive sectors and departments are left out)
+- Response data: array of sectors sorted by `companyName`, then `name`, each `id`, `companyId`, `companyName`, `code`, `name`, `isActive`, and `departments`: a flat list in tree order (each department right after its parent, siblings sorted by name), each node `id`, `code`, `name`, `parentId`, `level` (0 directly under the sector, 1 for its sub-departments, ...), `childCount`, `employeeCount` (`0` until Phase 3), `isActive`. Indent by `level`; expand and collapse by `parentId`. A department whose parent is left out (inactive) is shown at level 0. A sector without departments has an empty list; `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.companyId` for 0 or less; 400 `errors.includeInactive` for a value that is not `true` or `false`; 401
+- Status: Ready on `feature/hr-p2`
+
+```json
+[ { "id": 1, "companyId": 2, "companyName": "Elite Tech", "code": "ADM", "name": "Administration", "isActive": true, "departments": [
+    { "id": 1, "code": "D-100", "name": "Executive Office", "parentId": null, "level": 0, "childCount": 2, "employeeCount": 0, "isActive": true },
+    { "id": 4, "code": "D-120", "name": "Finance", "parentId": 1, "level": 1, "childCount": 0, "employeeCount": 0, "isActive": true },
+    { "id": 2, "code": "D-110", "name": "Human Resources", "parentId": 1, "level": 1, "childCount": 1, "employeeCount": 0, "isActive": true },
+    { "id": 3, "code": "D-111", "name": "Recruitment", "parentId": 2, "level": 2, "childCount": 0, "employeeCount": 0, "isActive": true } ] } ]
+```
+
+### AddDepartment
+- Verb / Route: `POST api/Org/AddDepartment`
+- Permission: `HrOrg.Manage`
+- Request: `nameAr`, `nameEn` (string, up to 200; required as in Names; each unique among the departments with the same sector and parent), `code` (string, required, unique among departments, see Codes), `sectorId` (int, required, an active sector), `parentId` (int, optional: an active department of the same sector), `costCenterId` (int, optional: an active cost center of the sector's company; fill the dropdown with `GetCostCenters?companyId=` the sector's company). The department is added active
+- Response data: `null`; the new department's id in `outId`; `message` "Department added." / "تمت إضافة الإدارة بنجاح."
+- Errors: 400 per name field and `errors.code` as in `AddCompany`; each wrong choice is a 400 on its field, all at once: `errors.sectorId` "Choose an active sector." / "اختر قطاعًا نشطًا." (unknown or inactive); `errors.parentId` "Choose an active parent department." / "اختر إدارة أعلى نشطة." or "The parent department must be in the same sector." / "يجب أن تكون الإدارة الأعلى في نفس القطاع."; `errors.costCenterId` "Choose an active cost center." / "اختر مركز تكلفة نشطًا." or "Choose a cost center of the sector's company." / "اختر مركز تكلفة من شركة القطاع."; 400 "This field is required." on `sectorId` 0 and "The value of this field is not valid." on `parentId` or `costCenterId` 0; 401; 403; 409 "Another department already has this code." / "توجد إدارة أخرى بنفس الرمز." (an inactive department counts); 409 "Another department under the same sector and parent already has this Arabic or English name." / "توجد إدارة أخرى بنفس الاسم العربي أو الإنجليزي في نفس القطاع وتحت نفس الإدارة الأعلى."
+- Status: Ready on `feature/hr-p2`
+
+### EditDepartment
+- Verb / Route: `POST api/Org/EditDepartment`
+- Permission: `HrOrg.Manage`
+- Request: `id` (int, required), and the fields of `AddDepartment`. An inactive department can be edited. The active rule applies only to a sector, parent, or cost center that changes: an inactive department keeps its inactive parent or cost center. A new `sectorId` moves the department and all its sub-departments to that sector, which must be of the same company (send `parentId` `null`, or a parent in the new sector)
+- Response data: `null`; `message` "Department updated." / "تم تعديل الإدارة بنجاح."
+- Errors: as `AddDepartment`; 400 `errors.sectorId` "A department moves only to a sector of its company." / "تنتقل الإدارة إلى قطاع في شركتها فقط."; 400 `errors.parentId` "A department cannot be under itself or one of its sub-departments." / "لا يمكن أن تتبع الإدارة نفسها أو إحدى إداراتها الفرعية."; 400 `errors.id`; 404 when the department does not exist
+- Status: Ready on `feature/hr-p2`
+
+### SetDepartmentActive
+- Verb / Route: `POST api/Org/SetDepartmentActive`
+- Permission: `HrOrg.Manage`
+- Request: `id` (int, required), `isActive` (bool). Sending the current state changes nothing and succeeds. Before deactivating, show `GetDepartmentImpact`
+- Response data: `null`; `message` "Department activated." / "تم تفعيل الإدارة." or "Department deactivated." / "تم إيقاف الإدارة."
+- Errors: 400 `errors.id`; 401; 403; 404 when the department does not exist; 409 "This department has employees, positions, or active sub-departments. Move them first." / "الإدارة عليها موظفون أو وظائف أو إدارات فرعية نشطة. انقلها أولًا." with the `GetDepartmentImpact` object in `data` (deactivating); 409 "Activate the department's sector and parent department first." / "فعّل قطاع الإدارة وإدارتها الأعلى أولًا." and 409 "The department's cost center is inactive. Activate it or choose another cost center first." / "مركز تكلفة الإدارة موقوف. فعّله أو اختر مركز تكلفة آخر أولًا." (activating)
+- Status: Ready on `feature/hr-p2`
+
+### GetDepartmentImpact
+- Verb / Route: `GET api/Org/GetDepartmentImpact?id={id}`
+- Permission: token only (any signed-in user)
+- Request: `id` (int, query, required)
+- Response data: the impact object with `employees` (`0` until Phase 3), `positions` (active positions; `0` until P2-A3), `subDepartments` (all), `activeSubDepartments`; blocker types `Employees` ("Move its employees (n) to another department with a job change." / "انقل موظفيها (n) إلى إدارة أخرى بتغيير وظيفي."), `Positions` ("Move its positions (n) to another department or deactivate them." / "انقل وظائفها (n) إلى إدارة أخرى أو أوقفها."), `SubDepartments` ("Move or deactivate its active sub-departments (n)." / "انقل إداراتها الفرعية النشطة (n) أو أوقفها."); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.id`; 401; 404 when the department does not exist
+- Status: Ready on `feature/hr-p2`
+
+```json
+{ "employees": 0, "positions": 0, "subDepartments": 2, "activeSubDepartments": 2, "canDeactivate": false,
+  "blockers": [{ "type": "SubDepartments", "count": 2, "step": "Move or deactivate its active sub-departments (2)." }] }
+```
+
+**Cost centers:** each belongs to a company and is used by that company's departments, and later by the payroll journal and overtime. The code is unique in the installation; each name is unique among the cost centers of its company (an inactive one counts). A cost center used by an active department is not deactivated, and one that departments use stays in its company. The prototype has no cost centers screen yet; the department form chooses from `GetCostCenters`.
+
+### GetCostCenters
+- Verb / Route: `GET api/Org/GetCostCenters?companyId={id}&includeInactive={bool}`
+- Permission: token only (any signed-in user)
+- Request (query, optional): `companyId` (int: one company's cost centers; send the sector's company for the department form), `includeInactive` (bool, default `false`: `true` for a cost centers list, `false` for dropdowns)
+- Response data: array sorted by `companyName`, then `name`, each `id`, `companyId`, `companyName`, `code`, `name` (request language), `nameAr`, `nameEn`, `isActive`, `departmentCount` (active departments that use it); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.companyId` for 0 or less; 400 `errors.includeInactive` for a value that is not `true` or `false`; 401
+- Status: Ready on `feature/hr-p2`
+
+### SaveCostCenter
+- Verb / Route: `POST api/Org/SaveCostCenter`
+- Permission: `HrOrg.Manage`
+- Request: `id` (int, optional: `0` or absent adds, another id edits), `companyId` (int, required: an active company; a cost center keeps its company even when that company is inactive), `nameAr`, `nameEn` (as in Names, each unique among the cost centers of the company), `code` (required, unique, see Codes), `isActive` (bool, optional, default `true`)
+- Response data: `null`; the cost center's id in `outId`; `message` "Cost center added." / "تمت إضافة مركز التكلفة بنجاح." or "Cost center updated." / "تم تعديل مركز التكلفة بنجاح."
+- Errors: 400 per name field and `errors.code` as in `AddCompany`; 400 `errors.id` for a negative id; 400 `errors.companyId` "This field is required." when missing, "Choose an active company." / "اختر شركة نشطة." for a new company that does not exist or is inactive, or "Departments use this cost center, so it stays in its company." / "إدارات تستخدم مركز التكلفة هذا، فيبقى في شركته."; 401; 403; 404 when the id does not exist; 409 "Another cost center already has this code." / "يوجد مركز تكلفة آخر بنفس الرمز."; 409 "Another cost center of this company already has this Arabic or English name." / "يوجد مركز تكلفة آخر في هذه الشركة بنفس الاسم العربي أو الإنجليزي."; 409 "Active departments use this cost center. Change their cost center first." / "إدارات نشطة تستخدم مركز التكلفة هذا. غيّر مركز تكلفتها أولًا." (deactivating); 409 "This cost center's company is inactive. Activate the company first." / "شركة مركز التكلفة موقوفة. فعّل الشركة أولًا." (activating)
 - Status: Ready on `feature/hr-p2`
 
 ## Health

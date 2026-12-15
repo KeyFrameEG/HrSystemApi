@@ -478,7 +478,7 @@
     <value>Another company already has this Arabic or English name.</value>
   </data>
   <data name="CompanyInUse" xml:space="preserve">
-    <value>This company has active sectors. Move or deactivate them first.</value>
+    <value>This company has active sectors or cost centers. Move or deactivate them first.</value>
   </data>
   <data name="LastActiveCompany" xml:space="preserve">
     <value>The last active company cannot be deactivated.</value>
@@ -487,7 +487,7 @@
     <value>Choose an active company.</value>
   </data>
   <data name="ImpactStepSectors" xml:space="preserve">
-    <value>Move its active sectors ({0}) to another company or deactivate them.</value>
+    <value>Deactivate its active sectors ({0}), or move the ones without departments to another company.</value>
   </data>
   <data name="SectorAdded" xml:space="preserve">
     <value>Sector added.</value>
@@ -509,5 +509,95 @@
   </data>
   <data name="SectorCompanyInactive" xml:space="preserve">
     <value>This sector's company is inactive. Activate the company first.</value>
+  </data>
+  <data name="SectorInUse" xml:space="preserve">
+    <value>This sector has active departments. Move or deactivate them first.</value>
+  </data>
+  <data name="SectorCompanyLocked" xml:space="preserve">
+    <value>This sector has departments, so it stays in its company.</value>
+  </data>
+  <data name="DepartmentAdded" xml:space="preserve">
+    <value>Department added.</value>
+  </data>
+  <data name="DepartmentEdited" xml:space="preserve">
+    <value>Department updated.</value>
+  </data>
+  <data name="DepartmentActivated" xml:space="preserve">
+    <value>Department activated.</value>
+  </data>
+  <data name="DepartmentDeactivated" xml:space="preserve">
+    <value>Department deactivated.</value>
+  </data>
+  <data name="DepartmentCodeExists" xml:space="preserve">
+    <value>Another department already has this code.</value>
+  </data>
+  <data name="DepartmentNameExists" xml:space="preserve">
+    <value>Another department under the same sector and parent already has this Arabic or English name.</value>
+  </data>
+  <data name="DepartmentParentCycle" xml:space="preserve">
+    <value>A department cannot be under itself or one of its sub-departments.</value>
+  </data>
+  <data name="ParentDepartmentNotAvailable" xml:space="preserve">
+    <value>Choose an active parent department.</value>
+  </data>
+  <data name="ParentDepartmentOtherSector" xml:space="preserve">
+    <value>The parent department must be in the same sector.</value>
+  </data>
+  <data name="SectorNotAvailable" xml:space="preserve">
+    <value>Choose an active sector.</value>
+  </data>
+  <data name="DepartmentOtherCompany" xml:space="preserve">
+    <value>A department moves only to a sector of its company.</value>
+  </data>
+  <data name="CostCenterNotAvailable" xml:space="preserve">
+    <value>Choose an active cost center.</value>
+  </data>
+  <data name="CostCenterOtherCompany" xml:space="preserve">
+    <value>Choose a cost center of the sector's company.</value>
+  </data>
+  <data name="DepartmentActivateParentsFirst" xml:space="preserve">
+    <value>Activate the department's sector and parent department first.</value>
+  </data>
+  <data name="DepartmentCostCenterInactive" xml:space="preserve">
+    <value>The department's cost center is inactive. Activate it or choose another cost center first.</value>
+  </data>
+  <data name="DepartmentInUse" xml:space="preserve">
+    <value>This department has employees, positions, or active sub-departments. Move them first.</value>
+  </data>
+  <data name="ImpactStepEmployees" xml:space="preserve">
+    <value>Move its employees ({0}) to another department with a job change.</value>
+  </data>
+  <data name="ImpactStepPositions" xml:space="preserve">
+    <value>Move its positions ({0}) to another department or deactivate them.</value>
+  </data>
+  <data name="ImpactStepSubDepartments" xml:space="preserve">
+    <value>Move or deactivate its active sub-departments ({0}).</value>
+  </data>
+  <data name="ImpactStepDepartments" xml:space="preserve">
+    <value>Move its active departments ({0}) to another sector of the company or deactivate them.</value>
+  </data>
+  <data name="ImpactStepCostCenters" xml:space="preserve">
+    <value>Deactivate its active cost centers ({0}).</value>
+  </data>
+  <data name="CostCenterAdded" xml:space="preserve">
+    <value>Cost center added.</value>
+  </data>
+  <data name="CostCenterEdited" xml:space="preserve">
+    <value>Cost center updated.</value>
+  </data>
+  <data name="CostCenterCodeExists" xml:space="preserve">
+    <value>Another cost center already has this code.</value>
+  </data>
+  <data name="CostCenterNameExists" xml:space="preserve">
+    <value>Another cost center of this company already has this Arabic or English name.</value>
+  </data>
+  <data name="CostCenterInUse" xml:space="preserve">
+    <value>Active departments use this cost center. Change their cost center first.</value>
+  </data>
+  <data name="CostCenterCompanyLocked" xml:space="preserve">
+    <value>Departments use this cost center, so it stays in its company.</value>
+  </data>
+  <data name="CostCenterCompanyInactive" xml:space="preserve">
+    <value>This cost center's company is inactive. Activate the company first.</value>
   </data>
 </root>

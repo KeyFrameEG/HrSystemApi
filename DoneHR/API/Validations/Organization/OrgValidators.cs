@@ -78,6 +78,77 @@ namespace API.Validations.Organization
         }
     }
 
+    public class GetImpactVMValidator : AbstractValidator<GetImpactVM>
+    {
+        public GetImpactVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+        }
+    }
+
+    public class GetDepartmentsVMValidator : AbstractValidator<GetDepartmentsVM>
+    {
+        public GetDepartmentsVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.CompanyId).GreaterThan(0).When(x => x.CompanyId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+            RuleFor(x => x.SectorId).GreaterThan(0).When(x => x.SectorId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+            RuleFor(x => x.Search).OrgName(localizer);
+        }
+    }
+
+    public class GetDepartmentTreeVMValidator : AbstractValidator<GetDepartmentTreeVM>
+    {
+        public GetDepartmentTreeVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.CompanyId).GreaterThan(0).When(x => x.CompanyId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+        }
+    }
+
+    public class AddDepartmentVMValidator : AbstractValidator<AddDepartmentVM>
+    {
+        public AddDepartmentVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            this.DepartmentFields(localizer);
+        }
+    }
+
+    public class EditDepartmentVMValidator : AbstractValidator<EditDepartmentVM>
+    {
+        public EditDepartmentVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            this.DepartmentFields(localizer);
+        }
+    }
+
+    public class SetDepartmentActiveVMValidator : AbstractValidator<SetDepartmentActiveVM>
+    {
+        public SetDepartmentActiveVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+        }
+    }
+
+    public class GetCostCentersVMValidator : AbstractValidator<GetCostCentersVM>
+    {
+        public GetCostCentersVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.CompanyId).GreaterThan(0).When(x => x.CompanyId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+        }
+    }
+
+    public class SaveCostCenterVMValidator : AbstractValidator<SaveCostCenterVM>
+    {
+        public SaveCostCenterVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThanOrEqualTo(0).WithMessage(_ => localizer["InvalidFieldValue"]);
+            RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            RuleFor(x => x.NameAr).OrgName(localizer);
+            RuleFor(x => x.NameEn).OrgName(localizer);
+            RuleFor(x => x.Code).OrgCode(localizer);
+        }
+    }
+
     /// <summary>The field rules every organization record uses (companies, sectors, departments, positions, grades, locations).</summary>
     internal static class OrgFieldRules
     {
@@ -103,6 +174,18 @@ namespace API.Validations.Organization
             validator.RuleFor(x => x.NameAr).OrgName(localizer);
             validator.RuleFor(x => x.NameEn).OrgName(localizer);
             validator.RuleFor(x => x.Code).OrgCode(localizer);
+        }
+
+        /// <summary>The service checks that the sector, parent, and cost center exist, are active, and are of one company.</summary>
+        public static void DepartmentFields<T>(this AbstractValidator<T> validator, IStringLocalizer<SharedResource> localizer)
+            where T : AddDepartmentVM
+        {
+            validator.RuleFor(x => x.NameAr).OrgName(localizer);
+            validator.RuleFor(x => x.NameEn).OrgName(localizer);
+            validator.RuleFor(x => x.Code).OrgCode(localizer);
+            validator.RuleFor(x => x.SectorId).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+            validator.RuleFor(x => x.ParentId).GreaterThan(0).When(x => x.ParentId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+            validator.RuleFor(x => x.CostCenterId).GreaterThan(0).When(x => x.CostCenterId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
         }
 
         public static IRuleBuilderOptions<T, string?> OrgName<T>(this IRuleBuilder<T, string?> rule, IStringLocalizer<SharedResource> localizer) =>
