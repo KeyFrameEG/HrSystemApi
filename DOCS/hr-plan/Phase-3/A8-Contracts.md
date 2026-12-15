@@ -22,6 +22,7 @@ Contracts are recorded with versions, renewed from the current one, and alerted 
 3. **Expiry alert** job for fixed-term contracts (alert days from settings).
 4. **Endpoints:** `POST Contracts/GetContracts` (filters employee, department, expiry within 30/60/90, status), `POST Contracts/AddContract`, `POST Contracts/EditContract`, `POST Contracts/RenewContract`, `GET Contracts/GetVersions`.
 5. Signature statuses are proposals; no electronic signature (out of scope).
+6. **From P3-A2:** the table `EmployeeContracts` exists (type, start, end, notice days, weekly hours, file), and the first contract is saved with the employee; contract files open through `ContractFileAccessRule`. Add the status, version, and probation with defaults for the contracts saved at creation.
 
 ## Checks
 

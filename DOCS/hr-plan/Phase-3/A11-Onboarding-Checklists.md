@@ -23,6 +23,7 @@ A new employee gets a checklist from a template, with an owner and a due date fo
 4. A field `externalTaskId` stays empty until Phase 15 (Done tasks, P15-A7).
 5. **Endpoints:** `GET Onboarding/GetTemplates`, `POST Onboarding/SaveTemplate`, `GET Onboarding/GetChecklist?employeeId=`, `POST Onboarding/UpdateItem`, `POST Onboarding/GetMyItems`.
 6. Notification to each owner when an item is assigned.
+7. **From P3-A2:** create the checklist inside the transaction of `BLL_HiringService.CreateEmployeeAsync`; its retry key (`requestId`) then makes the checklist once.
 
 ## Checks
 

@@ -12,7 +12,10 @@ namespace BLL.MangmentOpreation
         Task CommitAsync();
         Task RollbackAsync();
 
-        /// <summary>Runs the work in a transaction: commits when it finishes, rolls back and rethrows when it fails.</summary>
+        /// <summary>
+        /// Runs the work in a transaction: commits when it finishes, rolls back and rethrows when it fails.
+        /// Inside a transaction already open, the work joins it and the outer call commits or rolls back.
+        /// </summary>
         Task InTransactionAsync(Func<Task> work);
 
         Task<bool> SaveChangesAsync();
@@ -73,6 +76,12 @@ namespace BLL.MangmentOpreation
 
         public async Task InTransactionAsync(Func<Task> work)
         {
+            if (_currentTransaction != null)
+            {
+                await work();
+                return;
+            }
+
             await BeginTransactionAsync();
             try
             {

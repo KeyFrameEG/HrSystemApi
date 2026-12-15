@@ -105,6 +105,30 @@ namespace Tests
             await CheckAsync(record);
         }
 
+        [Theory]
+        [InlineData("ManagerAbove", "Manager")]
+        [InlineData("ManagerAbove", "Staff")]
+        [InlineData("Manager", "Staff")]
+        public async Task A_line_manager_who_reports_to_the_employee_is_refused(string employee, string manager)
+        {
+            var record = JobRecord(_db.Org.Employees[employee], _db.Org.CairoId, new DateOnly(2026, 1, 1), null);
+            record.ManagerEmployeeId = _db.Org.Employees[manager];
+
+            var errors = (await Assert.ThrowsAsync<InputValidationException>(() => CheckAsync(record))).Errors;
+
+            Assert.Equal(["managerEmployeeId"], errors.Keys);
+            Assert.Equal("The line manager cannot be one of the employee's reports.", errors["managerEmployeeId"][0]);
+        }
+
+        [Fact]
+        public async Task A_new_employee_may_have_any_line_manager_in_service()
+        {
+            var record = JobRecord(0, _db.Org.CairoId, new DateOnly(2026, 1, 1), null);
+            record.ManagerEmployeeId = _db.Org.Employees["Staff"];
+
+            await CheckAsync(record);
+        }
+
         [Fact]
         public async Task Going_over_the_headcount_warns_or_is_refused_by_the_setting()
         {

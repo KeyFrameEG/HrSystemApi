@@ -203,7 +203,7 @@ The `SystemAdmin` role always has every permission and its list cannot be change
 
 Every `Users` endpoint needs the `HrUsers.Manage` permission (403 without it). Users are never deleted, only deactivated. Rules for everyone, System Admin included: nobody deactivates themself or takes `HrUsers.Manage` away from themself, and the system always keeps one active System Admin. Only a System Admin gives or takes the `SystemAdmin` role or changes a user who holds it: anyone else gets 403 (use the `systemKey` of `roles` to disable those buttons).
 
-The user object (`UserVM`), in `GetUsers` and `GetUserById`: `id` (string), `userName`, `email`, `nameAr`, `nameEn`, `preferredLanguage` (`ar` / `en`), `isActive`, `isLockedOut` (too many wrong passwords; ends by itself or with a password reset), `createdAt` (UTC, without an offset), `employeeId` (int or `null`: no employee file, an HR-only user), `employeeCode` (`null` until the employee files part), `doneLink` (`null` until the Done integration: show "after integration"), `roles` (array of `id`, `nameAr`, `nameEn`, `systemKey`, system roles first).
+The user object (`UserVM`), in `GetUsers` and `GetUserById`: `id` (string), `userName`, `email`, `nameAr`, `nameEn`, `preferredLanguage` (`ar` / `en`), `isActive`, `isLockedOut` (too many wrong passwords; ends by itself or with a password reset), `createdAt` (UTC, without an offset), `employeeId` (int or `null`: no employee file, an HR-only user), `employeeCode` (the code of the linked file, or `null`), `doneLink` (`null` until the Done integration: show "after integration"), `roles` (array of `id`, `nameAr`, `nameEn`, `systemKey`, system roles first).
 
 ```json
 { "id": "3f2a...", "userName": "sara.hr", "email": "sara@company.com", "nameAr": "سارة", "nameEn": "Sara",
@@ -455,7 +455,7 @@ The settings screen (ش26: general, alerts, retention, the phases switched on, a
 The setting object (`SettingVM`): `key` (such as `General.Currency`), `name` (request language), `section`, `scope` (`System` or `Country`), `country` (`EG` or `SA` for a country setting, `null` for a system setting), `type` (`Text`, `Integer`, `Boolean`, `Choice`, `MultiChoice`, `Currency`, `CodePattern`), `options` (for `Choice` and `MultiChoice`: array of `value` and `name`; `null` otherwise), `min`, `max` (for `Integer`), `value` (text: `true`/`false` for a boolean, values joined with `,` for several, in the options' order), `effectiveFrom` (`yyyy-MM-dd`, or `null` for the value the installation started with), `changedBy` (user name) and `changedAt` (UTC), both `null` for a starting value, `scheduledValue` and `scheduledFrom` (a saved value that starts on a later day, or `null`).
 
 Keys by section:
-- `general`: `General.Currency` (system: three letters, `USD` to start; one currency for all companies), `General.WeeklyOffDays` (country setting: days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `General.RequireNamesInBothLanguages` (yes/no, `true` to start: whether organization records need both names, see Organization), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`), `Org.HeadcountOverflow` (`Warn` to start, or `Block`: whether filling a position beyond its approved headcount only warns or is refused; it takes effect when employees fill positions, Phase 3)
+- `general`: `General.Currency` (system: three letters, `USD` to start; one currency for all companies), `General.WeeklyOffDays` (country setting: days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `General.RequireNamesInBothLanguages` (yes/no, `true` to start: whether organization records need both names, see Organization), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`), `Org.HeadcountOverflow` (`Warn` to start, or `Block`: whether filling a position beyond its approved headcount only warns or is refused; it takes effect when employees fill positions, Phase 3), `Hiring.RequiredFields` (several of `Phone`, `LineManager`, `EmploymentType`, `CostCenter`, `FirstContract`: the create-employee fields required beyond the fixed ones; `LineManager,EmploymentType` to start), `Hiring.AllowDrafts` (yes/no, `true` to start: whether an employee being created can be saved as a draft), `Hiring.ProbationDays` (country setting, 1 to 180, `90` to start in both countries: the default probation of a new employee of a branch in the country)
 - `alerts`: `Alerts.DocumentExpiryDays` (1 to 365), `Alerts.ContractExpiryDays` (1 to 365), `Alerts.ProbationEndDays` (1 to 180), `Alerts.MandatoryNotificationGroups` (the notification groups users cannot switch off; see Notifications)
 - `retention`: `Retention.YearsAfterLeaving` (1 to 50), `Retention.Action` (`Archive`, `Anonymize`)
 - `features`: `Features.Organization`, `Features.Employees`, `Features.Requests`, `Features.Leave`, `Features.Offboarding`, `Features.Dashboard`, `Features.Attendance`, `Features.Timesheets`, `Features.PayrollSetup`, `Features.Payroll`, `Features.Performance`, `Features.Recruitment`, `Features.SmartReports`, `Features.DoneIntegration` (booleans, named after the phase)
@@ -875,6 +875,140 @@ The branch object (`LocationVM`): `id`, `name` (request language), `nameAr`, `na
 { "employees": 1, "canDeactivate": false,
   "blockers": [{ "type": "Employees", "count": 1, "step": "Transfer its employees (1) to another branch." }] }
 ```
+
+## Employees
+
+Employee files. This part (P3-A2) creates them: screen ش03 "إنشاء موظف", a form in four steps (the person, the job data, the first contract, the review). Phase 3: when the installation switches off `Features.Employees`, every `Employees` endpoint answers 404. The directory and the file come with P3-A3 and P3-A4.
+
+**One file per person:** an account has at most one file. Before step 2, call `CheckPerson` with the chosen account or the typed work email: when it returns `employee`, show "لهذا الشخص ملف موظف بالفعل" with a link to that file instead of continuing (scenario 1); when it returns only `account` for a typed email, offer to link that account. `CreateEmployee` refuses the same cases with a 409 whose `data` says what exists.
+
+**The lists of the form:** companies, branches, sectors, departments, positions, grades, and cost centers come from the `Org` endpoints with `companyId` (company and branch first, then the sector, department, and position of that company: `Org/GetDepartments?companyId=&sectorId=`, `Org/GetPositions?departmentId=`). Employment types and contract types come from `Lookups/GetLookups?category=EmploymentType` and `category=ContractType` (with `country` = the branch's country). The line manager and the account are chosen by typing (`GetManagerPicker`, `GetAccountPicker`). `GetCreateOptions` gives the rules of the form.
+
+**Suggestions:** the grade is the position's (`Org/GetPositions` gives `gradeId`) and the cost center the department's (`Org/GetDepartments` gives `costCenterId`); send them empty to take these. The probation end is the hire date plus the branch country's `Hiring.ProbationDays` (90 days to start in both countries) when it is sent empty, unless the start status is `Active`. The position's suggested role (`suggestedRoleId` in `Org/GetPositions`) is shown, and given to the account only when the user ticks it (`grantSuggestedRole`, needs `HrUsers.Manage`: show the box when `canGrantRoles` is `true`).
+
+**Required fields:** always required: the person (an account, or the user name, work email, both names, and the first password of a new account), `companyId`, `locationId`, `departmentId`, `positionId`, `hireDate`, `startStatus`. The system setting `Hiring.RequiredFields` adds any of `Phone`, `LineManager` (a line manager, or `noManagerReason` for the top of the structure), `EmploymentType`, `CostCenter` (after the department's is taken), `FirstContract`; `LineManager` and `EmploymentType` to start. Mark them from `GetCreateOptions.requiredFields`.
+
+**Salary:** the form has no salary fields yet: the package is added from the payroll screens (P10-A2). For a user without `HrPackage.View`, show "حزمة الأجر مخفية لدورك" as in the prototype.
+
+### GetCreateOptions
+- Verb / Route: `GET api/Employees/GetCreateOptions`
+- Permission: `HrEmployee.Add`
+- Request: -
+- Response data: `startStatuses` (`Onboarding`, `Probation`, `Active`), `requiredFields` (array, see Required fields), `allowDrafts` (bool, `Hiring.AllowDrafts`: hide "حفظ كمسودة" when `false`), `codePattern` (such as `EMP-{0000}`: show the code field disabled with this pattern; the code is given on save), `headcountOverflow` (`Warn` or `Block`), `probationDays` (array of `country`, `days`: the default probation per country), `canGrantRoles` (bool); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 401; 403
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "startStatuses": ["Onboarding", "Probation", "Active"], "requiredFields": ["LineManager", "EmploymentType"], "allowDrafts": true,
+  "codePattern": "EMP-{0000}", "headcountOverflow": "Warn",
+  "probationDays": [{ "country": "EG", "days": 90 }, { "country": "SA", "days": 90 }], "canGrantRoles": false }
+```
+
+### GetAccountPicker
+- Verb / Route: `POST api/Employees/GetAccountPicker`
+- Permission: `HrEmployee.Add` (no permission on the users screen is needed)
+- Request: `search` (string, required, up to 100: part of a name, the user name, or the email; the Arabic spelling is ignored as in `Users/GetUsers`: "احمد" finds "أحمد", "مني" finds "منى")
+- Response data: up to 20 active accounts by Arabic name: `id`, `userName`, `email`, `nameAr`, `nameEn`, `isActive`, `employeeId` and `employeeCode` (set when the account already has a file: show it as "مرتبط بملف موظف" and do not let it continue); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.search` "This field is required." / "هذا الحقل مطلوب."; 401; 403
+- Status: Ready on `feature/hr-p3`
+
+### GetManagerPicker
+- Verb / Route: `POST api/Employees/GetManagerPicker`
+- Permission: `HrEmployee.Add`
+- Request: `search` (string, required, up to 100: part of a name, with the same Arabic spelling rule, or of the code), `companyId` (int, optional: those working for that company)
+- Response data: up to 20 employees counted today (see "Employee counts" under Organization), by Arabic name: `id` (the value of `managerEmployeeId`), `code`, `nameAr`, `nameEn`, `positionNameAr`, `positionNameEn`, `departmentNameAr`, `departmentNameEn`; `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.search`; 400 `errors.companyId` "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة." for `0`; 401; 403
+- Status: Ready on `feature/hr-p3`
+
+### CheckPerson
+- Verb / Route: `POST api/Employees/CheckPerson`
+- Permission: `HrEmployee.Add`
+- Request: one of `userId` (string: the account chosen to link) or `email` (string: the work email typed for a new account; letter case ignored)
+- Response data: `account` (the account object of `GetAccountPicker`, or `null` when no account has the email), `employee` (its file, or `null`: `id`, `code`, `nameAr`, `nameEn`, `serviceStatus`); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.userId` "This field is required." / "هذا الحقل مطلوب." (neither sent); 400 `errors.email` "Send the account or the email, not both." / "أرسل الحساب أو البريد، وليس الاثنين." (both sent) or "The email is not valid." / "البريد الإلكتروني غير صحيح."; 401; 403; 404 for an unknown `userId`
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "account": { "id": "8c1f...", "userName": "mona", "email": "mona@company.com", "nameAr": "منى علي", "nameEn": "Mona Ali", "isActive": true,
+               "employeeId": 15, "employeeCode": "EMP-0015" },
+  "employee": { "id": 15, "code": "EMP-0015", "nameAr": "منى علي", "nameEn": "Mona Ali", "serviceStatus": "Active" } }
+```
+
+### CreateEmployee
+- Verb / Route: `POST api/Employees/CreateEmployee` (multipart form, for the contract file)
+- Permission: `HrEmployee.Add`
+- Request:
+  - `requestId` (guid, required): made once when the form opens and sent again on every retry of the same form. A save that comes again with the same `requestId` returns the employee already made, with 200, and creates nothing.
+  - `draftId` (int, optional): the draft the form came from; it is removed with the save.
+  - Person, one of: `userId` (an active account without a file; its names become the employee's), or a new account: `userName`, `email` (the work email: the employee logs in with either), `nameAr`, `nameEn`, `password` (the first password; the rules and the messages of `Users/AddUser`). `phone` (optional, up to 30).
+  - Job: `companyId`, `locationId` (a branch of the company: its country gives the employee's country rules), `departmentId` (of the company), `positionId` (of the department), `gradeId` and `costCenterId` (optional: see Suggestions), `managerEmployeeId` (optional: an employee in service), `noManagerReason` (up to 500: why there is no line manager), `employmentTypeId`, `hireDate` (`yyyy-MM-dd`), `probationEndDate` (optional, after `hireDate`), `startStatus` (`Onboarding`, `Probation`, or `Active`), `grantSuggestedRole` (bool, default `false`).
+  - First contract (optional): `contractTypeId` (a `ContractType` value), `contractEndDate` (required for `ContractType.FixedTerm`, not allowed for `ContractType.Indefinite`, after `hireDate`), `noticeDays` (0 to 365), `weeklyHours` (1 to 168), `contractFile` (a document: PDF, Word, Excel, or a scan, as in the other uploads). The contract starts on the hire date.
+- The save is one transaction: the code (from `General.EmployeeCodePattern`), the file, the hire job record, the first service status, the first contract and its file, and the account (a new one with the `Employee` role, or the linked one, which gets the `Employee` role when it lacks it, and the suggested role when asked; a linked account that gets a role has its sessions ended, as on the users screen, so it logs in again). A refused save leaves nothing.
+- Over the position's approved headcount (its holders plus the new employee): `Org.HeadcountOverflow` `Warn` saves and says so in the message, `Block` refuses.
+- Response data: the saved employee, for the result page: `employeeId` (also in `outId`), `code`, `nameAr`, `nameEn`, `userId`, `userName`, `serviceStatus`, `hireDate`, `probationEndDate`, `company`, `sector`, `department`, `position`, `grade`, `costCenter`, `manager`, `employmentType` (each `id`, `code` (null for a position and an employment type), `nameAr`, `nameEn`; the last four `null` when empty), `location` (with `city` and `country`), `noManagerReason`, `contract` (`id`, `contractType`, `startDate`, `endDate`, `noticeDays`, `weeklyHours`, `fileName` (for `Files/SignUrls`), `fileOriginalName`; `null` without a contract), `suggestedRole` (`id`, `nameAr`, `nameEn`, `granted`; `null` when the position suggests none), `nextActions` (in order: `CompleteFile`, `AddContract` (no contract), `FollowOnboarding`, `GrantSuggestedRole` (a suggested role the account lacks): the buttons "استكمال الملف", "إضافة عقد", "متابعة التجهيز"); `message` "The employee file was created." / "تم إنشاء ملف الموظف.", or "The employee file was created. The position now has more holders than its approved headcount." / "تم إنشاء ملف الموظف. أصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد." (saved over the headcount with `Warn`: show it as a warning)
+- Errors:
+  - 400 "This field is required." on each required field (see Required fields), on `requestId` when empty, and on `contractTypeId` when other contract fields or a file are sent without it; 400 "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة." on an id of `0` or a value that is not a number or a date.
+  - 400 on the choices, all at once: `errors.companyId` "Choose an active company." / "اختر شركة نشطة."; `errors.locationId` "Choose an active branch." / "اختر فرعًا نشطًا." or "Choose a branch of the chosen company." / "اختر فرعًا من الشركة المختارة."; `errors.departmentId` "Choose an active department." / "اختر إدارة نشطة." or "Choose a department of the chosen company." / "اختر إدارة من الشركة المختارة."; `errors.positionId` "Choose an active position." / "اختر وظيفة نشطة." or "Choose a position of the chosen department." / "اختر وظيفة من الإدارة المختارة."; `errors.gradeId` "Choose an active grade." / "اختر درجة نشطة."; `errors.costCenterId` "Choose an active cost center." / "اختر مركز تكلفة نشطًا." or "Choose a cost center of the chosen company." / "اختر مركز تكلفة من الشركة المختارة."; `errors.managerEmployeeId` "Choose a line manager in service, other than the employee." / "اختر مديرًا مباشرًا في الخدمة غير الموظف نفسه.".
+  - 400 `errors.employmentTypeId` "Choose an available employment type." / "اختر نوع توظيف متاحًا."; `errors.contractTypeId` "Choose an available contract type." / "اختر نوع عقد متاحًا."; `errors.contractEndDate` "A fixed-term contract needs an end date." / "العقد محدد المدة يحتاج تاريخ نهاية.", "An indefinite contract has no end date." / "العقد غير محدد المدة ليس له تاريخ نهاية.", or "The contract must end after the hire date." / "يجب أن تكون نهاية العقد بعد تاريخ التعيين."; `errors.probationEndDate` "The probation must end after the hire date." / "يجب أن تكون نهاية التجربة بعد تاريخ التعيين."; `errors.startStatus` "The start status is Onboarding, Probation, or Active only." / "حالة بداية الخدمة: تهيئة أو تحت التجربة أو نشط فقط."; `errors.userId` "Choose an active account." / "اختر حسابًا مفعّلًا."; `errors.grantSuggestedRole` "This position has no suggested role." / "هذه الوظيفة ليس لها دور مقترح."; `errors.contractFile` with the reason of a refused file; the account fields as in `Users/AddUser`.
+  - 401; 403 without `HrEmployee.Add`, when `grantSuggestedRole` is `true` without `HrUsers.Manage`, when the suggested role is the System Admin role and the user is not a System Admin, and when linking a System Admin account by a user who is not one.
+  - 409 "This person already has an employee file. Open the existing file instead of creating a second one." / "لهذا الشخص ملف موظف بالفعل. افتح الملف الموجود بدل إنشاء ملف ثانٍ." with `data` = the existing file (`id`, `code`, `nameAr`, `nameEn`, `serviceStatus`): the account, or the account of the typed email, has a file (scenario 1).
+  - 409 "This email belongs to an existing account. Link the employee to that account instead of creating a new one." / "هذا البريد لحساب موجود. اربط الموظف بهذا الحساب بدل إنشاء حساب جديد." with `data` = the account (as in `GetAccountPicker`).
+  - 409 "This user name is already used." / "اسم المستخدم مستخدم من قبل."; 409 "This position would have more holders than its approved headcount." / "سيصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد لها." (`Block`); 409 "The record was changed by someone else. Reload it and try again." / "تم تعديل السجل من مستخدم آخر. أعد تحميله وحاول مرة أخرى." (the account was linked to a file by someone else at the same moment).
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "employeeId": 47, "code": "EMP-0047", "nameAr": "ياسمين حمدي", "nameEn": "Yasmin Hamdy", "userId": "4f13...", "userName": "yasmin",
+  "serviceStatus": "Probation", "hireDate": "2026-12-15", "probationEndDate": "2027-03-15",
+  "company": { "id": 2, "code": "ELITE", "nameAr": "شركة النخبة", "nameEn": "Elite Tech" },
+  "location": { "id": 1, "code": null, "nameAr": "فرع القاهرة", "nameEn": "Cairo", "city": "القاهرة", "country": "EG" },
+  "sector": { "id": 1, "code": "TECH", "nameAr": "التقنية", "nameEn": "Tech" },
+  "department": { "id": 3, "code": "DEV", "nameAr": "البرمجة", "nameEn": "Development" },
+  "position": { "id": 5, "code": null, "nameAr": "مطور", "nameEn": "Developer" },
+  "grade": { "id": 2, "code": "G2", "nameAr": "الدرجة الثانية", "nameEn": "Grade 2" },
+  "manager": { "id": 12, "code": "EMP-0012", "nameAr": "أحمد سامي", "nameEn": "Ahmed Samy" }, "noManagerReason": null,
+  "employmentType": { "id": 41, "code": null, "nameAr": "دوام كامل", "nameEn": "Full time" },
+  "costCenter": { "id": 1, "code": "CC-DEV", "nameAr": "مركز البرمجة", "nameEn": "Development center" },
+  "contract": { "id": 9, "contractType": { "id": 44, "code": null, "nameAr": "محدد المدة", "nameEn": "Fixed term" },
+                "startDate": "2026-12-15", "endDate": "2027-12-14", "noticeDays": 30, "weeklyHours": 40,
+                "fileName": "c1d2e3....pdf", "fileOriginalName": "contract.pdf" },
+  "suggestedRole": null, "nextActions": ["CompleteFile", "FollowOnboarding"] }
+```
+
+**Contract files:** a contract file opens (`Files/SignUrls`) for a holder of `HrContract.List` or `HrContract.Manage` who sees the employee, and for a System Admin.
+
+**Drafts:** "حفظ كمسودة" keeps an incomplete form while `Hiring.AllowDrafts` is on (the start value). A draft is not an employee: it has no code, no account, and appears in no list or count but `GetDrafts`. Everyone with `HrEmployee.Add` sees every draft. The password and the contract file are not kept: they are entered again before the save.
+
+### GetDrafts
+- Verb / Route: `GET api/Employees/GetDrafts`
+- Permission: `HrEmployee.Add`
+- Request: -
+- Response data: the drafts, last saved first: `id`, `nameAr`, `nameEn` (the form's, or the linked account's; `null` when not typed yet), `savedBy` (user name), `savedAt` (UTC, without an offset); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 401; 403
+- Status: Ready on `feature/hr-p3`
+
+### GetDraft
+- Verb / Route: `GET api/Employees/GetDraft?id={id}`
+- Permission: `HrEmployee.Add`
+- Request: `id` (int, query, required)
+- Response data: the fields of `GetDrafts` and `data`: the form as saved (the fields of `CreateEmployee` without `requestId`, `draftId`, `password`, and `contractFile`; empty ones `null`); `message` "Request completed successfully." / "تمت العملية بنجاح."
+- Errors: 400 `errors.id`; 401; 403; 404
+- Status: Ready on `feature/hr-p3`
+
+### SaveDraft
+- Verb / Route: `POST api/Employees/SaveDraft`
+- Permission: `HrEmployee.Add`
+- Request: `id` (int, optional: the draft to save again; leave it out for a new one), `data` (object, required: any of the form fields, as in `GetDraft`). Nothing is required; lengths, ids, the start status, and dates after the hire date are checked as in `CreateEmployee` (errors named `data.{field}`)
+- Response data: `null`; the draft's id in `outId` (send it as `id` on the next save and as `draftId` on `CreateEmployee`); `message` "The draft was saved." / "تم حفظ المسودة."
+- Errors: 400 `errors["data.{field}"]`; 401; 403; 404 for an unknown `id`; 409 "Saving drafts is switched off in the settings." / "حفظ المسودات غير مسموح في الإعدادات."
+- Status: Ready on `feature/hr-p3`
+
+### DeleteDraft
+- Verb / Route: `POST api/Employees/DeleteDraft`
+- Permission: `HrEmployee.Delete`
+- Request: `id` (int, required)
+- Response data: `null`; `message` "The draft was deleted." / "تم حذف المسودة."
+- Errors: 400 `errors.id`; 401; 403; 404
+- Status: Ready on `feature/hr-p3`
 
 ## Health
 

@@ -11,7 +11,8 @@ namespace BLL.Infrastructure.Employees
     /// <summary>
     /// The choices of a new job record: an active company, and an active department, branch, position,
     /// grade, and cost center of that company (the position of that department), and a line manager in
-    /// service other than the employee. Job records are never edited, so every choice is checked.
+    /// service other than the employee and none of their reports. Job records are never edited, so every
+    /// choice is checked.
     /// </summary>
     public interface IJobRecordRules : IScopedService
     {
@@ -21,6 +22,9 @@ namespace BLL.Infrastructure.Employees
 
     public class JobRecordRules : IJobRecordRules
     {
+        /// <summary>Like the scope function's limit: a reporting loop in bad data ends the walk instead of running forever.</summary>
+        private const int MaxChainDepth = 50;
+
         private readonly IUnitOfWork _uow;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
@@ -81,9 +85,32 @@ namespace BLL.Infrastructure.Employees
                     refuse("costCenterId", "JobCostCenterOtherCompany");
             }
 
-            if (record.ManagerEmployeeId != null && (record.ManagerEmployeeId == record.EmployeeId
-                || !await context.Employees.AnyAsync(e => e.Id == record.ManagerEmployeeId && ServiceStatuses.InService.Contains(e.ServiceStatus))))
+            if (record.ManagerEmployeeId is not int managerId)
+                return;
+            if (managerId == record.EmployeeId
+                || !await context.Employees.AnyAsync(e => e.Id == managerId && ServiceStatuses.InService.Contains(e.ServiceStatus)))
                 refuse("managerEmployeeId", "ManagerNotAvailable");
+            else if (await ReportsToAsync(managerId, record.EmployeeId, record.EffectiveFrom))
+                refuse("managerEmployeeId", "ManagerIsReport");
+        }
+
+        /// <summary>Whether the employee is above the manager in the reporting chain on the day; a new employee (id 0) is above nobody.</summary>
+        private async Task<bool> ReportsToAsync(int managerId, int employeeId, DateOnly day)
+        {
+            if (employeeId == 0)
+                return false;
+
+            int? current = managerId;
+            for (var depth = 0; current is int link && depth < MaxChainDepth; depth++)
+            {
+                current = await _uow.DbContext.EmployeeJobRecords
+                    .Where(j => j.EmployeeId == link && j.EffectiveFrom <= day && (j.EffectiveTo == null || j.EffectiveTo >= day))
+                    .Select(j => j.ManagerEmployeeId)
+                    .FirstOrDefaultAsync();
+                if (current == employeeId)
+                    return true;
+            }
+            return false;
         }
     }
 }

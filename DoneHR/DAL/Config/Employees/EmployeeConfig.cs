@@ -21,6 +21,7 @@ namespace DAL.Config.Employees
     public class EmployeeConfig : IEntityTypeConfiguration<Employee>
     {
         public const string CodeIndex = "IX_Employees_Code";
+        public const string CreationRequestIndex = "IX_Employees_CreationRequestId";
 
         /// <summary>The one sequence of employee codes for every company; a number taken is never given again.</summary>
         public const string CodeSequence = "EmployeeCodeNumbers";
@@ -36,6 +37,7 @@ namespace DAL.Config.Employees
             builder.Property(e => e.ServiceStatus).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
 
             builder.HasIndex(e => e.Code).IsUnique().HasDatabaseName(CodeIndex);
+            builder.HasIndex(e => e.CreationRequestId).IsUnique().HasFilter("[CreationRequestId] IS NOT NULL").HasDatabaseName(CreationRequestIndex);
 
             builder.HasOne(e => e.Gender).WithMany().HasForeignKey(e => e.GenderId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(e => e.Nationality).WithMany().HasForeignKey(e => e.NationalityId).OnDelete(DeleteBehavior.Restrict);
@@ -72,6 +74,27 @@ namespace DAL.Config.Employees
             builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
             builder.Property(s => s.Reason).HasMaxLength(EmployeeLengths.Reason);
             builder.HasOne(s => s.Employee).WithMany().HasForeignKey(s => s.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+
+    public class EmployeeContractConfig : IEntityTypeConfiguration<EmployeeContract>
+    {
+        public void Configure(EntityTypeBuilder<EmployeeContract> builder)
+        {
+            builder.HasIndex(c => new { c.EmployeeId, c.StartDate });
+            builder.HasOne(c => c.Employee).WithMany().HasForeignKey(c => c.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(c => c.ContractType).WithMany().HasForeignKey(c => c.ContractTypeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(c => c.File).WithMany().HasForeignKey(c => c.FileId).OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+
+    public class EmployeeDraftConfig : IEntityTypeConfiguration<EmployeeDraft>
+    {
+        public void Configure(EntityTypeBuilder<EmployeeDraft> builder)
+        {
+            builder.Property(d => d.NameAr).HasMaxLength(EmployeeLengths.Name);
+            builder.Property(d => d.NameEn).HasMaxLength(EmployeeLengths.Name);
+            builder.Property(d => d.Data).IsRequired();
         }
     }
 

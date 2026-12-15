@@ -52,6 +52,8 @@ namespace DAL
         public DbSet<Employee> Employees => Set<Employee>();
         public DbSet<EmployeeJobRecord> EmployeeJobRecords => Set<EmployeeJobRecord>();
         public DbSet<EmployeeStatusHistory> EmployeeStatusHistories => Set<EmployeeStatusHistory>();
+        public DbSet<EmployeeContract> EmployeeContracts => Set<EmployeeContract>();
+        public DbSet<EmployeeDraft> EmployeeDrafts => Set<EmployeeDraft>();
 
         /// <summary>
         /// The employees a user sees by relationship on a day (plan section 4.3): their own file, everyone

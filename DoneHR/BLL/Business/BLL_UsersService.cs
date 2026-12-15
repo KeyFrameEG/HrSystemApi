@@ -267,6 +267,7 @@ namespace BLL.Business
                 IsLockedOut = u.LockoutEnd != null && u.LockoutEnd > now,
                 CreatedAt = u.CreatedAt,
                 EmployeeId = u.EmployeeId,
+                EmployeeCode = context.Employees.Where(e => e.Id == u.EmployeeId).Select(e => e.Code).FirstOrDefault(),
                 Roles = context.UserRoles
                     .Where(ur => ur.UserId == u.Id)
                     .Join(context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r)

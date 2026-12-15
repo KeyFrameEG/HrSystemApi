@@ -16,8 +16,8 @@ namespace BLL.ViewModels.Users
     }
 
     /// <summary>
-    /// A user on the users screen. EmployeeCode is filled from P3-A1 (the employee table) and
-    /// DoneLink from Phase 15 (the link to the Done account); both are null until then.
+    /// A user on the users screen. EmployeeCode is the code of the linked employee file, and DoneLink
+    /// the link to the Done account (Phase 15, null until then).
     /// </summary>
     public class UserVM
     {

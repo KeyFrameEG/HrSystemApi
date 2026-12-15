@@ -32,5 +32,8 @@ namespace DAL.Entities.Employees
         public ServiceStatus ServiceStatus { get; set; }
         public DateOnly HireDate { get; set; }
         public DateOnly? ProbationEndDate { get; set; }
+
+        /// <summary>The key the creating request sent: a retried save finds the employee it already made.</summary>
+        public Guid? CreationRequestId { get; set; }
     }
 }

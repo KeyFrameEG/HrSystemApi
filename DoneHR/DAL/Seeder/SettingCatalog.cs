@@ -100,6 +100,18 @@ namespace DAL.Seeder
         public string SettingKey => "Features." + Key;
     }
 
+    /// <summary>The create-employee fields HR can make required (Hiring.RequiredFields); the others are always required or always optional.</summary>
+    public static class HiringFields
+    {
+        public const string Phone = "Phone";
+        public const string LineManager = "LineManager";
+        public const string EmploymentType = "EmploymentType";
+        public const string CostCenter = "CostCenter";
+        public const string FirstContract = "FirstContract";
+
+        public static readonly string[] All = [Phone, LineManager, EmploymentType, CostCenter, FirstContract];
+    }
+
     public static class SettingKeys
     {
         public const string Currency = "General.Currency";
@@ -110,6 +122,9 @@ namespace DAL.Seeder
         public const string RequireNamesInBothLanguages = "General.RequireNamesInBothLanguages";
         public const string TaskCoverage = "Leave.TaskCoverage";
         public const string HeadcountOverflow = "Org.HeadcountOverflow";
+        public const string HiringRequiredFields = "Hiring.RequiredFields";
+        public const string HiringAllowDrafts = "Hiring.AllowDrafts";
+        public const string ProbationDays = "Hiring.ProbationDays";
         public const string DocumentExpiryDays = "Alerts.DocumentExpiryDays";
         public const string ContractExpiryDays = "Alerts.ContractExpiryDays";
         public const string ProbationEndDays = "Alerts.ProbationEndDays";
@@ -146,6 +161,9 @@ namespace DAL.Seeder
             new(SettingKeys.RequireNamesInBothLanguages, SettingSections.General, SettingType.Boolean, "true"),
             new(SettingKeys.TaskCoverage, SettingSections.General, SettingType.Choice, "WarnOnly", Options: ["WarnOnly", "ReasonRequired", "OwnerRequired"]),
             new(SettingKeys.HeadcountOverflow, SettingSections.General, SettingType.Choice, "Warn", Options: ["Warn", "Block"]),
+            new(SettingKeys.HiringRequiredFields, SettingSections.General, SettingType.MultiChoice, "LineManager,EmploymentType", Options: HiringFields.All),
+            new(SettingKeys.HiringAllowDrafts, SettingSections.General, SettingType.Boolean, "true"),
+            new(SettingKeys.ProbationDays, SettingSections.General, SettingType.Integer, "90", "90", Min: 1, Max: 180),
             new(SettingKeys.DocumentExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ContractExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ProbationEndDays, SettingSections.Alerts, SettingType.Integer, "14", Min: 1, Max: 180),

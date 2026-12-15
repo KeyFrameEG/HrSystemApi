@@ -759,4 +759,82 @@
   <data name="EmployeeHasUser" xml:space="preserve">
     <value>This employee file is already linked to another user.</value>
   </data>
+  <data name="Setting_Hiring.RequiredFields" xml:space="preserve">
+    <value>Fields required when creating an employee</value>
+  </data>
+  <data name="Setting_Hiring.AllowDrafts" xml:space="preserve">
+    <value>Allow saving an employee draft</value>
+  </data>
+  <data name="Setting_Hiring.ProbationDays" xml:space="preserve">
+    <value>Default probation length in days</value>
+  </data>
+  <data name="SettingOption_Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="SettingOption_LineManager" xml:space="preserve">
+    <value>Line manager</value>
+  </data>
+  <data name="SettingOption_EmploymentType" xml:space="preserve">
+    <value>Employment type</value>
+  </data>
+  <data name="SettingOption_CostCenter" xml:space="preserve">
+    <value>Cost center</value>
+  </data>
+  <data name="SettingOption_FirstContract" xml:space="preserve">
+    <value>First contract</value>
+  </data>
+  <data name="ManagerIsReport" xml:space="preserve">
+    <value>The line manager cannot be one of the employee's reports.</value>
+  </data>
+  <data name="PersonHasEmployee" xml:space="preserve">
+    <value>This person already has an employee file. Open the existing file instead of creating a second one.</value>
+  </data>
+  <data name="EmailHasAccount" xml:space="preserve">
+    <value>This email belongs to an existing account. Link the employee to that account instead of creating a new one.</value>
+  </data>
+  <data name="AccountNotAvailable" xml:space="preserve">
+    <value>Choose an active account.</value>
+  </data>
+  <data name="EmploymentTypeNotAvailable" xml:space="preserve">
+    <value>Choose an available employment type.</value>
+  </data>
+  <data name="ContractTypeNotAvailable" xml:space="preserve">
+    <value>Choose an available contract type.</value>
+  </data>
+  <data name="ContractEndRequired" xml:space="preserve">
+    <value>A fixed-term contract needs an end date.</value>
+  </data>
+  <data name="ContractEndNotAllowed" xml:space="preserve">
+    <value>An indefinite contract has no end date.</value>
+  </data>
+  <data name="ContractEndAfterStart" xml:space="preserve">
+    <value>The contract must end after the hire date.</value>
+  </data>
+  <data name="ProbationEndAfterHire" xml:space="preserve">
+    <value>The probation must end after the hire date.</value>
+  </data>
+  <data name="InvalidStartStatus" xml:space="preserve">
+    <value>The start status is Onboarding, Probation, or Active only.</value>
+  </data>
+  <data name="NoSuggestedRole" xml:space="preserve">
+    <value>This position has no suggested role.</value>
+  </data>
+  <data name="UserIdOrEmail" xml:space="preserve">
+    <value>Send the account or the email, not both.</value>
+  </data>
+  <data name="EmployeeCreated" xml:space="preserve">
+    <value>The employee file was created.</value>
+  </data>
+  <data name="EmployeeCreatedOverHeadcount" xml:space="preserve">
+    <value>The employee file was created. The position now has more holders than its approved headcount.</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>The draft was saved.</value>
+  </data>
+  <data name="DraftDeleted" xml:space="preserve">
+    <value>The draft was deleted.</value>
+  </data>
+  <data name="DraftsNotAllowed" xml:space="preserve">
+    <value>Saving drafts is switched off in the settings.</value>
+  </data>
 </root>

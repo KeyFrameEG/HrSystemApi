@@ -759,4 +759,82 @@
   <data name="EmployeeHasUser" xml:space="preserve">
     <value>ملف الموظف هذا مرتبط بمستخدم آخر.</value>
   </data>
+  <data name="Setting_Hiring.RequiredFields" xml:space="preserve">
+    <value>الحقول الإلزامية عند إنشاء موظف</value>
+  </data>
+  <data name="Setting_Hiring.AllowDrafts" xml:space="preserve">
+    <value>السماح بحفظ مسودة موظف</value>
+  </data>
+  <data name="Setting_Hiring.ProbationDays" xml:space="preserve">
+    <value>مدة التجربة الافتراضية بالأيام</value>
+  </data>
+  <data name="SettingOption_Phone" xml:space="preserve">
+    <value>الجوال</value>
+  </data>
+  <data name="SettingOption_LineManager" xml:space="preserve">
+    <value>المدير المباشر</value>
+  </data>
+  <data name="SettingOption_EmploymentType" xml:space="preserve">
+    <value>نوع التوظيف</value>
+  </data>
+  <data name="SettingOption_CostCenter" xml:space="preserve">
+    <value>مركز التكلفة</value>
+  </data>
+  <data name="SettingOption_FirstContract" xml:space="preserve">
+    <value>العقد الأولي</value>
+  </data>
+  <data name="ManagerIsReport" xml:space="preserve">
+    <value>لا يمكن أن يكون المدير المباشر أحد مرؤوسي الموظف.</value>
+  </data>
+  <data name="PersonHasEmployee" xml:space="preserve">
+    <value>لهذا الشخص ملف موظف بالفعل. افتح الملف الموجود بدل إنشاء ملف ثانٍ.</value>
+  </data>
+  <data name="EmailHasAccount" xml:space="preserve">
+    <value>هذا البريد لحساب موجود. اربط الموظف بهذا الحساب بدل إنشاء حساب جديد.</value>
+  </data>
+  <data name="AccountNotAvailable" xml:space="preserve">
+    <value>اختر حسابًا مفعّلًا.</value>
+  </data>
+  <data name="EmploymentTypeNotAvailable" xml:space="preserve">
+    <value>اختر نوع توظيف متاحًا.</value>
+  </data>
+  <data name="ContractTypeNotAvailable" xml:space="preserve">
+    <value>اختر نوع عقد متاحًا.</value>
+  </data>
+  <data name="ContractEndRequired" xml:space="preserve">
+    <value>العقد محدد المدة يحتاج تاريخ نهاية.</value>
+  </data>
+  <data name="ContractEndNotAllowed" xml:space="preserve">
+    <value>العقد غير محدد المدة ليس له تاريخ نهاية.</value>
+  </data>
+  <data name="ContractEndAfterStart" xml:space="preserve">
+    <value>يجب أن تكون نهاية العقد بعد تاريخ التعيين.</value>
+  </data>
+  <data name="ProbationEndAfterHire" xml:space="preserve">
+    <value>يجب أن تكون نهاية التجربة بعد تاريخ التعيين.</value>
+  </data>
+  <data name="InvalidStartStatus" xml:space="preserve">
+    <value>حالة بداية الخدمة: تهيئة أو تحت التجربة أو نشط فقط.</value>
+  </data>
+  <data name="NoSuggestedRole" xml:space="preserve">
+    <value>هذه الوظيفة ليس لها دور مقترح.</value>
+  </data>
+  <data name="UserIdOrEmail" xml:space="preserve">
+    <value>أرسل الحساب أو البريد، وليس الاثنين.</value>
+  </data>
+  <data name="EmployeeCreated" xml:space="preserve">
+    <value>تم إنشاء ملف الموظف.</value>
+  </data>
+  <data name="EmployeeCreatedOverHeadcount" xml:space="preserve">
+    <value>تم إنشاء ملف الموظف. أصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد.</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>تم حفظ المسودة.</value>
+  </data>
+  <data name="DraftDeleted" xml:space="preserve">
+    <value>تم حذف المسودة.</value>
+  </data>
+  <data name="DraftsNotAllowed" xml:space="preserve">
+    <value>حفظ المسودات غير مسموح في الإعدادات.</value>
+  </data>
 </root>
