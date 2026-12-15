@@ -28,7 +28,7 @@ namespace BLL.ViewModels.Organization
         /// <summary>Its active branches with their countries, sorted by name (the companies tabs list them).</summary>
         public List<CompanyBranchVM> Branches { get; set; } = [];
 
-        /// <summary>Its employees in service; zero until employees exist (Phase 3).</summary>
+        /// <summary>Its employees in service.</summary>
         public int EmployeeCount { get; set; }
     }
 
@@ -107,7 +107,7 @@ namespace BLL.ViewModels.Organization
         public int Locations { get; set; }
         public int ActiveLocations { get; set; }
 
-        /// <summary>Zero until employees exist (Phase 3).</summary>
+        /// <summary>Employees in service of the company.</summary>
         public int Employees { get; set; }
 
         public bool CanDeactivate { get; set; }
@@ -139,7 +139,11 @@ namespace BLL.ViewModels.Organization
         /// <summary>All its departments, inactive included (the sectors tab counts them all).</summary>
         public int DepartmentCount { get; set; }
 
-        /// <summary>Employees in its departments; zero until employees exist (Phase 3).</summary>
+        /// <summary>The sector manager ("مدير القطاع"), or null.</summary>
+        public int? HeadEmployeeId { get; set; }
+        public string? HeadName { get; set; }
+
+        /// <summary>Employees in service in its departments.</summary>
         public int EmployeeCount { get; set; }
     }
 
@@ -149,6 +153,9 @@ namespace BLL.ViewModels.Organization
         public string? NameAr { get; set; }
         public string? NameEn { get; set; }
         public string Code { get; set; } = string.Empty;
+
+        /// <summary>The sector manager: an employee in service of the company.</summary>
+        public int? HeadEmployeeId { get; set; }
     }
 
     public class EditSectorVM : AddSectorVM

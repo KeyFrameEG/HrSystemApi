@@ -1,6 +1,8 @@
+using BLL.Infrastructure.Employees;
 using BLL.Infrastructure.Files;
 using BLL.Infrastructure.Organization;
 using BLL.Infrastructure.Persistence;
+using BLL.Infrastructure.Settings;
 using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Organization;
@@ -22,6 +24,7 @@ namespace BLL.Business
     public class BLL_OrgService : IOrgService
     {
         private const string CompanyIdField = "companyId";
+        private const string HeadEmployeeIdField = "headEmployeeId";
 
         private readonly IUnitOfWork _uow;
         private readonly IOrgNames _names;
@@ -41,6 +44,7 @@ namespace BLL.Business
         public async Task<List<CompanyListItemVM>> GetCompaniesAsync(GetCompaniesVM model)
         {
             var arabic = OrgNames.IsArabicRequest();
+            var jobs = _uow.DbContext.EmployeeJobRecords.InForce(HrSettings.Today);
             var companies = await _uow.DbContext.Companies
                 .Where(c => model.IncludeInactive || c.IsActive)
                 .Select(c => new CompanyListItemVM
@@ -69,6 +73,7 @@ namespace BLL.Business
                         })
                         .OrderBy(b => b.Name)
                         .ToList(),
+                    EmployeeCount = jobs.Count(j => j.CompanyId == c.Id),
                 })
                 .OrderBy(c => c.Name)
                 .ToListAsync();
@@ -174,6 +179,7 @@ namespace BLL.Business
         public async Task<List<SectorVM>> GetSectorsAsync(GetSectorsVM model)
         {
             var arabic = OrgNames.IsArabicRequest();
+            var jobs = _uow.DbContext.EmployeeJobRecords.InForce(HrSettings.Today);
             return await _uow.DbContext.Sectors
                 .Where(s => model.IncludeInactive || s.IsActive)
                 .Where(s => model.CompanyId == null || s.CompanyId == model.CompanyId)
@@ -188,6 +194,9 @@ namespace BLL.Business
                     NameEn = s.NameEn,
                     IsActive = s.IsActive,
                     DepartmentCount = _uow.DbContext.Departments.Count(d => d.SectorId == s.Id),
+                    HeadEmployeeId = s.HeadEmployeeId,
+                    HeadName = s.HeadEmployee == null ? null : arabic ? s.HeadEmployee.NameAr : s.HeadEmployee.NameEn,
+                    EmployeeCount = jobs.Count(j => j.Department.SectorId == s.Id),
                 })
                 .OrderBy(s => s.CompanyName)
                 .ThenBy(s => s.Name)
@@ -285,11 +294,15 @@ namespace BLL.Business
                 throw CompanyFieldError("CompanyNotAvailable");
             if (!keepsCompany && sector.Id != 0 && await _uow.DbContext.Departments.AnyAsync(d => d.SectorId == sector.Id))
                 throw CompanyFieldError("SectorCompanyLocked");
+            var headChanged = model.HeadEmployeeId != null && (sector.Id == 0 || model.HeadEmployeeId != sector.HeadEmployeeId);
+            if (headChanged && !await _uow.DbContext.CanHeadAsync(model.HeadEmployeeId!.Value, model.CompanyId))
+                throw new InputValidationException(new Dictionary<string, string[]> { [HeadEmployeeIdField] = [_localizer["HeadNotAvailable"]] });
 
             sector.CompanyId = model.CompanyId;
             sector.NameAr = names.NameAr;
             sector.NameEn = names.NameEn;
             sector.Code = model.Code.Trim();
+            sector.HeadEmployeeId = model.HeadEmployeeId;
 
             if (await _uow.DbContext.Sectors.AnyAsync(s => s.Id != sector.Id && s.Code == sector.Code))
                 throw new ConflictException("SectorCodeExists");

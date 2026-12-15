@@ -10,6 +10,7 @@ using Helper;
 using Helper.Auth;
 using Helper.Exceptions;
 using Helper.Resources;
+using Helper.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
@@ -191,10 +192,31 @@ namespace BLL.Business
         }
 
         /// <summary>The employee table comes with P3-A1; until then no employee file exists to link.</summary>
+        /// <summary>
+        /// One file per account and one account per file (BR-01): a user already linked to another file, or a
+        /// file already linked to another user, is refused. Linking the same pair again changes nothing.
+        /// </summary>
         public async Task LinkEmployeeAsync(LinkEmployeeVM model)
         {
-            await FindChangeableUserAsync(model.UserId);
-            throw new NotFoundException();
+            var user = await FindChangeableUserAsync(model.UserId);
+            if (!await _uow.DbContext.Employees.AnyAsync(e => e.Id == model.EmployeeId))
+                throw new NotFoundException();
+            if (user.EmployeeId == model.EmployeeId)
+                return;
+            if (user.EmployeeId != null)
+                throw new ConflictException("UserHasEmployee");
+            if (await _uow.DbContext.Users.AnyAsync(u => u.EmployeeId == model.EmployeeId))
+                throw new ConflictException("EmployeeHasUser");
+
+            user.EmployeeId = model.EmployeeId;
+            try
+            {
+                EnsureSucceeded(await _users.UpdateAsync(user));
+            }
+            catch (DbUpdateException exception) when (exception.IsUniqueViolation())
+            {
+                throw new ConflictException("EmployeeHasUser");
+            }
         }
 
         private IQueryable<ApplicationUser> FilterUsers(GetUsersVM model)
@@ -204,8 +226,10 @@ namespace BLL.Business
 
             var search = model.Search?.Trim();
             if (!string.IsNullOrEmpty(search))
-                query = query.Where(u => u.UserName!.Contains(search) || u.Email!.Contains(search)
-                    || u.NameAr.Contains(search) || u.NameEn.Contains(search));
+            {
+                var searchName = SearchText.Normalize(search);
+                query = query.Where(u => u.UserName!.Contains(search) || u.Email!.Contains(search) || u.SearchName.Contains(searchName));
+            }
             if (!string.IsNullOrWhiteSpace(model.RoleId))
                 query = query.Where(u => context.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == model.RoleId));
             if (model.IsActive.HasValue)

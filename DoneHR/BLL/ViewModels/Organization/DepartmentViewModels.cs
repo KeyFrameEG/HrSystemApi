@@ -32,7 +32,11 @@ namespace BLL.ViewModels.Organization
         public string? CostCenterCode { get; set; }
         public string? CostCenterName { get; set; }
 
-        /// <summary>Zero until employees exist (Phase 3).</summary>
+        /// <summary>The department head ("الرئيس"), or null.</summary>
+        public int? HeadEmployeeId { get; set; }
+        public string? HeadName { get; set; }
+
+        /// <summary>Employees in service whose job record in force is in this department.</summary>
         public int EmployeeCount { get; set; }
 
         public bool IsActive { get; set; }
@@ -53,6 +57,10 @@ namespace BLL.ViewModels.Organization
         public string CompanyName { get; set; } = string.Empty;
         public string Code { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>The sector manager's name in the request language ("مدير القطاع"), or null.</summary>
+        public string? HeadName { get; set; }
+
         public bool IsActive { get; set; }
         public List<DepartmentNodeVM> Departments { get; set; } = [];
     }
@@ -66,6 +74,10 @@ namespace BLL.ViewModels.Organization
         public int? ParentId { get; set; }
         public int Level { get; set; }
         public int ChildCount { get; set; }
+
+        /// <summary>The department head's name in the request language ("رئيس الإدارة"), or null.</summary>
+        public string? HeadName { get; set; }
+
         public int EmployeeCount { get; set; }
 
         /// <summary>Open places of the department's active positions (approved minus current, each never below zero).</summary>
@@ -82,6 +94,9 @@ namespace BLL.ViewModels.Organization
         public int SectorId { get; set; }
         public int? ParentId { get; set; }
         public int? CostCenterId { get; set; }
+
+        /// <summary>The department head: an employee in service of the sector's company.</summary>
+        public int? HeadEmployeeId { get; set; }
     }
 
     public class EditDepartmentVM : AddDepartmentVM
@@ -103,7 +118,7 @@ namespace BLL.ViewModels.Organization
 
     public class DepartmentImpactVM
     {
-        /// <summary>Zero until employees exist (Phase 3).</summary>
+        /// <summary>Employees in service in the department.</summary>
         public int Employees { get; set; }
 
         /// <summary>Active positions of the department.</summary>
@@ -120,7 +135,7 @@ namespace BLL.ViewModels.Organization
         public int Departments { get; set; }
         public int ActiveDepartments { get; set; }
 
-        /// <summary>Zero until employees exist (Phase 3).</summary>
+        /// <summary>Employees in service in its departments.</summary>
         public int Employees { get; set; }
 
         public bool CanDeactivate { get; set; }

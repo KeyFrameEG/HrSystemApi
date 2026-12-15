@@ -1,3 +1,5 @@
+using DAL.Config.Employees;
+using DAL.Entities.Employees;
 using DAL.Entities.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -19,9 +21,11 @@ namespace DAL.Config.Identity
             builder.Property(u => u.NameAr).HasMaxLength(200).IsRequired();
             builder.Property(u => u.NameEn).HasMaxLength(200).IsRequired();
             builder.Property(u => u.PreferredLanguage).HasMaxLength(5).IsRequired();
+            builder.Property(u => u.SearchName).HasMaxLength(EmployeeLengths.SearchName).IsRequired();
 
             // BR-01: one employee file per user.
             builder.HasIndex(u => u.EmployeeId).IsUnique().HasFilter("[EmployeeId] IS NOT NULL");
+            builder.HasOne<Employee>().WithMany().HasForeignKey(u => u.EmployeeId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 

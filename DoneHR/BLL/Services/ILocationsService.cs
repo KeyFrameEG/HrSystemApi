@@ -9,5 +9,6 @@ namespace BLL.Services
         Task<int> AddLocationAsync(AddLocationVM model);
         Task EditLocationAsync(EditLocationVM model);
         Task SetLocationActiveAsync(SetLocationActiveVM model);
+        Task<LocationImpactVM> GetLocationImpactAsync(GetLocationVM model);
     }
 }

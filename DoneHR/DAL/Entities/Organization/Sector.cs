@@ -1,3 +1,5 @@
+using DAL.Entities.Employees;
+
 namespace DAL.Entities.Organization
 {
     /// <summary>
@@ -13,8 +15,9 @@ namespace DAL.Entities.Organization
         public string? NameEn { get; set; }
         public string Code { get; set; } = string.Empty;
 
-        /// <summary>The sector manager; becomes a reference to the employee once employees exist (P3-A1).</summary>
+        /// <summary>The sector manager: an employee in service of the sector's company.</summary>
         public int? HeadEmployeeId { get; set; }
+        public Employee? HeadEmployee { get; set; }
 
         public bool IsActive { get; set; } = true;
     }

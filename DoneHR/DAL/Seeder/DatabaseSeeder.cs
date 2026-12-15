@@ -1,6 +1,7 @@
 using DAL.Entities.Identity;
 using DAL.Entities.Organization;
 using Helper.Auth;
+using Helper.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -47,7 +48,21 @@ namespace DAL.Seeder
             await new SettingSeeder(_context, _logger).SeedAsync();
             await SeedFirstCompanyAsync();
             await SeedFirstAdminAsync(systemRoles.Single(r => r.Role.SystemKey == SystemRoleKeys.SystemAdmin).Role);
+            await FillMissingSearchNamesAsync();
             await transaction.CommitAsync();
+        }
+
+        /// <summary>Users made before the search column existed get it once; every later save fills it (Context).</summary>
+        private async Task FillMissingSearchNamesAsync()
+        {
+            var users = await _context.Users.AsTracking().Where(u => u.SearchName == string.Empty).ToListAsync();
+            foreach (var user in users)
+                user.SearchName = SearchText.ForNames(user.NameAr, user.NameEn);
+            if (users.Count > 0)
+            {
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("Filled the search names of {Count} users.", users.Count);
+            }
         }
 
         private sealed record SeededRole(ApplicationRole Role, bool Created);

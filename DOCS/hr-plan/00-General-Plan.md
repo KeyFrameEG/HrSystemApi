@@ -442,6 +442,7 @@ The layer names and folders are the same as Done, so a pattern can be copied fro
 | PDF and Excel | PDF: like the Reqaba project, the backend builds the filled HTML and the frontend turns it into a PDF in the browser; no PDF library on the server (decision 2026-12-06, P3-A9). Excel reading for import: ClosedXML. Report export to Excel is built by the frontend, as in Technical Support |
 | Feature for AI | Smart inquiries call an external provider only when enabled, with masked fields (SEC-06) |
 | Database updates | The API applies pending migrations and then runs the seeder on every start, before it serves requests (`DatabaseStartup`, pattern of Done's `ApplyPendingMigrations`, P1-A3). A failure stops the start. Nobody sends a database copy: a fresh checkout creates or updates its own database |
+| Automated tests | `DoneHR/Tests` (xUnit, from P3-A1) runs rules that have no endpoint of their own yet (the scope matrix, field groups, employee codes, the employee's country, job record rules) on a new SQL Server database built by the real migrations and dropped at the end. The server comes from the environment variable `DONEHR_TEST_SQL` (a connection string without a database), never from a file: `dotnet test DoneHR/Tests/Tests.csproj` |
 | Local setup (exception) | Like Done, by the user's decision of 2026-12-06, so a fresh checkout runs with no setup: the local connection string (`Server=.`, Windows login, `DoneHR_Dev`, no password) and the JWT signing key are in `appsettings.json`, and the first admin (`admin`) is fixed in `DatabaseSeeder`, all committed. A customer installation sets its own `ConnectionStrings__HrDb` and `Jwt__SigningKey` through its configuration and changes the admin password after the first login. Passwords of servers, encryption keys, and SMTP settings stay out of committed files |
 | Mapping (AutoMapper 14.0.0) | The last free version; it has known deep-recursion advisories (GHSA-rvv3-g6hj-g44x, GHSA-gpwp-5797-mjff, GHSA-6vhm-j9h7-f9gh) fixed only in the licensed versions, so the build shows `NU1903` warnings for it. Rules that keep it safe: never map from a dictionary, `ExpandoObject`, or `object`/interface-typed members; never use a positional record or a constructor-only type as a map destination; a type that points to itself (parent and children) gets `MaxDepth`, or is mapped by hand |
 
@@ -593,7 +594,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P2-A2 | Departments and cost centers (per company) | P2-A1 | Mustafa | Done |
 | P2-A3 | Positions and grades | P2-A2 | Mustafa | Done |
 | P2-A4 | Locations (branches with company and country) | P2-A1 | Mustafa | Done |
-| P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | Mustafa | In Progress |
+| P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | Mustafa | Done |
 | P3-A2 | Create employee (ش03) | P3-A1 | - | Not Started |
 | P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | - | Not Started |
 | P3-A4 | Employee file tabs (ش04) | P3-A2 | - | Not Started |

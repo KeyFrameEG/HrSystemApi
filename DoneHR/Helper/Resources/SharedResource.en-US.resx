@@ -705,4 +705,58 @@
   <data name="ImpactStepLocations" xml:space="preserve">
     <value>Deactivate its active branches ({0}).</value>
   </data>
+  <data name="JobDepartmentOtherCompany" xml:space="preserve">
+    <value>Choose a department of the chosen company.</value>
+  </data>
+  <data name="LocationNotAvailable" xml:space="preserve">
+    <value>Choose an active branch.</value>
+  </data>
+  <data name="JobLocationOtherCompany" xml:space="preserve">
+    <value>Choose a branch of the chosen company.</value>
+  </data>
+  <data name="PositionNotAvailable" xml:space="preserve">
+    <value>Choose an active position.</value>
+  </data>
+  <data name="JobPositionOtherDepartment" xml:space="preserve">
+    <value>Choose a position of the chosen department.</value>
+  </data>
+  <data name="JobCostCenterOtherCompany" xml:space="preserve">
+    <value>Choose a cost center of the chosen company.</value>
+  </data>
+  <data name="ManagerNotAvailable" xml:space="preserve">
+    <value>Choose a line manager in service, other than the employee.</value>
+  </data>
+  <data name="PositionOverHeadcount" xml:space="preserve">
+    <value>This position would have more holders than its approved headcount.</value>
+  </data>
+  <data name="PositionEditedOverHeadcount" xml:space="preserve">
+    <value>Position updated. It now has more holders than its approved headcount.</value>
+  </data>
+  <data name="PositionHasHolders" xml:space="preserve">
+    <value>Employees hold this position. Move them to another position first.</value>
+  </data>
+  <data name="PositionHoldersStayInCompany" xml:space="preserve">
+    <value>Employees hold this position, so it stays in its company.</value>
+  </data>
+  <data name="HeadNotAvailable" xml:space="preserve">
+    <value>Choose an employee in service of this company.</value>
+  </data>
+  <data name="LocationInUse" xml:space="preserve">
+    <value>This branch has employees. Transfer them first.</value>
+  </data>
+  <data name="ImpactStepCompanyEmployees" xml:space="preserve">
+    <value>Transfer its employees ({0}) to another company or end their service.</value>
+  </data>
+  <data name="ImpactStepSectorEmployees" xml:space="preserve">
+    <value>Move its employees ({0}) to another sector with a job change.</value>
+  </data>
+  <data name="ImpactStepLocationEmployees" xml:space="preserve">
+    <value>Transfer its employees ({0}) to another branch.</value>
+  </data>
+  <data name="UserHasEmployee" xml:space="preserve">
+    <value>This user is already linked to another employee file.</value>
+  </data>
+  <data name="EmployeeHasUser" xml:space="preserve">
+    <value>This employee file is already linked to another user.</value>
+  </data>
 </root>

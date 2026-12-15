@@ -705,4 +705,58 @@
   <data name="ImpactStepLocations" xml:space="preserve">
     <value>أوقف فروعها النشطة ({0}).</value>
   </data>
+  <data name="JobDepartmentOtherCompany" xml:space="preserve">
+    <value>اختر إدارة من الشركة المختارة.</value>
+  </data>
+  <data name="LocationNotAvailable" xml:space="preserve">
+    <value>اختر فرعًا نشطًا.</value>
+  </data>
+  <data name="JobLocationOtherCompany" xml:space="preserve">
+    <value>اختر فرعًا من الشركة المختارة.</value>
+  </data>
+  <data name="PositionNotAvailable" xml:space="preserve">
+    <value>اختر وظيفة نشطة.</value>
+  </data>
+  <data name="JobPositionOtherDepartment" xml:space="preserve">
+    <value>اختر وظيفة من الإدارة المختارة.</value>
+  </data>
+  <data name="JobCostCenterOtherCompany" xml:space="preserve">
+    <value>اختر مركز تكلفة من الشركة المختارة.</value>
+  </data>
+  <data name="ManagerNotAvailable" xml:space="preserve">
+    <value>اختر مديرًا مباشرًا في الخدمة غير الموظف نفسه.</value>
+  </data>
+  <data name="PositionOverHeadcount" xml:space="preserve">
+    <value>سيصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد لها.</value>
+  </data>
+  <data name="PositionEditedOverHeadcount" xml:space="preserve">
+    <value>تم تعديل الوظيفة. أصبح عدد شاغليها أكبر من العدد المعتمد.</value>
+  </data>
+  <data name="PositionHasHolders" xml:space="preserve">
+    <value>يشغل موظفون هذه الوظيفة. انقلهم إلى وظيفة أخرى أولًا.</value>
+  </data>
+  <data name="PositionHoldersStayInCompany" xml:space="preserve">
+    <value>يشغل موظفون هذه الوظيفة، فتبقى في شركتها.</value>
+  </data>
+  <data name="HeadNotAvailable" xml:space="preserve">
+    <value>اختر موظفًا في الخدمة تابعًا لهذه الشركة.</value>
+  </data>
+  <data name="LocationInUse" xml:space="preserve">
+    <value>هذا الفرع فيه موظفون. انقلهم أولًا.</value>
+  </data>
+  <data name="ImpactStepCompanyEmployees" xml:space="preserve">
+    <value>انقل موظفيها ({0}) إلى شركة أخرى أو أنهِ خدمتهم.</value>
+  </data>
+  <data name="ImpactStepSectorEmployees" xml:space="preserve">
+    <value>انقل موظفيه ({0}) إلى قطاع آخر بتغيير وظيفي.</value>
+  </data>
+  <data name="ImpactStepLocationEmployees" xml:space="preserve">
+    <value>انقل موظفيه ({0}) إلى فرع آخر.</value>
+  </data>
+  <data name="UserHasEmployee" xml:space="preserve">
+    <value>هذا المستخدم مرتبط بملف موظف آخر.</value>
+  </data>
+  <data name="EmployeeHasUser" xml:space="preserve">
+    <value>ملف الموظف هذا مرتبط بمستخدم آخر.</value>
+  </data>
 </root>

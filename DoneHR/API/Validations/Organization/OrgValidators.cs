@@ -232,6 +232,14 @@ namespace API.Validations.Organization
         }
     }
 
+    public class GetLocationVMValidator : AbstractValidator<GetLocationVM>
+    {
+        public GetLocationVMValidator(IStringLocalizer<SharedResource> localizer)
+        {
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
+        }
+    }
+
     public class SetLocationActiveVMValidator : AbstractValidator<SetLocationActiveVM>
     {
         public SetLocationActiveVMValidator(IStringLocalizer<SharedResource> localizer)
@@ -270,6 +278,7 @@ namespace API.Validations.Organization
             validator.RuleFor(x => x.NameAr).OrgName(localizer);
             validator.RuleFor(x => x.NameEn).OrgName(localizer);
             validator.RuleFor(x => x.Code).OrgCode(localizer);
+            validator.RuleFor(x => x.HeadEmployeeId).GreaterThan(0).When(x => x.HeadEmployeeId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
         }
 
         /// <summary>The service checks that the sector, parent, and cost center exist, are active, and are of one company.</summary>
@@ -282,6 +291,7 @@ namespace API.Validations.Organization
             validator.RuleFor(x => x.SectorId).GreaterThan(0).WithMessage(_ => localizer["FieldRequired"]);
             validator.RuleFor(x => x.ParentId).GreaterThan(0).When(x => x.ParentId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
             validator.RuleFor(x => x.CostCenterId).GreaterThan(0).When(x => x.CostCenterId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
+            validator.RuleFor(x => x.HeadEmployeeId).GreaterThan(0).When(x => x.HeadEmployeeId != null).WithMessage(_ => localizer["InvalidFieldValue"]);
         }
 
         /// <summary>The service checks that the department and grade exist and are active, and that the role exists.</summary>

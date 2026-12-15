@@ -21,5 +21,7 @@ namespace API.Services
         public int? SessionId => int.TryParse(Principal?.FindFirstValue(HrClaimTypes.SessionId), out var id) ? id : null;
 
         public bool IsSystemAdmin => Principal?.IsSystemAdmin() == true;
+
+        public bool HasAnyPermission(params string[] permissions) => Principal?.HasAnyPermission(permissions) == true;
     }
 }

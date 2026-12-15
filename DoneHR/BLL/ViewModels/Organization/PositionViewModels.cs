@@ -33,7 +33,7 @@ namespace BLL.ViewModels.Organization
         public string? SuggestedRoleName { get; set; }
         public int ApprovedHeadcount { get; set; }
 
-        /// <summary>Employees holding the position; zero until employees exist (Phase 3).</summary>
+        /// <summary>Employees in service whose job record in force holds the position.</summary>
         public int CurrentHeadcount { get; set; }
 
         /// <summary>Approved minus current, never below zero; current above approved is an overflow.</summary>
