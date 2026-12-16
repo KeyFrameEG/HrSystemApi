@@ -109,33 +109,17 @@ namespace BLL.Business
         private async Task<EmployeeFileVM> FileAsync(int id, FileViewer viewer)
         {
             var context = _uow.DbContext;
-            var file = await context.EmployeeJobRecords.Current(context, HrSettings.Today).Where(j => j.EmployeeId == id)
-                .Select(j => new EmployeeFileVM
-                {
-                    Id = j.EmployeeId,
-                    Code = j.Employee.Code,
-                    NameAr = j.Employee.NameAr,
-                    NameEn = j.Employee.NameEn,
-                    ServiceStatus = j.Employee.ServiceStatus.ToString(),
-                    PhotoFileName = j.Employee.Photo != null ? j.Employee.Photo.StoredName : null,
-                    Job = new EmployeeJobCardVM
-                    {
-                        Company = new NamedRefVM { Id = j.CompanyId, Code = j.Company.Code, NameAr = j.Company.NameAr, NameEn = j.Company.NameEn },
-                        Sector = new NamedRefVM { Id = j.Department.SectorId, Code = j.Department.Sector.Code, NameAr = j.Department.Sector.NameAr, NameEn = j.Department.Sector.NameEn },
-                        Department = new NamedRefVM { Id = j.DepartmentId, Code = j.Department.Code, NameAr = j.Department.NameAr, NameEn = j.Department.NameEn },
-                        Position = new NamedRefVM { Id = j.PositionId, NameAr = j.Position.NameAr, NameEn = j.Position.NameEn },
-                        Grade = new NamedRefVM { Id = j.GradeId, Code = j.Grade.Code, NameAr = j.Grade.NameAr, NameEn = j.Grade.NameEn },
-                        EmploymentType = j.EmploymentType == null ? null : new NamedRefVM { Id = j.EmploymentType.Id, NameAr = j.EmploymentType.NameAr, NameEn = j.EmploymentType.NameEn },
-                        Manager = j.Manager == null ? null : new NamedRefVM { Id = j.Manager.Id, Code = j.Manager.Code, NameAr = j.Manager.NameAr, NameEn = j.Manager.NameEn },
-                        CostCenter = j.CostCenter == null ? null : new NamedRefVM { Id = j.CostCenter.Id, Code = j.CostCenter.Code, NameAr = j.CostCenter.NameAr, NameEn = j.CostCenter.NameEn },
-                        Location = new BranchRefVM { Id = j.LocationId, NameAr = j.Location.NameAr, NameEn = j.Location.NameEn, City = j.Location.City, Country = j.Location.Country },
-                        HireDate = j.Employee.HireDate,
-                        ProbationEndDate = j.Employee.ProbationEndDate,
-                        EffectiveFrom = j.EffectiveFrom,
-                        NoManagerReason = j.ManagerEmployeeId == null ? j.Reason : null,
-                    },
-                })
-                .SingleAsync();
+            var record = context.EmployeeJobRecords.Current(context, HrSettings.Today).Where(j => j.EmployeeId == id);
+            var file = await record.Select(j => new EmployeeFileVM
+            {
+                Id = j.EmployeeId,
+                Code = j.Employee.Code,
+                NameAr = j.Employee.NameAr,
+                NameEn = j.Employee.NameEn,
+                ServiceStatus = j.Employee.ServiceStatus.ToString(),
+                PhotoFileName = j.Employee.Photo != null ? j.Employee.Photo.StoredName : null,
+            }).SingleAsync();
+            file.Job = await record.Select(JobCards.Card).SingleAsync();
 
             file.RequiredActions = await RequiredActionsAsync(id, file, viewer);
             file.Sections = [.. FileSections.All.Where(viewer.CanRead).Select(s => new FileSectionVM { Key = s, CanEdit = viewer.CanEdit(s) })];

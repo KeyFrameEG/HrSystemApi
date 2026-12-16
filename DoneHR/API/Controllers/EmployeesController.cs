@@ -14,7 +14,8 @@ namespace API.Controllers
     /// Employee files. The directory needs HrEmployee.List, HrEmployee.ViewAll, or people under the user by
     /// relationship; the org chart a signed-in user; the picker the permission of its purpose. The file opens
     /// within the scope, each section for who may read it; HrEmployee.Edit edits a section. Creating an
-    /// employee (screen ش03) and its drafts need HrEmployee.Add; deleting a draft needs HrEmployee.Delete.
+    /// employee (screen ش03) and its drafts need HrEmployee.Add; deleting a draft needs HrEmployee.Delete. The job
+    /// history opens within the scope.
     /// </summary>
     [ApiController]
     [Phase(3)]
@@ -26,6 +27,7 @@ namespace API.Controllers
         private readonly IDirectoryService _directory;
         private readonly IEmployeeFileService _file;
         private readonly IEmployeeSectionsService _sections;
+        private readonly IJobHistoryService _history;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
         public EmployeesController(
@@ -34,6 +36,7 @@ namespace API.Controllers
             IDirectoryService directory,
             IEmployeeFileService file,
             IEmployeeSectionsService sections,
+            IJobHistoryService history,
             IStringLocalizer<SharedResource> localizer)
         {
             _hiring = hiring;
@@ -41,6 +44,7 @@ namespace API.Controllers
             _directory = directory;
             _file = file;
             _sections = sections;
+            _history = history;
             _localizer = localizer;
         }
 
@@ -74,6 +78,11 @@ namespace API.Controllers
         [Authorize]
         public async Task<RequestResponse<MyDataExportVM>> ExportMyData() =>
             Succeeded(await _file.ExportMyDataAsync(), "RequestSucceeded");
+
+        [HttpPost]
+        [Authorize]
+        public async Task<RequestResponse<List<JobHistoryItemVM>>> GetHistory(GetHistoryVM model) =>
+            Succeeded(await _history.GetHistoryAsync(model), "RequestSucceeded");
 
         [HttpPost]
         [Authorize]

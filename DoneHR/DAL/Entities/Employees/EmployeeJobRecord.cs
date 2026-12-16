@@ -35,6 +35,11 @@ namespace DAL.Entities.Employees
         public DateOnly EffectiveFrom { get; set; }
         public DateOnly? EffectiveTo { get; set; }
         public JobChangeType ChangeType { get; set; }
+
+        /// <summary>Why the change was made (the hire has none).</summary>
         public string? Reason { get; set; }
+
+        /// <summary>Why the employee has no line manager: the top of the structure.</summary>
+        public string? NoManagerReason { get; set; }
     }
 }

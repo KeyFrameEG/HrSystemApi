@@ -878,7 +878,7 @@ The branch object (`LocationVM`): `id`, `name` (request language), `nameAr`, `na
 
 ## Employees
 
-Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in four steps (the person, the job data, the first contract, the review). P3-A3 adds the directory (ش02), the org chart (ش12), and the typed employee picker. P3-A4 adds the employee file (ش04): the header and overview, its sections by permission, the edit of each section by HR, the photo, and the employee's own data export. Phase 3: when the installation switches off `Features.Employees`, every `Employees` endpoint answers 404.
+Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in four steps (the person, the job data, the first contract, the review). P3-A3 adds the directory (ش02), the org chart (ش12), and the typed employee picker. P3-A4 adds the employee file (ش04): the header and overview, its sections by permission, the edit of each section by HR, the photo, and the employee's own data export. P3-A5 adds the job history (`GetHistory`); the job changes themselves are under Job changes. Phase 3: when the installation switches off `Features.Employees`, every `Employees` endpoint answers 404.
 
 **One file per person:** an account has at most one file. Before step 2, call `CheckPerson` with the chosen account or the typed work email: when it returns `employee`, show "لهذا الشخص ملف موظف بالفعل" with a link to that file instead of continuing (scenario 1); when it returns only `account` for a typed email, offer to link that account. `CreateEmployee` refuses the same cases with a 409 whose `data` says what exists.
 
@@ -1161,6 +1161,88 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
 - Request: -
 - Response data: `exportedAt` (UTC), `file` (as `GetEmployeeById`), `personal`, `identityDocuments`, `contact`, `dependents`, `education`, `bank` (as `GetSection`, with the identity numbers and the IBAN whole). The frontend saves it as a JSON file
 - Errors: 401; 404
+- Status: Ready on `feature/hr-p3`
+
+### GetHistory
+- Verb / Route: `POST api/Employees/GetHistory` (the "وظيفة وتاريخ" tab of ش04)
+- Permission: a signed-in user who sees the employee (the employee, their managers by relationship, HR by scope); outside the scope 404. Pay is not in it (pay changes come with P10-A2)
+- Request: `employeeId` (required), `types` (optional array of `Hire`, `Transfer`, `Promotion`, `PayChange`, `Rehire`, `Suspend`, `Resume`; empty for all), `from`, `to` (optional effective dates, both included)
+- Response data: the steps newest first: `id` (the record, or for a waiting change the change id to pass to `JobChanges/Cancel`), `status` (`Applied` or `Scheduled`: show "مجدول"), `type`, `effectiveFrom`, `effectiveTo` (`null` while in force; a later change closes it the day before), `reason`, `overrideReason` (why a backdated or same-day change was confirmed), `byNameAr`, `byNameEn` (who saved it; `null` for the system), `at` (when it was saved, UTC), `changes` (what changed from the step before; the hire lists the first job): `field` (`Company`, `Location`, `Department`, `Position`, `Grade`, `Manager`, `CostCenter`, `EmploymentType`: `before` and `after` as `id`, `code`, `nameAr`, `nameEn`, `null` when empty; `NoManagerReason`, `ServiceStatus`: `beforeText` and `afterText`). A step is never changed or removed: a correction is a new step
+- Errors: 400 `errors.types[0]` "The value of this field is not valid." (an unknown type), `errors.to` (before `from`); 401; 404
+- Status: Ready on `feature/hr-p3`
+
+```json
+[ { "id": 31, "status": "Scheduled", "type": "Transfer", "effectiveFrom": "2027-01-01", "effectiveTo": null, "reason": "احتياج فريق الواجهات",
+    "overrideReason": null, "byNameAr": "سارة كمال", "byNameEn": "Sara Kamal", "at": "2026-12-16T10:20:00Z",
+    "changes": [ { "field": "Location", "before": { "id": 1, "code": null, "nameAr": "فرع القاهرة", "nameEn": "Cairo" },
+                   "after": { "id": 3, "code": null, "nameAr": "فرع الرياض", "nameEn": "Riyadh" }, "beforeText": null, "afterText": null } ] },
+  { "id": 12, "status": "Applied", "type": "Hire", "effectiveFrom": "2024-07-01", "effectiveTo": null, "reason": null, "overrideReason": null,
+    "byNameAr": "مدير النظام", "byNameEn": "System Admin", "at": "2024-06-20T08:00:00Z", "changes": [] } ]
+```
+
+## Job changes
+
+Screen ش05 "نقل وترقية وتعديل أجر": transfer, promotion, rehire, and suspend or resume, each a new step of the job history with an effective date (P3-A5). Pay change is added in P10-A2. The user picks the employee (`Employees/GetEmployeePicker` with purpose `JobChange`, or `Rehire` for a rehire), the type, the date, and the reason, sees the before and after (`Preview`), then saves (`Save`). Phase 3: when the installation switches off `Features.Employees`, these endpoints answer 404.
+
+**Dates:** a change dated today or before is added to the history at once. A later one is saved as scheduled: the file keeps today's data, the history shows it as "مجدول", and the daily job (`Employees.ApplyScheduledJobChanges`, every day at 00:05 UTC) applies it on its date; it can be cancelled until then. A change never takes effect before the employee's latest step (409, never overridden). A backdated change, or a second change on the same day as another step or a scheduled change, is saved only when the user confirms it with `overrideReason`: `Preview` says so in `needsConfirmation`, and `Save` without it answers 409.
+
+**Approval:** saving needs `HrEmployee.JobChange`. Sending a job change for approval (`SubmitForApproval`) comes with the workflow engine (P4-A1), together with the choice of what happens to the requests waiting at the old line manager (they stay or move); requests exist from P4.
+
+**Fields by type** (an empty field keeps the current value; a field the type does not change is refused):
+
+| `type` | Fields it may change | Status |
+|---|---|---|
+| `Transfer` | `companyId`, `locationId`, `departmentId`, `positionId`, `gradeId`, `costCenterId`, `employmentTypeId`, `managerEmployeeId` or `noManagerReason` | Employee in service; status kept |
+| `Promotion` | `positionId` (of the same department), `gradeId` | Employee in service; status kept |
+| `Rehire` | as `Transfer`, plus `startStatus` (required: `Onboarding`, `Probation`, `Active`) and `probationEndDate` | Only `Resigned` or `Terminated`; a new service period: the hire date becomes the effective date, the probation ends on `probationEndDate` or after the branch country's `Hiring.ProbationDays` (not for `Active`), and a deactivated account opens again. The previous service stays in the history |
+| `Suspend` | - | Employee in service and not suspended; becomes `Suspended` (not a termination) |
+| `Resume` | - | Only `Suspended`; returns to the status before the suspension |
+
+A new position brings its grade, and a new department its cost center, unless they are sent. Every choice follows the rules of `CreateEmployee` (an active company and its department, branch, position of the department, grade, cost center; a line manager in service who is not the employee or one of their reports; an employment type of the new branch's country) and `Org.HeadcountOverflow` (a position over its approved headcount warns, or is refused with `Block`).
+
+### Preview
+- Verb / Route: `POST api/JobChanges/Preview`
+- Permission: `HrEmployee.JobChange`, on an employee in the user's scope (else 404)
+- Request: `employeeId`, `type` (`Transfer`, `Promotion`, `Rehire`, `Suspend`, `Resume`), `effectiveDate`, `reason` (required, up to 500), the fields of the type (see the table), `overrideReason` (ignored here)
+- Response data: `employee` (`id`, `code`, `nameAr`, `nameEn`), `type`, `effectiveDate`, `scheduled` (bool: the date is after today: show "تاريخ مستقبلي: سيظهر «مجدول»" and the button "حفظ وجدولة"), `before` and `after` (job cards as `job` of `GetEmployeeById`: the "مقارنة قبل وبعد" table; for a rehire `after.hireDate` and `after.probationEndDate` are the new period's), `serviceStatusBefore`, `serviceStatusAfter`, `changes` (the fields that change, as in `GetHistory`: mark them in the table), `countryChange` (`from`, `to`, or `null`: the branch moves to another country, whose rules apply from the effective date), `overHeadcount` (bool: show the warning), `needsConfirmation` (`SameDay`, `Backdated`: ask for `overrideReason` before saving), `scheduledChanges` (the employee's changes waiting for their date: `id`, `type`, `effectiveDate`)
+- Errors: as `Save`
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "employee": { "id": 12, "code": "EMP-0012", "nameAr": "أحمد سامي", "nameEn": "Ahmed Samy" }, "type": "Transfer", "effectiveDate": "2027-01-01",
+  "scheduled": true, "before": { "...": "job card" }, "after": { "...": "job card" }, "serviceStatusBefore": "Active", "serviceStatusAfter": "Active",
+  "changes": [ { "field": "Location", "before": { "id": 1, "code": null, "nameAr": "فرع القاهرة", "nameEn": "Cairo" },
+                 "after": { "id": 3, "code": null, "nameAr": "فرع الرياض", "nameEn": "Riyadh" }, "beforeText": null, "afterText": null } ],
+  "countryChange": { "from": "EG", "to": "SA" }, "overHeadcount": false, "needsConfirmation": [], "scheduledChanges": [] }
+```
+
+### Save
+- Verb / Route: `POST api/JobChanges/Save` ("حفظ التغيير" / "حفظ وجدولة")
+- Permission: `HrEmployee.JobChange`, on an employee in the user's scope (else 404)
+- Request: as `Preview`, with `overrideReason` (up to 500) when `needsConfirmation` is not empty
+- Response data: `id` (the change, also in `outId`), `status` (`Applied` or `Scheduled`), `effectiveDate`, `overHeadcount` (bool: show the headcount warning); `message` "The change was saved to the job history." / "تم حفظ التغيير في السجل الوظيفي.", or for a later date "The change was scheduled. It shows as scheduled and takes effect on its date." / "تمت جدولة التغيير. يظهر في السجل «مجدول» ويسري في تاريخه."
+- Errors: 400 `errors.<field>`: "This field is required." (`reason`, `effectiveDate`, a rehire's `startStatus`); "This field is not changed by this type of change." / "هذا الحقل لا يتغير بهذا النوع من التغيير."; `errors.type` "This change does not change any job data." / "هذا التغيير لا يغيّر أي بيانات وظيفية." (a transfer or promotion with nothing new); "The start status is Onboarding, Probation, or Active only."; "The probation must end after the hire date."; the choice messages of `CreateEmployee` (such as "Choose a position of the chosen department." on `positionId`, "The line manager cannot be one of the employee's reports." on `managerEmployeeId`, "Choose an available employment type."); "The value of this field is not valid." (an unknown type, an id of `0`, a manager with a `noManagerReason`). 401; 403; 404. 409: "The change cannot take effect before the employee's latest change. The job history is only added to." / "لا يمكن أن يسري التغيير قبل آخر تغيير للموظف، فالسجل الوظيفي لا يُعدَّل بأثر سابق." (`data.latestDate`); "Another change of this employee takes effect on the same day. Confirm it with a reason to save it." / "يوجد تغيير آخر للموظف يسري في نفس اليوم. أكّده بذكر السبب لحفظه." or "The change takes effect in the past. Confirm it with a reason to save it." / "التغيير يسري بأثر رجعي. أكّده بذكر السبب لحفظه." (`data.needsConfirmation`); "The employee is not in service." / "الموظف ليس في الخدمة."; "Only an employee whose service ended can be rehired." / "إعادة التعيين متاحة فقط لموظف انتهت خدمته."; "Only a suspended employee can be resumed." / "الاستئناف متاح فقط لموظف موقوف."; "The employee is already suspended." / "الموظف موقوف بالفعل."; "This position would have more holders than its approved headcount." (`Block`)
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "employeeId": 12, "type": "Transfer", "effectiveDate": "2027-01-01", "reason": "احتياج فريق الواجهات",
+  "departmentId": 3, "positionId": 7, "managerEmployeeId": 3 }
+```
+
+### GetScheduled
+- Verb / Route: `GET api/JobChanges/GetScheduled?employeeId=`
+- Permission: `HrEmployee.JobChange`
+- Request: `employeeId` (optional: one employee; empty for every employee in the user's scope)
+- Response data: by effective date: `id`, `employee` (`id`, `code`, `nameAr`, `nameEn`), `type`, `effectiveDate`, `reason`, `status` (`Scheduled`, or `Failed` when the daily job could not apply it on its date), `failure` (the reason, in the request language, for `Failed`: "The change's job data is no longer available (a closed department or position, or a manager who left). Cancel it and save it again." / "بيانات التغيير الوظيفية لم تعد متاحة (إدارة أو وظيفة مغلقة، أو مدير غادر). ألغِه واحفظه من جديد.", or the 409 message that stopped it, such as the headcount), `createdByNameAr`, `createdByNameEn`, `createdAt`, `changes` (against the job of today, as in `GetHistory`)
+- Errors: 400 `errors.employeeId` for `0`; 401; 403
+- Status: Ready on `feature/hr-p3`
+
+### Cancel
+- Verb / Route: `POST api/JobChanges/Cancel`
+- Permission: `HrEmployee.JobChange`, on an employee in the user's scope (else 404)
+- Request: `id` (a scheduled or failed change)
+- Response: `message` "The scheduled change was cancelled." / "تم إلغاء التغيير المجدول."; `outId` = the change id
+- Errors: 400 `errors.id` for `0`; 401; 403; 404; 409 "Only a scheduled change can be cancelled." / "يمكن إلغاء التغيير المجدول فقط." (already applied or cancelled)
 - Status: Ready on `feature/hr-p3`
 
 ## Health

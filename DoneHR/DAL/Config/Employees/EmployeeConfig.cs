@@ -1,4 +1,6 @@
 using DAL.Entities.Employees;
+using DAL.Entities.Lookups;
+using DAL.Entities.Organization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -20,6 +22,7 @@ namespace DAL.Config.Employees
         public const int Institution = 200;
         public const int DocumentNumber = 50;
         public const int Iban = 34;
+        public const int MessageKey = 100;
     }
 
     public class EmployeeConfig : IEntityTypeConfiguration<Employee>
@@ -59,6 +62,7 @@ namespace DAL.Config.Employees
         {
             builder.Property(j => j.ChangeType).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
             builder.Property(j => j.Reason).HasMaxLength(EmployeeLengths.Reason);
+            builder.Property(j => j.NoManagerReason).HasMaxLength(EmployeeLengths.Reason);
 
             builder.HasIndex(j => new { j.EmployeeId, j.EffectiveFrom });
 
@@ -71,6 +75,35 @@ namespace DAL.Config.Employees
             builder.HasOne(j => j.Manager).WithMany().HasForeignKey(j => j.ManagerEmployeeId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(j => j.EmploymentType).WithMany().HasForeignKey(j => j.EmploymentTypeId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(j => j.CostCenter).WithMany().HasForeignKey(j => j.CostCenterId).OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+
+    public class JobChangeConfig : IEntityTypeConfiguration<JobChange>
+    {
+        public void Configure(EntityTypeBuilder<JobChange> builder)
+        {
+            builder.Property(c => c.Type).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
+            builder.Property(c => c.Status).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
+            builder.Property(c => c.PreviousStatus).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
+            builder.Property(c => c.NewStatus).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
+            builder.Property(c => c.Reason).HasMaxLength(EmployeeLengths.Reason);
+            builder.Property(c => c.NoManagerReason).HasMaxLength(EmployeeLengths.Reason);
+            builder.Property(c => c.OverrideReason).HasMaxLength(EmployeeLengths.Reason);
+            builder.Property(c => c.FailureKey).HasMaxLength(EmployeeLengths.MessageKey);
+
+            builder.HasIndex(c => new { c.Status, c.EffectiveDate });
+            builder.HasIndex(c => new { c.EmployeeId, c.EffectiveDate });
+
+            builder.HasOne(c => c.Employee).WithMany().HasForeignKey(c => c.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(c => c.JobRecord).WithMany().HasForeignKey(c => c.JobRecordId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Company>().WithMany().HasForeignKey(c => c.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Location>().WithMany().HasForeignKey(c => c.LocationId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Department>().WithMany().HasForeignKey(c => c.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Position>().WithMany().HasForeignKey(c => c.PositionId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Grade>().WithMany().HasForeignKey(c => c.GradeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Employee>().WithMany().HasForeignKey(c => c.ManagerEmployeeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Lookup>().WithMany().HasForeignKey(c => c.EmploymentTypeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<CostCenter>().WithMany().HasForeignKey(c => c.CostCenterId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 

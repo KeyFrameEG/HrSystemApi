@@ -234,7 +234,7 @@ namespace BLL.Business
                 EmploymentTypeId = model.EmploymentTypeId,
                 EffectiveFrom = model.HireDate!.Value,
                 ChangeType = JobChangeType.Hire,
-                Reason = model.ManagerEmployeeId == null ? model.NoManagerReason?.Trim() : null,
+                NoManagerReason = model.ManagerEmployeeId == null ? model.NoManagerReason?.Trim() : null,
             };
             if (required.Contains(HiringFields.CostCenter) && record.CostCenterId == null)
                 throw Invalid("costCenterId", "FieldRequired");
@@ -445,7 +445,7 @@ namespace BLL.Business
                         Position = new NamedRefVM { Id = j.PositionId, NameAr = j.Position.NameAr, NameEn = j.Position.NameEn },
                         Grade = new NamedRefVM { Id = j.GradeId, Code = j.Grade.Code, NameAr = j.Grade.NameAr, NameEn = j.Grade.NameEn },
                         Manager = j.Manager == null ? null : new NamedRefVM { Id = j.Manager.Id, Code = j.Manager.Code, NameAr = j.Manager.NameAr, NameEn = j.Manager.NameEn },
-                        NoManagerReason = j.ManagerEmployeeId == null ? j.Reason : null,
+                        NoManagerReason = j.NoManagerReason,
                         EmploymentType = j.EmploymentType == null ? null : new NamedRefVM { Id = j.EmploymentType.Id, NameAr = j.EmploymentType.NameAr, NameEn = j.EmploymentType.NameEn },
                         CostCenter = j.CostCenter == null ? null : new NamedRefVM { Id = j.CostCenter.Id, Code = j.CostCenter.Code, NameAr = j.CostCenter.NameAr, NameEn = j.CostCenter.NameEn },
                     },

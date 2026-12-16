@@ -60,6 +60,7 @@ namespace DAL
         public DbSet<EmployeeExperience> EmployeeExperiences => Set<EmployeeExperience>();
         public DbSet<EmployeeBankAccount> EmployeeBankAccounts => Set<EmployeeBankAccount>();
         public DbSet<EmployeeDocument> EmployeeDocuments => Set<EmployeeDocument>();
+        public DbSet<JobChange> JobChanges => Set<JobChange>();
 
         /// <summary>
         /// The employees a user sees by relationship on a day (plan section 4.3): their own file, everyone

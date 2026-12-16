@@ -484,7 +484,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `Settings` | GetSettings, PreviewChanges, SaveSettings (per section, and per country for the country settings), GetCountries | `HrSettings.Manage` | P1-A10 |
 | `Org` | Companies (GetCompanies, GetCompany, AddCompany, EditCompany, SetCompanyActive, GetCompanyImpact); Sectors, Departments, Positions, Grades, Locations, CostCenters: Get, Add, Edit, SetActive, GetImpact | Read: token; write: `HrOrg.Manage` | Phase 2 |
 | `Employees` | GetEmployees, GetEmployeeById, CreateEmployee, SaveDraft, EditSection, GetOrgChart, GetHistory, ExportMyData | `HrEmployee.*` + scope | P3-A1 to P3-A4 |
-| `JobChanges` | Preview, Save, SubmitForApproval, GetScheduled, Cancel | `HrEmployee.JobChange` | P3-A5 |
+| `JobChanges` | Preview, Save, SubmitForApproval, GetScheduled, Cancel | `HrEmployee.JobChange` | P3-A5 (SubmitForApproval: P4-A1) |
 | `EmployeeImport` | Upload, Preview, Validate, Commit, GetErrors | `HrEmployee.Import` | P3-A6 |
 | `Documents` | Get, Add, Replace, GetExpiring | `HrDocument.*` + scope | P3-A7 |
 | `Contracts` | Get, Add, Edit, Renew, GetVersions, GetExpiring | `HrContract.*` + scope | P3-A8 |
@@ -598,7 +598,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P3-A2 | Create employee (ش03) | P3-A1 | Mustafa | Done |
 | P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | Mustafa | Done |
 | P3-A4 | Employee file tabs (ش04) | P3-A2 | Mustafa | Done |
-| P3-A5 | Job changes and history (ش05) | P3-A4 | - | Not Started |
+| P3-A5 | Job changes and history (ش05) | P3-A4 | Mustafa | Done |
 | P3-A6 | Bulk import and data quality | P3-A2 | - | Not Started |
 | P3-A7 | Documents and expiry alerts (ش09) | P3-A4 | - | Not Started |
 | P3-A8 | Contracts, renewal, versions (ش06, ش07) | P3-A4 | - | Not Started |

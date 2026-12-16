@@ -25,6 +25,7 @@ Any request type runs through configurable approval steps chosen by conditions, 
 6. **Preview** `POST Workflows/Preview` with a sample request shows the path with names.
 7. **Endpoints** (`HrWorkflow.Manage`): `GET Workflows/GetWorkflows`, `GET Workflows/GetWorkflow`, `POST Workflows/SaveWorkflow`, `POST Workflows/Activate`, `POST Workflows/Stop`, `POST Workflows/Preview`.
 8. Seeded workflows from the prototype (leave up to 3 days, more than 3 days, sick leave, loan, certificate, data change, attendance correction, overtime, resignation, payroll run, job change as draft).
+9. **Job change approval** (moved from P3-A5, which saves job changes directly): `POST JobChanges/SubmitForApproval` takes the body of `JobChanges/Save`, checks it the same way (`IJobChangeApplier.PrepareAsync`), and keeps the change pending approval; the final approval applies it, or schedules it when its date is ahead. When the change gives the employee a new line manager, `JobChanges/Preview` returns the number of requests waiting at the old one and the user chooses whether they stay or move; the choice is required when there are any, and is carried out when the change applies.
 
 ## Rules
 
@@ -35,5 +36,6 @@ Any request type runs through configurable approval steps chosen by conditions, 
 - [ ] The right workflow is chosen by the conditions; overlapping conditions are reported.
 - [ ] A workflow with a missing approver cannot be activated.
 - [ ] Editing an active workflow creates a new version and running requests follow the setting.
+- [ ] A job change sent for approval applies only after the final approval; changing the manager asks what happens to the pending requests and does what the user chose.
 - [ ] Build passes: `dotnet build DoneHR/API/API.csproj`, 0 errors.
 - [ ] Every new endpoint is in `API-Contract.md`, every new message is in both `SharedResource` files, and every new permission has its Arabic and English name.

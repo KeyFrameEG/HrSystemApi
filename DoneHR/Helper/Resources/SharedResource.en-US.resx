@@ -876,4 +876,46 @@
   <data name="Setting_Identity.ResidencePermitLength" xml:space="preserve">
     <value>Residence permit digits (0: letters and digits, 5 to 20)</value>
   </data>
+  <data name="JobChangeApplied" xml:space="preserve">
+    <value>The change was saved to the job history.</value>
+  </data>
+  <data name="JobChangeScheduled" xml:space="preserve">
+    <value>The change was scheduled. It shows as scheduled and takes effect on its date.</value>
+  </data>
+  <data name="JobChangeCancelled" xml:space="preserve">
+    <value>The scheduled change was cancelled.</value>
+  </data>
+  <data name="JobChangeChangesNothing" xml:space="preserve">
+    <value>This change does not change any job data.</value>
+  </data>
+  <data name="JobFieldNotForChange" xml:space="preserve">
+    <value>This field is not changed by this type of change.</value>
+  </data>
+  <data name="JobChangeBeforeLatest" xml:space="preserve">
+    <value>The change cannot take effect before the employee's latest change. The job history is only added to.</value>
+  </data>
+  <data name="JobChangeSameDay" xml:space="preserve">
+    <value>Another change of this employee takes effect on the same day. Confirm it with a reason to save it.</value>
+  </data>
+  <data name="JobChangeBackdated" xml:space="preserve">
+    <value>The change takes effect in the past. Confirm it with a reason to save it.</value>
+  </data>
+  <data name="JobChangeNotInService" xml:space="preserve">
+    <value>The employee is not in service.</value>
+  </data>
+  <data name="RehireOnlyEndedService" xml:space="preserve">
+    <value>Only an employee whose service ended can be rehired.</value>
+  </data>
+  <data name="ResumeOnlySuspended" xml:space="preserve">
+    <value>Only a suspended employee can be resumed.</value>
+  </data>
+  <data name="EmployeeAlreadySuspended" xml:space="preserve">
+    <value>The employee is already suspended.</value>
+  </data>
+  <data name="JobChangeNotScheduled" xml:space="preserve">
+    <value>Only a scheduled change can be cancelled.</value>
+  </data>
+  <data name="JobChangeDataNotAvailable" xml:space="preserve">
+    <value>The change's job data is no longer available (a closed department or position, or a manager who left). Cancel it and save it again.</value>
+  </data>
 </root>

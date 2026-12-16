@@ -876,4 +876,46 @@
   <data name="Setting_Identity.ResidencePermitLength" xml:space="preserve">
     <value>عدد أرقام الإقامة (0: حروف وأرقام من 5 إلى 20)</value>
   </data>
+  <data name="JobChangeApplied" xml:space="preserve">
+    <value>تم حفظ التغيير في السجل الوظيفي.</value>
+  </data>
+  <data name="JobChangeScheduled" xml:space="preserve">
+    <value>تمت جدولة التغيير. يظهر في السجل «مجدول» ويسري في تاريخه.</value>
+  </data>
+  <data name="JobChangeCancelled" xml:space="preserve">
+    <value>تم إلغاء التغيير المجدول.</value>
+  </data>
+  <data name="JobChangeChangesNothing" xml:space="preserve">
+    <value>هذا التغيير لا يغيّر أي بيانات وظيفية.</value>
+  </data>
+  <data name="JobFieldNotForChange" xml:space="preserve">
+    <value>هذا الحقل لا يتغير بهذا النوع من التغيير.</value>
+  </data>
+  <data name="JobChangeBeforeLatest" xml:space="preserve">
+    <value>لا يمكن أن يسري التغيير قبل آخر تغيير للموظف، فالسجل الوظيفي لا يُعدَّل بأثر سابق.</value>
+  </data>
+  <data name="JobChangeSameDay" xml:space="preserve">
+    <value>يوجد تغيير آخر للموظف يسري في نفس اليوم. أكّده بذكر السبب لحفظه.</value>
+  </data>
+  <data name="JobChangeBackdated" xml:space="preserve">
+    <value>التغيير يسري بأثر رجعي. أكّده بذكر السبب لحفظه.</value>
+  </data>
+  <data name="JobChangeNotInService" xml:space="preserve">
+    <value>الموظف ليس في الخدمة.</value>
+  </data>
+  <data name="RehireOnlyEndedService" xml:space="preserve">
+    <value>إعادة التعيين متاحة فقط لموظف انتهت خدمته.</value>
+  </data>
+  <data name="ResumeOnlySuspended" xml:space="preserve">
+    <value>الاستئناف متاح فقط لموظف موقوف.</value>
+  </data>
+  <data name="EmployeeAlreadySuspended" xml:space="preserve">
+    <value>الموظف موقوف بالفعل.</value>
+  </data>
+  <data name="JobChangeNotScheduled" xml:space="preserve">
+    <value>يمكن إلغاء التغيير المجدول فقط.</value>
+  </data>
+  <data name="JobChangeDataNotAvailable" xml:space="preserve">
+    <value>بيانات التغيير الوظيفية لم تعد متاحة (إدارة أو وظيفة مغلقة، أو مدير غادر). ألغِه واحفظه من جديد.</value>
+  </data>
 </root>
