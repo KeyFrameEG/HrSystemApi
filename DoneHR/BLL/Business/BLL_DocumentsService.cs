@@ -93,7 +93,7 @@ namespace BLL.Business
 
         public async Task<DocumentVM> AddDocumentAsync(AddDocumentVM model)
         {
-            await RefuseEditAsync(model.EmployeeId);
+            await _scope.RefuseChangeAsync(model.EmployeeId);
             var country = await _country.CountryOnAsync(model.EmployeeId, HrSettings.Today);
             if (!await _uow.DbContext.IsAvailableAsync(model.DocumentTypeId, LookupCategoryKeys.DocumentType, country))
                 throw Invalid("documentTypeId", "DocumentTypeNotAvailable");
@@ -110,7 +110,7 @@ namespace BLL.Business
         {
             var old = await _uow.DbContext.EmployeeDocuments.AsTracking().FirstOrDefaultAsync(d => d.Id == model.Id)
                 ?? throw new NotFoundException();
-            await RefuseEditAsync(old.EmployeeId);
+            await _scope.RefuseChangeAsync(old.EmployeeId);
             if (old.ReplacedById != null)
                 throw new ConflictException("DocumentAlreadyReplaced", new { id = old.ReplacedById });
 
@@ -157,15 +157,6 @@ namespace BLL.Business
             if (own == null || (employeeId != null && employeeId != own))
                 throw new NotFoundException();
             return documents.Where(d => d.EmployeeId == own);
-        }
-
-        /// <summary>Outside the scope: 404; the user's own file is changed through a request.</summary>
-        private async Task RefuseEditAsync(int employeeId)
-        {
-            if (!await _scope.CanViewAsync(employeeId))
-                throw new NotFoundException();
-            if (await _scope.OwnEmployeeIdAsync() == employeeId)
-                throw new ConflictException("OwnFileThroughRequest");
         }
 
         private async Task<EmployeeDocument> NewDocumentAsync(int employeeId, int typeId, string? typeKey, string? country, DocumentDataVM data)

@@ -487,7 +487,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `JobChanges` | Preview, Save, SubmitForApproval, GetScheduled, Cancel | `HrEmployee.JobChange` | P3-A5 (SubmitForApproval: P4-A1) |
 | `EmployeeImport` | Upload, MapColumns, Validate, Commit, GetErrors | `HrEmployee.Import` | P3-A6 |
 | `Documents` | GetDocuments, AddDocument, ReplaceDocument, GetExpiring | `HrDocument.*` + scope | P3-A7 |
-| `Contracts` | Get, Add, Edit, Renew, GetVersions, GetExpiring | `HrContract.*` + scope | P3-A8 |
+| `Contracts` | GetContracts, AddContract, EditContract, RenewContract, GetVersions | `HrContract.*` + scope | P3-A8 |
 | `Letters` | GetTemplates, SaveTemplate, Preview, Issue | `HrLetter.Issue` | P3-A9 |
 | `Assets` | Get, Assign, Return | `HrAsset.Manage` | P3-A10 |
 | `Onboarding` | Templates, GetChecklist, UpdateItem | `HrOnboarding.Manage`, item owner | P3-A11 |
@@ -601,7 +601,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P3-A5 | Job changes and history (ش05) | P3-A4 | Mustafa | Done |
 | P3-A6 | Bulk import and data quality | P3-A2 | Mustafa | Done |
 | P3-A7 | Documents and expiry alerts (ش09) | P3-A4 | Mustafa | Done |
-| P3-A8 | Contracts, renewal, versions (ش06, ش07) | P3-A4 | - | Not Started |
+| P3-A8 | Contracts, renewal, versions (ش06, ش07) | P3-A4 | Mustafa | Done |
 | P3-A9 | Letters and templates, PDF (ش08) | P3-A8 | - | Not Started |
 | P3-A10 | Assets (ش10) | P3-A4 | - | Not Started |
 | P3-A11 | Onboarding checklists (ش11) | P3-A2 | - | Not Started |

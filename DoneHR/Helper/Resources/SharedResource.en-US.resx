@@ -1056,4 +1056,43 @@
   <data name="Notification_DocumentExpiring" xml:space="preserve">
     <value>A document of employee {code} expires on {date}.</value>
   </data>
+  <data name="ContractAdded" xml:space="preserve">
+    <value>The contract was added.</value>
+  </data>
+  <data name="ContractSaved" xml:space="preserve">
+    <value>The contract was saved. A signed contract keeps its previous version in the history.</value>
+  </data>
+  <data name="ContractRenewed" xml:space="preserve">
+    <value>The contract was renewed as a new version. The previous version stays in the history.</value>
+  </data>
+  <data name="ContractNotInService" xml:space="preserve">
+    <value>The employee is not in service, so their contract cannot be changed.</value>
+  </data>
+  <data name="ContractNotLatest" xml:space="preserve">
+    <value>Only the latest version of a contract can be changed.</value>
+  </data>
+  <data name="ContractEnded" xml:space="preserve">
+    <value>The contract has ended. Renew it instead.</value>
+  </data>
+  <data name="ContractNotSigned" xml:space="preserve">
+    <value>Only a signed contract can be renewed. Edit the version awaiting signature instead.</value>
+  </data>
+  <data name="ContractHasNoEnd" xml:space="preserve">
+    <value>A contract without an end date is not renewed.</value>
+  </data>
+  <data name="ContractBeforeHire" xml:space="preserve">
+    <value>The contract cannot start before the hire date.</value>
+  </data>
+  <data name="ContractStartsAfterPrevious" xml:space="preserve">
+    <value>A renewal starts after the end of the previous version.</value>
+  </data>
+  <data name="ContractOverlaps" xml:space="preserve">
+    <value>The period overlaps another contract of the same employee.</value>
+  </data>
+  <data name="Notification_ContractExpiring" xml:space="preserve">
+    <value>The contract of employee {code} ends on {date}.</value>
+  </data>
+  <data name="ContractEndAfterContractStart" xml:space="preserve">
+    <value>The contract must end after its start date.</value>
+  </data>
 </root>

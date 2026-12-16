@@ -242,7 +242,10 @@ namespace BLL.Business
             await _jobRules.CheckAsync(record);
             await RefuseUnavailableLookupAsync(model.EmploymentTypeId, LookupCategoryKeys.EmploymentType, country!, "employmentTypeId", "EmploymentTypeNotAvailable");
             var contract = await ContractAsync(model, country!);
-            return new Hire(record, position!.ApprovedHeadcount, position.SuggestedRoleId, await ProbationEndAsync(model, country!), contract);
+            var probationEnd = await ProbationEndAsync(model, country!);
+            if (contract != null && probationEnd != null)
+                contract.ProbationDays = probationEnd.Value.DayNumber - contract.StartDate.DayNumber;
+            return new Hire(record, position!.ApprovedHeadcount, position.SuggestedRoleId, probationEnd, contract);
         }
 
         private async Task<DateOnly?> ProbationEndAsync(CreateEmployeeVM model, string country)
@@ -253,7 +256,7 @@ namespace BLL.Business
             return model.HireDate!.Value.AddDays(days);
         }
 
-        /// <summary>A fixed-term contract ends after the hire date; an indefinite one has no end.</summary>
+        /// <summary>A fixed-term contract ends after the hire date; an indefinite one has no end. It is signed with the hire.</summary>
         private async Task<EmployeeContract?> ContractAsync(CreateEmployeeVM model, string country)
         {
             if (model.ContractTypeId == null)
@@ -271,6 +274,7 @@ namespace BLL.Business
                 EndDate = model.ContractEndDate,
                 NoticeDays = model.NoticeDays,
                 WeeklyHours = model.WeeklyHours,
+                Status = ContractStatus.Active,
             };
         }
 

@@ -381,7 +381,7 @@ The bell and its settings. Every endpoint needs a token and works on the signed-
 
 The client calls nothing on the hub. Reconnect with a fresh token after a refresh; a connection is refused (401) for an ended session.
 
-The notification object (`NotificationVM`): `id` (int), `type` (string, such as `HrRequestApproved`; types are added with their parts: `DocumentExpiring` from P3-A7, see Documents), `text` (ready to show, in the request language for the list and the user's language for a push), `params` (object of strings used in the text, such as `{ "request": "LV-1031" }`), `entityType` and `entityId` (the record to open, or `null`; open it through its own endpoint, which checks access again, and show a safe message on 403 or 404), `actorName` (the user whose action raised it, or `null` for a scheduled job), `isRead`, `createdAt` (UTC, without an offset).
+The notification object (`NotificationVM`): `id` (int), `type` (string, such as `HrRequestApproved`; types are added with their parts: `DocumentExpiring` from P3-A7, see Documents; `ContractExpiring` from P3-A8, see Contracts), `text` (ready to show, in the request language for the list and the user's language for a push), `params` (object of strings used in the text, such as `{ "request": "LV-1031" }`), `entityType` and `entityId` (the record to open, or `null`; open it through its own endpoint, which checks access again, and show a safe message on 403 or 404), `actorName` (the user whose action raised it, or `null` for a scheduled job), `isRead`, `createdAt` (UTC, without an offset).
 
 ```json
 { "id": 812, "type": "HrRequestApproved", "text": "System Admin approved the request LV-1031", "params": { "request": "LV-1031" },
@@ -942,7 +942,7 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
   - `draftId` (int, optional): the draft the form came from; it is removed with the save.
   - Person, one of: `userId` (an active account without a file; its names become the employee's), or a new account: `userName`, `email` (the work email: the employee logs in with either), `nameAr`, `nameEn`, `password` (the first password; the rules and the messages of `Users/AddUser`). `phone` (optional, up to 30).
   - Job: `companyId`, `locationId` (a branch of the company: its country gives the employee's country rules), `departmentId` (of the company), `positionId` (of the department), `gradeId` and `costCenterId` (optional: see Suggestions), `managerEmployeeId` (optional: an employee in service), `noManagerReason` (up to 500: why there is no line manager), `employmentTypeId`, `hireDate` (`yyyy-MM-dd`), `probationEndDate` (optional, after `hireDate`), `startStatus` (`Onboarding`, `Probation`, or `Active`), `grantSuggestedRole` (bool, default `false`).
-  - First contract (optional): `contractTypeId` (a `ContractType` value), `contractEndDate` (required for `ContractType.FixedTerm`, not allowed for `ContractType.Indefinite`, after `hireDate`), `noticeDays` (0 to 365), `weeklyHours` (1 to 168), `contractFile` (a document: PDF, Word, Excel, or a scan, as in the other uploads). The contract starts on the hire date.
+  - First contract (optional): `contractTypeId` (a `ContractType` value), `contractEndDate` (required for `ContractType.FixedTerm`, not allowed for `ContractType.Indefinite`, after `hireDate`), `noticeDays` (0 to 365), `weeklyHours` (1 to 168), `contractFile` (a document: PDF, Word, Excel, or a scan, as in the other uploads). The contract starts on the hire date and is saved signed (`Active`, version 1; see Contracts).
 - The save is one transaction: the code (from `General.EmployeeCodePattern`), the file, the hire job record, the first service status, the first contract and its file, and the account (a new one with the `Employee` role, or the linked one, which gets the `Employee` role when it lacks it, and the suggested role when asked; a linked account that gets a role has its sessions ended, as on the users screen, so it logs in again). A refused save leaves nothing.
 - Over the position's approved headcount (its holders plus the new employee): `Org.HeadcountOverflow` `Warn` saves and says so in the message, `Block` refuses.
 - Response data: the saved employee, for the result page: `employeeId` (also in `outId`), `code`, `nameAr`, `nameEn`, `userId`, `userName`, `serviceStatus`, `hireDate`, `probationEndDate`, `company`, `sector`, `department`, `position`, `grade`, `costCenter`, `manager`, `employmentType` (each `id`, `code` (null for a position and an employment type), `nameAr`, `nameEn`; the last four `null` when empty), `location` (with `city` and `country`), `noManagerReason`, `contract` (`id`, `contractType`, `startDate`, `endDate`, `noticeDays`, `weeklyHours`, `fileName` (for `Files/SignUrls`), `fileOriginalName`; `null` without a contract), `suggestedRole` (`id`, `nameAr`, `nameEn`, `granted`; `null` when the position suggests none), `nextActions` (in order: `CompleteFile`, `AddContract` (no contract), `FollowOnboarding`, `GrantSuggestedRole` (a suggested role the account lacks): the buttons "استكمال الملف", "إضافة عقد", "متابعة التجهيز"); `message` "The employee file was created." / "تم إنشاء ملف الموظف.", or "The employee file was created. The position now has more holders than its approved headcount." / "تم إنشاء ملف الموظف. أصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد." (saved over the headcount with `Warn`: show it as a warning)
@@ -1081,7 +1081,7 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
 - Permission: a signed-in user who sees the employee (plan section 4.3: the employee themself, their managers by relationship, HR by scope). Outside the scope: 404
 - Request: `id` (the employee id, required)
 - Response data: `id`, `code`, `nameAr`, `nameEn`, `serviceStatus`, `availability` (as in `GetEmployees`), `photoFileName` (the stored name to pass to `Files/SignUrls`, or `null` without a photo), `job` (the "بيانات الوظيفة" card, the record of today: `company`, `sector`, `department`, `grade`, `costCenter`, `manager` (`id`, `code`, `nameAr`, `nameEn`; `costCenter` and `manager` `null` when empty), `position`, `employmentType` (`id`, `nameAr`, `nameEn`; `employmentType` `null` when empty), `location` (`id`, `nameAr`, `nameEn`, `city`, `country`), `hireDate`, `probationEndDate`, `effectiveFrom` (the start of the record shown), `noManagerReason` (the top of the structure)), `requiredActions` (the "إجراءات مطلوبة" box: `key`, `date` (or `null`)), `sections` (the tabs this user may open, in order: `key`, `canEdit`)
-- `requiredActions` keys, each given only to whom it concerns: `MissingIdentityDocument` (no identity document), `IdentityDocumentExpiring` / `IdentityDocumentExpired` (the latest document of a type, with its expiry date; an older one replaced by a newer is history) and `MissingBankAccount`: for who sees the identity or bank group; `ContractEnding` (the latest contract ends within `Alerts.ContractExpiryDays`): for the employee and holders of `HrContract.List` or `HrContract.Manage`; `ProbationEnding` (the probation ends within `Alerts.ProbationEndDays`): for everyone who opens the file. Onboarding and offboarding actions come with those parts
+- `requiredActions` keys, each given only to whom it concerns: `MissingIdentityDocument` (no identity document), `IdentityDocumentExpiring` / `IdentityDocumentExpired` (the latest document of a type, with its expiry date; an older one replaced by a newer is history) and `MissingBankAccount`: for who sees the identity or bank group; `ContractEnding` (the standing contract, signed with no signed renewal or amendment after it, ends within `Alerts.ContractExpiryDays`): for the employee and holders of `HrContract.List` or `HrContract.Manage`; `ProbationEnding` (the probation ends within `Alerts.ProbationEndDays`): for everyone who opens the file. Onboarding and offboarding actions come with those parts
 - `sections` keys: `Personal`, `Identity`, `Contact` (with the emergency contacts), `Dependents`, `Education` (with the experience), `Bank`. `Personal`, `Contact`, `Dependents`, `Education`: the employee and HR (`HrEmployee.List`, `HrEmployee.ViewAll`, or `HrEmployee.Edit`). `Identity`: the employee and `HrEmployee.ViewSensitive`. `Bank`: the employee, `HrEmployee.ViewSensitive`, and `HrPayroll.View`. A manager by relationship gets the overview and the job only (`sections` empty). `canEdit`: `HrEmployee.Edit` on a section the user may read, never on their own file (the employee asks through a data change request, P4-A2). The job data is not a section: it changes only through a job change (P3-A5). The tabs of later parts (contracts, documents, assets, attendance and leave, performance) are added by those parts
 - Errors: 400 `errors.id` "The value of this field is not valid." for `0`; 401; 404 (outside the scope or unknown)
 - Status: Ready on `feature/hr-p3`
@@ -1424,6 +1424,90 @@ The current documents in scope that expire within `days` (empty: `Alerts.Documen
 - `id` (required: the document to renew), then `number`, `issueDate`, `expiryDate`, `notes`, `file` as in `AddDocument`. The type and the employee are the old document's.
 - Response `data`: the new `DocumentVM` (with `replaces`); `message` "The document was renewed. The previous one stays in its history." / "تم تجديد الوثيقة. تبقى الوثيقة السابقة في السجل.".
 - 404: unknown or outside the scope. 409 "This document was already renewed. Renew the newest one." with `data: { "id": <the newer one> }`.
+
+## Contracts
+
+Screens ش06 "العقود" and ش07 "تحرير / تجديد عقد": work contracts with versions, renewal, and expiry alerts (P3-A8). Phase 3: when the installation switches off `Features.Employees`, these endpoints answer 404.
+
+**Who sees what:** a holder of `HrContract.List` sees the contracts of the employees in their scope (one employee outside it: 404). Adding, editing, and renewing need `HrContract.Manage` on an employee in scope (outside it: 404) and in service (409 "The employee is not in service, so their contract cannot be changed."), never one's own file (409 "You cannot change your own file directly. Send a data change request instead."). A contract file opens as described under Contract files (Employees).
+
+**Pay terms** (`payTerms`, up to 200 characters, such as "850 + 150 USD"): the salary field group. They reach only the employee themself and holders of `HrPackage.View` or `HrPayroll.View` (otherwise `null`, also in `GetVersions`), each view is logged, and they are encrypted at rest. Writing them needs `HrPackage.View` (sending `payTerms` without it: 403, nothing saved); without it the pay terms of the version before are kept. Salary packages themselves come with P10-A2.
+
+**Versions:** a contract is a chain of versions sharing `contractId` (its first version's id); `version` counts from 1 and `change` is `Original`, `Amendment`, or `Renewal`. Only the latest version changes (an older one: 409 "Only the latest version of a contract can be changed." with `data: { "id": <the latest> }`). A version in `Draft` or `AwaitingSignature` is edited as it is. A signed version (`Active`) is never changed: `EditContract` adds an amendment and `RenewContract` adds a renewal, and the earlier versions stay readable. A signed amendment ends the version it amends (`Ended`); a renewal follows its version, which runs to its own end date. Versions are never deleted.
+
+**Status** (`status`): `Draft`, `AwaitingSignature`, `Active` (signed), `Ended` (amended by a signed amendment, or signed with an end date that has passed). The signature statuses are recorded by HR; there is no electronic signature. The contract saved with the employee (`CreateEmployee`) is `Active`, version 1, with the probation days of the hire.
+
+**Periods:** a fixed-term contract (`ContractType.FixedTerm`) needs an end date, an indefinite one (`ContractType.Indefinite`) has none, and the end comes after the start. A contract starts on or after the employee's hire date. A renewal starts after the end of the version it renews, and an amendment of a renewal keeps that rule. Two contracts of an employee may not share a day (409 "The period overlaps another contract of the same employee." with `data: { "contractId": 15 }`); a draft does not count until it moves on.
+
+**Expiry alerts:** the daily job `Contracts.ExpiryAlerts` (00:20 UTC) announces each standing fixed-term contract (signed, with no signed amendment or renewal after it) of an employee in service whose end comes within `Alerts.ContractExpiryDays`, once per contract and end date (a corrected end is announced again; a missed day is caught up), to the active holders of `HrContract.Manage` who see the employee. A renewal still in draft does not stop the alert. Notification type `ContractExpiring` (group `Expiry`): "The contract of employee {code} ends on {date}." / "عقد الموظف {code} ينتهي في {date}.", `entityType` `EmployeeContract`, `entityId` the version; it never names the pay terms. The file's `ContractEnding` action follows the same standing contract.
+
+The contract object (`ContractVM`):
+
+```json
+{
+  "id": 22,
+  "contractId": 9,
+  "version": 2,
+  "change": "Renewal",
+  "employee": { "id": 7, "code": "EMP-0007", "nameAr": "أحمد سامي", "nameEn": "Ahmed Samy" },
+  "contractType": { "id": 44, "code": null, "nameAr": "محدد المدة", "nameEn": "Fixed term" },
+  "startDate": "2027-01-06",
+  "endDate": "2028-01-05",
+  "daysLeft": 386,
+  "probationDays": null,
+  "noticeDays": 60,
+  "weeklyHours": 40,
+  "payTerms": null,
+  "status": "Active",
+  "fileName": "c1d2e3....pdf",
+  "fileOriginalName": "contract.pdf",
+  "createdAt": "2026-12-16T11:02:10.120"
+}
+```
+
+`daysLeft` counts to the end date while it has not passed (`null` without an end or after it).
+
+### GetContracts
+
+`POST /api/Contracts/GetContracts` (`HrContract.List`)
+
+```json
+{ "pageNumber": 1, "pageSize": 20, "employeeId": null, "departmentId": 3, "expiresWithinDays": 30, "status": "Active", "search": "Ahmed" }
+```
+
+- One row per contract: its latest version. `departmentId`: the employee's current department; `expiresWithinDays`: 30, 60, or 90 (the end date from today to that day); `status`: `Draft`, `AwaitingSignature`, `Active`, `Ended`; `search`: part of the employee's name (Arabic spelling ignored) or code. `pageSize` 1 to 100.
+- Response `data`: a list of `ContractVM`, the soonest end first and contracts without an end last; `totalCount` the number of contracts of the filters.
+- 400: another `expiresWithinDays`, an unknown `status`, a page out of range. 404: `employeeId` outside the scope.
+
+### GetVersions
+
+`GET /api/Contracts/GetVersions?id=22` (`HrContract.List`)
+
+Every version of the contract that version `id` belongs to, version 1 first, as a list of `ContractVM`. 404: unknown or outside the scope.
+
+### AddContract
+
+`POST /api/Contracts/AddContract` (`HrContract.Manage`, multipart form)
+
+- `employeeId` (required), `contractTypeId` (required: a `ContractType` lookup available in the country of the employee's branch), `startDate` (required), `endDate`, `probationDays` (0 to 365), `noticeDays` (0 to 365), `weeklyHours` (1 to 168), `payTerms` (see Pay terms), `status` (`Draft`, `AwaitingSignature`, or `Active`; `Draft` when left out), `file` (a document: PDF, Word, Excel, or a scan).
+- Response `data`: the saved `ContractVM` (version 1); `outId` its id; `message` "The contract was added." / "تمت إضافة العقد.".
+- 400 on the field: `contractTypeId` "Choose an available contract type."; `endDate` "A fixed-term contract needs an end date.", "An indefinite contract has no end date.", or "The contract must end after its start date." / "يجب أن تكون نهاية العقد بعد تاريخ بدايته."; `startDate` "The contract cannot start before the hire date." / "لا يمكن أن يبدأ العقد قبل تاريخ التعيين."; a refused file. 409 on an overlap (see Periods).
+
+### EditContract
+
+`POST /api/Contracts/EditContract` (`HrContract.Manage`, multipart form)
+
+- `id` (required: the latest version), then the fields of `AddContract` without `employeeId`. A draft or a version awaiting signature changes as it is (a file left out keeps its file); a signed version gets an amendment, the next version, without the old file.
+- Response `data`: the saved `ContractVM`; `message` "The contract was saved. A signed contract keeps its previous version in the history." / "تم حفظ العقد. العقد الموقّع يحتفظ بإصداره السابق في السجل.".
+- 404: unknown or outside the scope. 409: not the latest version; a signed contract that has ended ("The contract has ended. Renew it instead." / "انتهى العقد. جدّده بدلاً من تعديله."); an overlap. 400 as in `AddContract`, and on `startDate` "A renewal starts after the end of the previous version." for an amendment of a renewal.
+
+### RenewContract
+
+`POST /api/Contracts/RenewContract` (`HrContract.Manage`, multipart form)
+
+- `id` (required: the latest version, signed and with an end date, ended or not), then the fields of `AddContract` without `employeeId`: the new version's type, period, and terms. `startDate` comes after the renewed version's end.
+- Response `data`: the new `ContractVM` (`change` `Renewal`); `message` "The contract was renewed as a new version. The previous version stays in the history." / "تم تجديد العقد بإصدار جديد. يبقى الإصدار السابق في السجل.".
+- 409: not the latest version; not signed ("Only a signed contract can be renewed. Edit the version awaiting signature instead." / "لا يُجدَّد إلا عقد موقّع. عدّل الإصدار الذي ينتظر التوقيع بدلاً من ذلك."); no end date ("A contract without an end date is not renewed." / "العقد غير المحدد المدة لا يُجدَّد."); an overlap. 400 on `startDate` "A renewal starts after the end of the previous version." / "يبدأ التجديد بعد نهاية الإصدار السابق.", and as in `AddContract`.
 
 ## Health
 

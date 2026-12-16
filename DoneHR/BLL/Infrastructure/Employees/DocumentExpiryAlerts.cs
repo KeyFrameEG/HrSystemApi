@@ -1,9 +1,7 @@
-using BLL.Infrastructure.Auth;
 using BLL.Infrastructure.Jobs;
 using BLL.Infrastructure.Notifications;
 using BLL.Infrastructure.Settings;
 using BLL.MangmentOpreation;
-using DAL;
 using DAL.Entities.Employees;
 using DAL.Seeder;
 using Helper.Auth;
@@ -39,8 +37,6 @@ namespace BLL.Infrastructure.Employees
 
         public int Phase => 3;
 
-        private sealed record Holder(string UserId, bool SeesAll);
-
         public async Task RunAsync(CancellationToken cancellationToken)
         {
             var context = _uow.DbContext;
@@ -55,40 +51,17 @@ namespace BLL.Infrastructure.Employees
             if (due.Count == 0)
                 return;
 
-            var holders = await HoldersAsync(context);
+            var holders = await ScopedHolders.LoadAsync(context, Permission.HrDocument.Manage);
             foreach (var document in due)
             {
-                var recipients = await RecipientsAsync(context, holders, document.EmployeeId, today);
                 await _notifications.NotifyAsync(new NotificationRequest(
                     NotificationType,
-                    recipients,
+                    await holders.SeeingAsync(document.EmployeeId, today),
                     new Dictionary<string, string> { ["code"] = document.Employee.Code, ["date"] = document.ExpiryDate!.Value.ToString("yyyy-MM-dd") },
                     new NotificationTarget("EmployeeDocument", document.Id)));
                 document.ExpiryAlertedFor = document.ExpiryDate;
                 await _uow.SaveChangesAsync();
             }
-        }
-
-        /// <summary>Active users holding HrDocument.Manage; SeesAll when a role of theirs also gives HrEmployee.ViewAll.</summary>
-        private static async Task<List<Holder>> HoldersAsync(Context context)
-        {
-            var managing = context.RoleIdsGranting(Permission.HrDocument.Manage);
-            var seeingAll = context.RoleIdsGranting(Permission.HrEmployee.ViewAll);
-            return await context.Users
-                .Where(u => u.IsActive && context.UserRoles.Any(ur => ur.UserId == u.Id && managing.Contains(ur.RoleId)))
-                .Select(u => new Holder(u.Id, context.UserRoles.Any(ur => ur.UserId == u.Id && seeingAll.Contains(ur.RoleId))))
-                .ToListAsync();
-        }
-
-        private static async Task<List<string>> RecipientsAsync(Context context, List<Holder> holders, int employeeId, DateOnly today)
-        {
-            var recipients = holders.Where(h => h.SeesAll).Select(h => h.UserId).ToList();
-            foreach (var holder in holders.Where(h => !h.SeesAll))
-            {
-                if (await context.ScopedEmployeeIds(holder.UserId, today).AnyAsync(s => s.EmployeeId == employeeId))
-                    recipients.Add(holder.UserId);
-            }
-            return recipients;
         }
     }
 }

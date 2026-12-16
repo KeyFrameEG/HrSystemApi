@@ -3,6 +3,7 @@ using BLL.MangmentOpreation;
 using DAL.Entities.Employees;
 using Helper;
 using Helper.Auth;
+using Helper.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace BLL.Infrastructure.Employees
@@ -24,6 +25,9 @@ namespace BLL.Infrastructure.Employees
 
         /// <summary>Whether the user sees anyone besides themself: a manager or head by relationship, or everyone.</summary>
         Task<bool> SeesOthersAsync();
+
+        /// <summary>Before a change to an employee's records: 404 outside the scope, 409 for one's own file (changed through a request).</summary>
+        Task RefuseChangeAsync(int employeeId);
     }
 
     public class EmployeeScope : IEmployeeScope
@@ -74,5 +78,12 @@ namespace BLL.Infrastructure.Employees
             return own is int ownId ? await Employees().AnyAsync(e => e.Id != ownId) : await Employees().AnyAsync();
         }
 
+        public async Task RefuseChangeAsync(int employeeId)
+        {
+            if (!await CanViewAsync(employeeId))
+                throw new NotFoundException();
+            if (await OwnEmployeeIdAsync() == employeeId)
+                throw new ConflictException("OwnFileThroughRequest");
+        }
     }
 }

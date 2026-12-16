@@ -392,6 +392,11 @@ namespace DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Change")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<int>("ContractTypeId")
                         .HasColumnType("int");
 
@@ -408,7 +413,13 @@ namespace DAL.Migrations
                     b.Property<DateOnly?>("EndDate")
                         .HasColumnType("date");
 
+                    b.Property<DateOnly?>("ExpiryAlertedFor")
+                        .HasColumnType("date");
+
                     b.Property<int?>("FileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FirstVersionId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -420,8 +431,22 @@ namespace DAL.Migrations
                     b.Property<int?>("NoticeDays")
                         .HasColumnType("int");
 
+                    b.Property<string>("PayTerms")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PreviousVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProbationDays")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("SystemKey")
                         .HasMaxLength(100)
@@ -434,6 +459,9 @@ namespace DAL.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
                     b.Property<int?>("WeeklyHours")
                         .HasColumnType("int");
 
@@ -442,6 +470,12 @@ namespace DAL.Migrations
                     b.HasIndex("ContractTypeId");
 
                     b.HasIndex("FileId");
+
+                    b.HasIndex("FirstVersionId");
+
+                    b.HasIndex("PreviousVersionId")
+                        .IsUnique()
+                        .HasFilter("[PreviousVersionId] IS NOT NULL");
 
                     b.HasIndex("EmployeeId", "StartDate");
 
@@ -2597,11 +2631,25 @@ namespace DAL.Migrations
                         .HasForeignKey("FileId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("DAL.Entities.Employees.EmployeeContract", "FirstVersion")
+                        .WithMany()
+                        .HasForeignKey("FirstVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DAL.Entities.Employees.EmployeeContract", "PreviousVersion")
+                        .WithMany()
+                        .HasForeignKey("PreviousVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("ContractType");
 
                     b.Navigation("Employee");
 
                     b.Navigation("File");
+
+                    b.Navigation("FirstVersion");
+
+                    b.Navigation("PreviousVersion");
                 });
 
             modelBuilder.Entity("DAL.Entities.Employees.EmployeeDependent", b =>

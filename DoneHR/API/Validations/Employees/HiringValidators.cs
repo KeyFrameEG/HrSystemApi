@@ -99,8 +99,8 @@ namespace API.Validations.Employees
     {
         private const int SearchMaxLength = 100;
         private const int UserNameMaxLength = 100;
-        private const int MaxNoticeDays = 365;
-        private const int MaxWeeklyHours = 168;
+        internal const int MaxNoticeDays = 365;
+        internal const int MaxWeeklyHours = 168;
         private static readonly string[] StartStatuses = [.. BLL_HiringService.StartStatuses.Select(s => s.ToString())];
 
         public static IRuleBuilderOptions<T, string> PickerSearch<T>(this IRuleBuilder<T, string> rule, IStringLocalizer<SharedResource> localizer) =>

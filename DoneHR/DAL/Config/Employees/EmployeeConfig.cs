@@ -24,6 +24,9 @@ namespace DAL.Config.Employees
         public const int Iban = 34;
         public const int MessageKey = 100;
         public const int FileName = 255;
+
+        /// <summary>The text entered; the column holds it encrypted, without a length.</summary>
+        public const int PayTerms = 200;
     }
 
     public class EmployeeConfig : IEntityTypeConfiguration<Employee>
@@ -123,9 +126,16 @@ namespace DAL.Config.Employees
         public void Configure(EntityTypeBuilder<EmployeeContract> builder)
         {
             builder.HasIndex(c => new { c.EmployeeId, c.StartDate });
+            // Many versions share their first version; without this the convention keeps the index of a one-to-one guess.
+            builder.HasIndex(c => c.FirstVersionId).IsUnique(false);
+            builder.HasIndex(c => c.PreviousVersionId).IsUnique().HasFilter("[PreviousVersionId] IS NOT NULL");
+            builder.Property(c => c.Status).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
+            builder.Property(c => c.Change).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
             builder.HasOne(c => c.Employee).WithMany().HasForeignKey(c => c.EmployeeId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(c => c.ContractType).WithMany().HasForeignKey(c => c.ContractTypeId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(c => c.File).WithMany().HasForeignKey(c => c.FileId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(c => c.FirstVersion).WithMany().HasForeignKey(c => c.FirstVersionId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(c => c.PreviousVersion).WithMany().HasForeignKey(c => c.PreviousVersionId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 

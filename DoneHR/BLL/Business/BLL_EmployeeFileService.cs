@@ -149,12 +149,12 @@ namespace BLL.Business
             return actions;
         }
 
-        /// <summary>The end of the latest contract when it falls within Alerts.ContractExpiryDays; null otherwise.</summary>
+        /// <summary>The end of the latest standing contract when it falls within Alerts.ContractExpiryDays; null otherwise.</summary>
         private async Task<DateOnly?> ContractEndingSoonAsync(int id)
         {
             var today = HrSettings.Today;
             var contractDays = int.Parse(await _settings.GetAsync(SettingKeys.ContractExpiryDays));
-            var end = await _uow.DbContext.EmployeeContracts.Where(c => c.EmployeeId == id)
+            var end = await _uow.DbContext.EmployeeContracts.Where(c => c.EmployeeId == id).Standing(_uow.DbContext)
                 .OrderByDescending(c => c.StartDate).Select(c => c.EndDate).FirstOrDefaultAsync();
             return end >= today && end <= today.AddDays(contractDays) ? end : null;
         }

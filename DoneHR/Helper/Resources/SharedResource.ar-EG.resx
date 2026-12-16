@@ -1056,4 +1056,43 @@
   <data name="Notification_DocumentExpiring" xml:space="preserve">
     <value>وثيقة للموظف {code} تنتهي في {date}.</value>
   </data>
+  <data name="ContractAdded" xml:space="preserve">
+    <value>تمت إضافة العقد.</value>
+  </data>
+  <data name="ContractSaved" xml:space="preserve">
+    <value>تم حفظ العقد. العقد الموقّع يحتفظ بإصداره السابق في السجل.</value>
+  </data>
+  <data name="ContractRenewed" xml:space="preserve">
+    <value>تم تجديد العقد بإصدار جديد. يبقى الإصدار السابق في السجل.</value>
+  </data>
+  <data name="ContractNotInService" xml:space="preserve">
+    <value>الموظف ليس في الخدمة، فلا يمكن تعديل عقده.</value>
+  </data>
+  <data name="ContractNotLatest" xml:space="preserve">
+    <value>لا يمكن تعديل إلا آخر إصدار من العقد.</value>
+  </data>
+  <data name="ContractEnded" xml:space="preserve">
+    <value>انتهى العقد. جدّده بدلاً من تعديله.</value>
+  </data>
+  <data name="ContractNotSigned" xml:space="preserve">
+    <value>لا يُجدَّد إلا عقد موقّع. عدّل الإصدار الذي ينتظر التوقيع بدلاً من ذلك.</value>
+  </data>
+  <data name="ContractHasNoEnd" xml:space="preserve">
+    <value>العقد غير المحدد المدة لا يُجدَّد.</value>
+  </data>
+  <data name="ContractBeforeHire" xml:space="preserve">
+    <value>لا يمكن أن يبدأ العقد قبل تاريخ التعيين.</value>
+  </data>
+  <data name="ContractStartsAfterPrevious" xml:space="preserve">
+    <value>يبدأ التجديد بعد نهاية الإصدار السابق.</value>
+  </data>
+  <data name="ContractOverlaps" xml:space="preserve">
+    <value>الفترة تتعارض مع عقد آخر للموظف نفسه.</value>
+  </data>
+  <data name="Notification_ContractExpiring" xml:space="preserve">
+    <value>عقد الموظف {code} ينتهي في {date}.</value>
+  </data>
+  <data name="ContractEndAfterContractStart" xml:space="preserve">
+    <value>يجب أن تكون نهاية العقد بعد تاريخ بدايته.</value>
+  </data>
 </root>
