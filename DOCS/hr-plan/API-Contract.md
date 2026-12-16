@@ -1080,7 +1080,7 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
 - Verb / Route: `GET api/Employees/GetEmployeeById?id=` (screen ش04 "ملف الموظف": the header, the overview, and the tabs to show)
 - Permission: a signed-in user who sees the employee (plan section 4.3: the employee themself, their managers by relationship, HR by scope). Outside the scope: 404
 - Request: `id` (the employee id, required)
-- Response data: `id`, `code`, `nameAr`, `nameEn`, `serviceStatus`, `availability` (as in `GetEmployees`), `photoFileName` (the stored name to pass to `Files/SignUrls`, or `null` without a photo), `job` (the "بيانات الوظيفة" card, the record of today: `company`, `sector`, `department`, `grade`, `costCenter`, `manager` (`id`, `code`, `nameAr`, `nameEn`; `costCenter` and `manager` `null` when empty), `position`, `employmentType` (`id`, `nameAr`, `nameEn`; `employmentType` `null` when empty), `location` (`id`, `nameAr`, `nameEn`, `city`, `country`), `hireDate`, `probationEndDate`, `effectiveFrom` (the start of the record shown), `noManagerReason` (the top of the structure)), `requiredActions` (the "إجراءات مطلوبة" box: `key`, `date` (or `null`)), `sections` (the tabs this user may open, in order: `key`, `canEdit`)
+- Response data: `id`, `code`, `nameAr`, `nameEn`, `serviceStatus`, `availability` (as in `GetEmployees`), `photoFileName` (the stored name to pass to `Files/SignUrls`, or `null` without a photo), `job` (the "بيانات الوظيفة" card, the record of today: `company`, `sector`, `department`, `grade`, `costCenter`, `manager` (`id`, `code`, `nameAr`, `nameEn`; `costCenter` and `manager` `null` when empty), `position`, `employmentType` (`id`, `nameAr`, `nameEn`; `employmentType` `null` when empty), `location` (`id`, `nameAr`, `nameEn`, `city`, `country`), `hireDate`, `probationEndDate`, `effectiveFrom` (the start of the record shown), `noManagerReason` (the top of the structure)), `requiredActions` (the "إجراءات مطلوبة" box: `key`, `date` (or `null`)), `openAssets` (the assets the employee holds now, for everyone who opens the file: `assignmentId`, `assetType` (`id`, `nameAr`, `nameEn`), `description`, `serialNumber`, `handedOn`; see Assets), `sections` (the tabs this user may open, in order: `key`, `canEdit`)
 - `requiredActions` keys, each given only to whom it concerns: `MissingIdentityDocument` (no identity document), `IdentityDocumentExpiring` / `IdentityDocumentExpired` (the latest document of a type, with its expiry date; an older one replaced by a newer is history) and `MissingBankAccount`: for who sees the identity or bank group; `ContractEnding` (the standing contract, signed with no signed renewal or amendment after it, ends within `Alerts.ContractExpiryDays`): for the employee and holders of `HrContract.List` or `HrContract.Manage`; `ProbationEnding` (the probation ends within `Alerts.ProbationEndDays`): for everyone who opens the file. Onboarding and offboarding actions come with those parts
 - `sections` keys: `Personal`, `Identity`, `Contact` (with the emergency contacts), `Dependents`, `Education` (with the experience), `Bank`. `Personal`, `Contact`, `Dependents`, `Education`: the employee and HR (`HrEmployee.List`, `HrEmployee.ViewAll`, or `HrEmployee.Edit`). `Identity`: the employee and `HrEmployee.ViewSensitive`. `Bank`: the employee, `HrEmployee.ViewSensitive`, and `HrPayroll.View`. A manager by relationship gets the overview and the job only (`sections` empty). `canEdit`: `HrEmployee.Edit` on a section the user may read, never on their own file (the employee asks through a data change request, P4-A2). The job data is not a section: it changes only through a job change (P3-A5). The tabs of later parts (contracts, documents, assets, attendance and leave, performance) are added by those parts
 - Errors: 400 `errors.id` "The value of this field is not valid." for `0`; 401; 404 (outside the scope or unknown)
@@ -1570,6 +1570,65 @@ The labels are in the request's language.
 - The letter is composed again from the data of now. Response `data`: `{ "id": 12, "reference": "ELITE/2026/0001", "employee": { "id": 7, "code": "EMP-0007", "nameAr": "...", "nameEn": "..." }, "type": "ExperienceCertificate", "language": "ar", "issueDate": "2026-12-16", "documentId": 58, "fileName": "...pdf", "fileOriginalName": "letter.pdf", "createdAt": "..." }`; `outId` the letter; `message` "The letter was issued and saved in the employee's documents." / "تم إصدار الخطاب وحفظه في وثائق الموظف.".
 - A retry by the same user with the same `issueKey` returns the letter already issued and saves nothing.
 - 400: a missing field; `errors.file` with the reason of a refused file (not a PDF, a renamed file, too large). 409 "Complete the missing data before issuing the letter." / "أكمل البيانات الناقصة قبل إصدار الخطاب." with `data: { "missing": [ { "key": "endDate", "label": "Service end date" } ] }`; 409 on a reference taken (see References). 403 and 404 as in Who.
+
+## Assets
+
+Screen ش10 "العهد": company assets and their hand-over to employees (P3-A10). Every endpoint needs `HrAsset.Manage` (403 otherwise). Phase 3: when the installation switches off `Features.Employees`, these endpoints answer 404.
+
+**Rules:** an asset is with one employee at most; handing it again waits for its return (two hand-overs at the same moment: the second is refused like the first). An asset is handed to an employee in scope (outside it: 404) who is in service (onboarding, probation, active, suspended), never to oneself (409 "You cannot change your own file directly. Send a data change request instead."). A return is recorded for any employee in scope, a leaving one too, never by the holder. An asset with an employee is not deactivated. Every change is audited. The open assignments of an employee are listed in the employee file (`Employees/GetEmployeeById`, `openAssets`) and block the clearance of a leaving employee (P6-A2).
+
+**Proof files:** a hand-over and a return may carry a proof (a signed paper scanned: PDF, Word, Excel, or an image, within the document size limit). A proof opens (`Files/SignUrls`) for its employee and for a holder of `HrAsset.Manage` who sees the employee.
+
+### GetAssets
+
+`POST /api/Assets/GetAssets`
+
+```json
+{ "pageNumber": 1, "pageSize": 20, "assetTypeId": null, "search": "LAP", "availableOnly": false, "includeInactive": false }
+```
+
+- `availableOnly` keeps the active assets nobody holds (the hand-over form's list); `includeInactive` adds the inactive ones; `search` matches the description or the serial. `pageSize` up to 100.
+- Response `data`: `[ { "id": 4, "assetType": { "id": 61, "nameAr": "حاسب محمول", "nameEn": "Laptop" }, "description": "Dell Latitude 5440", "serialNumber": "LAP-0042", "isActive": true, "isHanded": true, "holder": { "id": 7, "code": "EMP-0007", "nameAr": "...", "nameEn": "..." } } ]`, by type then description; `totalCount`.
+- `holder` is the employee who has the asset now, given only when the user sees that employee (`null` otherwise, while `isHanded` stays `true`).
+
+### SaveAsset
+
+`POST /api/Assets/SaveAsset`
+
+```json
+{ "id": 0, "assetTypeId": 61, "description": "Dell Latitude 5440", "serialNumber": "LAP-0042", "isActive": true }
+```
+
+- `id` 0 adds an asset; otherwise the asset is edited (unknown: 404). `assetTypeId` is a value of the `AssetType` lookup; `description` up to 200 (required); `serialNumber` up to 100, unique when given.
+- Response `data`: the asset as in `GetAssets`; `outId` its id; `message` "The asset was saved." / "تم حفظ الأصل.".
+- 400 `errors.assetTypeId` "Choose an available asset type."; 409 "Another asset has this serial or number." / "يوجد أصل آخر بهذا الرقم التسلسلي أو الرقم." with `data: { "id": 3 }`; 409 "The asset is with an employee. Record its return first." / "الأصل مسلّم لموظف. سجّل استرداده أولاً." when deactivating a handed asset.
+
+### GetAssignments
+
+`POST /api/Assets/GetAssignments`
+
+```json
+{ "pageNumber": 1, "pageSize": 20, "status": "Handed", "employeeId": null, "assetTypeId": null, "search": null }
+```
+
+- `status`: `Handed` (open) or `Returned`, or `null` for both; `employeeId` gives one employee's history (outside the scope: 404); `search` matches the employee's name or code, or the asset's description or serial. Only the employees in scope are listed.
+- Response `data`: `[ { "id": 9, "asset": { ...as in GetAssets }, "employee": { "id": 7, "code": "EMP-0007", "nameAr": "...", "nameEn": "..." }, "status": "Handed", "handedOn": "2026-12-01", "handedCondition": "New", "handProofFileName": "...pdf", "handProofOriginalName": "receipt.pdf", "returnedOn": null, "returnedCondition": null, "returnProofFileName": null, "returnProofOriginalName": null } ]`, newest hand-over first (`Returned`: newest return first); `totalCount`.
+
+### Assign
+
+`POST /api/Assets/Assign` (multipart form)
+
+- `assetId`, `employeeId`, `handedOn` (required, not in the future), `condition` (up to 200), `proofFile` (optional).
+- Response `data`: the assignment as in `GetAssignments`; `outId` its id; `message` "The asset was handed to the employee." / "تم تسليم الأصل للموظف.".
+- 404: an unknown asset, or an employee outside the scope. 409: "The employee is not in service, so no asset is handed to them."; "The asset is inactive."; "The asset is already with an employee. Record its return before handing it again." / "الأصل مسلّم بالفعل لموظف. سجّل استرداده قبل تسليمه مرة أخرى."; one's own file. 400: "The date cannot be in the future."; `errors.proofFile` with the reason of a refused file.
+
+### Return
+
+`POST /api/Assets/Return` (multipart form)
+
+- `id` (the open assignment), `returnedOn` (required, not in the future, not before the hand-over), `condition` (up to 200), `proofFile` (optional).
+- Response `data`: the closed assignment; `message` "The return of the asset was recorded." / "تم تسجيل استرداد الأصل.". The asset can be handed again; the assignment stays in the history.
+- 404: an unknown assignment, or its employee outside the scope. 409 "This asset was already returned." / "تم استرداد هذا الأصل بالفعل."; one's own file. 400 `errors.returnedOn` "The return cannot be before the hand-over date."; a date in the future.
 
 ## Health
 

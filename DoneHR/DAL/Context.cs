@@ -65,6 +65,8 @@ namespace DAL
         public DbSet<ImportRow> ImportRows => Set<ImportRow>();
         public DbSet<LetterTemplate> LetterTemplates => Set<LetterTemplate>();
         public DbSet<IssuedLetter> IssuedLetters => Set<IssuedLetter>();
+        public DbSet<Asset> Assets => Set<Asset>();
+        public DbSet<AssetAssignment> AssetAssignments => Set<AssetAssignment>();
 
         /// <summary>
         /// The employees a user sees by relationship on a day (plan section 4.3): their own file, everyone

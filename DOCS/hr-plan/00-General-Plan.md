@@ -489,7 +489,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `Documents` | GetDocuments, AddDocument, ReplaceDocument, GetExpiring | `HrDocument.*` + scope | P3-A7 |
 | `Contracts` | GetContracts, AddContract, EditContract, RenewContract, GetVersions | `HrContract.*` + scope | P3-A8 |
 | `Letters` | GetTemplates, SaveTemplate, Preview, Issue | `HrLetter.Issue`, `HrSettings.Manage` for the templates | P3-A9 |
-| `Assets` | Get, Assign, Return | `HrAsset.Manage` | P3-A10 |
+| `Assets` | GetAssets, SaveAsset, GetAssignments, Assign, Return | `HrAsset.Manage` | P3-A10 |
 | `Onboarding` | Templates, GetChecklist, UpdateItem | `HrOnboarding.Manage`, item owner | P3-A11 |
 | `Workflows` | Get, Save, Activate, Stop, Preview | `HrWorkflow.Manage` | P4-A1 |
 | `Requests` | GetRequestTypes, SaveRequestType, Submit, GetMyRequests, GetRequestById, Resubmit, Withdraw, GetAll | Token + scope; `HrRequest.*` | P4-A2 |
@@ -603,7 +603,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P3-A7 | Documents and expiry alerts (ش09) | P3-A4 | Mustafa | Done |
 | P3-A8 | Contracts, renewal, versions (ش06, ش07) | P3-A4 | Mustafa | Done |
 | P3-A9 | Letters and templates, PDF (ش08) | P3-A8 | Mustafa | Done |
-| P3-A10 | Assets (ش10) | P3-A4 | - | Not Started |
+| P3-A10 | Assets (ش10) | P3-A4 | Mustafa | Done |
 | P3-A11 | Onboarding checklists (ش11) | P3-A2 | - | Not Started |
 | P4-A1 | Workflow engine and workflow setup (ش25) | Phase 3 | - | Not Started |
 | P4-A2 | Request types and HR requests (ش17, ش18) | P4-A1 | - | Not Started |

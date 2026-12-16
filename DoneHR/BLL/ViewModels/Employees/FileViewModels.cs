@@ -21,6 +21,10 @@ namespace BLL.ViewModels.Employees
 
         public EmployeeJobCardVM Job { get; set; } = new();
         public List<RequiredActionVM> RequiredActions { get; set; } = [];
+
+        /// <summary>The assets the employee holds now, for everyone who opens the file.</summary>
+        public List<OpenAssetVM> OpenAssets { get; set; } = [];
+
         public List<FileSectionVM> Sections { get; set; } = [];
     }
 

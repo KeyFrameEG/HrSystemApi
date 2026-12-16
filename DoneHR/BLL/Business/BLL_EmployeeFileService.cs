@@ -121,9 +121,23 @@ namespace BLL.Business
             file.Job = await record.Select(JobCards.Card).SingleAsync();
 
             file.RequiredActions = await RequiredActionsAsync(id, file, viewer);
+            file.OpenAssets = await OpenAssetsAsync(id);
             file.Sections = [.. FileSections.All.Where(viewer.CanRead).Select(s => new FileSectionVM { Key = s, CanEdit = viewer.CanEdit(s) })];
             return file;
         }
+
+        private Task<List<OpenAssetVM>> OpenAssetsAsync(int id) =>
+            _uow.DbContext.AssetAssignments.Where(a => a.EmployeeId == id && a.ReturnedOn == null)
+                .OrderBy(a => a.HandedOn).ThenBy(a => a.Id)
+                .Select(a => new OpenAssetVM
+                {
+                    AssignmentId = a.Id,
+                    AssetType = new NamedRefVM { Id = a.Asset.AssetTypeId, NameAr = a.Asset.AssetType.NameAr, NameEn = a.Asset.AssetType.NameEn },
+                    Description = a.Asset.Description,
+                    SerialNumber = a.Asset.SerialNumber,
+                    HandedOn = a.HandedOn,
+                })
+                .ToListAsync();
 
         /// <summary>
         /// What is missing or ending on the file, each shown to who handles it: identity and bank to who sees

@@ -1149,4 +1149,40 @@
   <data name="LetterField_reference" xml:space="preserve">
     <value>Reference</value>
   </data>
+  <data name="AssetSaved" xml:space="preserve">
+    <value>The asset was saved.</value>
+  </data>
+  <data name="AssetAssigned" xml:space="preserve">
+    <value>The asset was handed to the employee.</value>
+  </data>
+  <data name="AssetReturned" xml:space="preserve">
+    <value>The return of the asset was recorded.</value>
+  </data>
+  <data name="AssetTypeNotAvailable" xml:space="preserve">
+    <value>Choose an available asset type.</value>
+  </data>
+  <data name="AssetSerialTaken" xml:space="preserve">
+    <value>Another asset has this serial or number.</value>
+  </data>
+  <data name="AssetHanded" xml:space="preserve">
+    <value>The asset is with an employee. Record its return first.</value>
+  </data>
+  <data name="AssetInactive" xml:space="preserve">
+    <value>The asset is inactive.</value>
+  </data>
+  <data name="AssetAlreadyHanded" xml:space="preserve">
+    <value>The asset is already with an employee. Record its return before handing it again.</value>
+  </data>
+  <data name="AssetAlreadyReturned" xml:space="preserve">
+    <value>This asset was already returned.</value>
+  </data>
+  <data name="AssetEmployeeNotInService" xml:space="preserve">
+    <value>The employee is not in service, so no asset is handed to them.</value>
+  </data>
+  <data name="AssetReturnBeforeHand" xml:space="preserve">
+    <value>The return cannot be before the hand-over date.</value>
+  </data>
+  <data name="AssetDateNotFuture" xml:space="preserve">
+    <value>The date cannot be in the future.</value>
+  </data>
 </root>
