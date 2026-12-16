@@ -63,6 +63,8 @@ namespace DAL
         public DbSet<JobChange> JobChanges => Set<JobChange>();
         public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
         public DbSet<ImportRow> ImportRows => Set<ImportRow>();
+        public DbSet<LetterTemplate> LetterTemplates => Set<LetterTemplate>();
+        public DbSet<IssuedLetter> IssuedLetters => Set<IssuedLetter>();
 
         /// <summary>
         /// The employees a user sees by relationship on a day (plan section 4.3): their own file, everyone

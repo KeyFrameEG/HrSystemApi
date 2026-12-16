@@ -57,6 +57,7 @@ namespace Helper.Lookups
             public const string Passport = "DocumentType.Passport";
             public const string ResidencePermit = "DocumentType.ResidencePermit";
             public const string WorkPermit = "DocumentType.WorkPermit";
+            public const string Letter = "DocumentType.Letter";
         }
 
         public static class Relationship

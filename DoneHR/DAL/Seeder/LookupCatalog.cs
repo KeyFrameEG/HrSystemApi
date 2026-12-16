@@ -82,6 +82,7 @@ namespace DAL.Seeder
                 SystemValue(Key.DocumentType.Passport, "جواز السفر", "Passport"),
                 SystemValue(Key.DocumentType.ResidencePermit, "الإقامة", "Residence permit"),
                 SystemValue(Key.DocumentType.WorkPermit, "تصريح العمل", "Work permit"),
+                SystemValue(Key.DocumentType.Letter, "خطاب", "Letter"),
                 StartingValue("شهادة الميلاد", "Birth certificate"),
                 StartingValue("شهادة المؤهل الدراسي", "Education certificate"),
                 StartingValue("شهادة الموقف من التجنيد", "Military service status"),

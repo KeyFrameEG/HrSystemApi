@@ -1095,4 +1095,58 @@
   <data name="ContractEndAfterContractStart" xml:space="preserve">
     <value>يجب أن تكون نهاية العقد بعد تاريخ بدايته.</value>
   </data>
+  <data name="LetterTemplateSaved" xml:space="preserve">
+    <value>تم حفظ القالب.</value>
+  </data>
+  <data name="LetterIssued" xml:space="preserve">
+    <value>تم إصدار الخطاب وحفظه في وثائق الموظف.</value>
+  </data>
+  <data name="LetterMissingData" xml:space="preserve">
+    <value>أكمل البيانات الناقصة قبل إصدار الخطاب.</value>
+  </data>
+  <data name="LetterReferenceChanged" xml:space="preserve">
+    <value>أخذ خطاب آخر هذا المرجع. اعرض المعاينة مرة أخرى.</value>
+  </data>
+  <data name="LetterPlaceholderUnknown" xml:space="preserve">
+    <value>القالب يستخدم حقولاً غير معروفة: {0}.</value>
+  </data>
+  <data name="LetterHtmlNotAllowed" xml:space="preserve">
+    <value>القالب يقبل تنسيق النص فقط: الفقرات والعناوين والخط العريض والقوائم والجداول. لا يُسمح بالسكربتات والروابط والصور والإطارات والتعليقات.</value>
+  </data>
+  <data name="LetterField_employeeName" xml:space="preserve">
+    <value>اسم الموظف</value>
+  </data>
+  <data name="LetterField_employeeCode" xml:space="preserve">
+    <value>كود الموظف</value>
+  </data>
+  <data name="LetterField_position" xml:space="preserve">
+    <value>الوظيفة</value>
+  </data>
+  <data name="LetterField_department" xml:space="preserve">
+    <value>الإدارة</value>
+  </data>
+  <data name="LetterField_companyName" xml:space="preserve">
+    <value>الشركة</value>
+  </data>
+  <data name="LetterField_hireDate" xml:space="preserve">
+    <value>تاريخ التعيين</value>
+  </data>
+  <data name="LetterField_endDate" xml:space="preserve">
+    <value>تاريخ نهاية الخدمة</value>
+  </data>
+  <data name="LetterField_salary" xml:space="preserve">
+    <value>الراتب</value>
+  </data>
+  <data name="LetterField_recipient" xml:space="preserve">
+    <value>الجهة الموجه إليها</value>
+  </data>
+  <data name="LetterField_details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="LetterField_issueDate" xml:space="preserve">
+    <value>تاريخ الإصدار</value>
+  </data>
+  <data name="LetterField_reference" xml:space="preserve">
+    <value>المرجع</value>
+  </data>
 </root>

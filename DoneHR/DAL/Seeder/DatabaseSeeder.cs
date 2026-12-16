@@ -1,3 +1,4 @@
+using DAL.Entities.Employees;
 using DAL.Entities.Identity;
 using DAL.Entities.Organization;
 using Helper.Auth;
@@ -11,7 +12,8 @@ namespace DAL.Seeder
     /// <summary>
     /// Runs on every start after the migrations, in one transaction: creates the missing system roles,
     /// writes the permission names, grants the default permissions, seeds the lookups (LookupSeeder) and
-    /// the system and country settings (SettingSeeder), creates the first company once, and creates the
+    /// the system and country settings (SettingSeeder), creates the first company once, adds the missing
+    /// starting letter templates (LetterTemplateCatalog), and creates the
     /// first System Admin user only while the database has no user at all.
     /// A default permission is granted once only: in the run that creates its role, or in the run that
     /// adds the permission. A permission the admin later removes from a role is therefore never granted
@@ -47,6 +49,7 @@ namespace DAL.Seeder
             await new LookupSeeder(_context, _logger).SeedAsync();
             await new SettingSeeder(_context, _logger).SeedAsync();
             await SeedFirstCompanyAsync();
+            await SeedLetterTemplatesAsync();
             await SeedFirstAdminAsync(systemRoles.Single(r => r.Role.SystemKey == SystemRoleKeys.SystemAdmin).Role);
             await FillMissingSearchNamesAsync();
             await transaction.CommitAsync();
@@ -152,6 +155,20 @@ namespace DAL.Seeder
         }
 
         /// <summary>The first company starts with general names that HR replaces; HR adds the other companies.</summary>
+        /// <summary>A starting template for each letter type and language that has none; one HR has edited stays as it is.</summary>
+        private async Task SeedLetterTemplatesAsync()
+        {
+            var existing = await _context.LetterTemplates.IgnoreQueryFilters().Select(t => new { t.Type, t.Language }).ToListAsync();
+            var missing = LetterTemplateCatalog.Templates.Where(entry => !existing.Any(t => t.Type == entry.Type && t.Language == entry.Language)).ToList();
+            foreach (var entry in missing)
+                _context.LetterTemplates.Add(new LetterTemplate { Type = entry.Type, Language = entry.Language, Body = entry.Body });
+            if (missing.Count > 0)
+            {
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("Added {Count} letter templates.", missing.Count);
+            }
+        }
+
         private async Task SeedFirstCompanyAsync()
         {
             if (await _context.Companies.IgnoreQueryFilters().AnyAsync())

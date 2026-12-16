@@ -1509,6 +1509,68 @@ Every version of the contract that version `id` belongs to, version 1 first, as 
 - Response `data`: the new `ContractVM` (`change` `Renewal`); `message` "The contract was renewed as a new version. The previous version stays in the history." / "تم تجديد العقد بإصدار جديد. يبقى الإصدار السابق في السجل.".
 - 409: not the latest version; not signed ("Only a signed contract can be renewed. Edit the version awaiting signature instead." / "لا يُجدَّد إلا عقد موقّع. عدّل الإصدار الذي ينتظر التوقيع بدلاً من ذلك."); no end date ("A contract without an end date is not renewed." / "العقد غير المحدد المدة لا يُجدَّد."); an overlap. 400 on `startDate` "A renewal starts after the end of the previous version." / "يبدأ التجديد بعد نهاية الإصدار السابق.", and as in `AddContract`.
 
+## Letters
+
+Screen ش08 "الخطابات": letters from templates, previewed and issued as a PDF in the employee's documents (P3-A9). Phase 3: when the installation switches off `Features.Employees`, these endpoints answer 404.
+
+**How a letter is made:** the server fills the template of the type and language with the employee's data and wraps it in the header, footer, and logo of the employee's company (by the current job record); the frontend shows that HTML and turns it into a PDF in the browser (no PDF on the server), then sends the PDF to `Issue`. The HTML is one block: `<div class="hr-letter" dir="rtl|ltr" lang="ar|en">` with `<header class="hr-letter-header">` (`<img class="hr-letter-logo">` as a `data:` URI, so the browser draws it without fetching, `.hr-letter-company`, `.hr-letter-header-text`), `<main class="hr-letter-body">`, and `<footer class="hr-letter-footer">`; a missing value shows as `<span class="hr-letter-missing">[label]</span>`. The frontend styles these classes.
+
+**Types** (`type`): `Offer`, `SalaryCertificate`, `ExperienceCertificate`, `Warning`, `Contract`; **languages** (`language`): `ar` (right to left), `en` (left to right). The installation starts with a template for every type and language.
+
+**Placeholders**, written `{{key}}` in a template: `employeeName`, `employeeCode`, `position`, `department`, `companyName` (in the letter's language), `hireDate`, `endDate` (the day the service ended: resigned or terminated; missing while the employee is in service), `salary` (the pay terms of the employee's standing contract, see Contracts; salary packages come with P10-A2), `recipient` and `details` (typed in the screen; `details` keeps its lines), `issueDate` (today), `reference`. Dates are written `dd/MM/yyyy`. Every value is HTML-encoded.
+
+**Who:** `Preview` and `Issue` need `HrLetter.Issue` on an employee in scope (outside it: 404), in service or not, never oneself (409 "You cannot change your own file directly. Send a data change request instead."; an employee asks through a request, P4). A letter carrying the pay, a `SalaryCertificate` or any template using `{{salary}}`, also needs `HrPackage.View` (403 otherwise), even when it comes from an employee request; showing the pay is logged as a view of the salary group.
+
+**References:** `<company code>/<year>/<number>`, such as `ELITE/2026/0001`, counted per company and year. `Preview` shows the reference the issue will take, so the PDF carries it; `Issue` refuses another (409 "Another letter took this reference. Preview the letter again." with `data: { "reference": "ELITE/2026/0002" }`), which happens when another letter of the company was issued in between.
+
+**The PDF and who opens it:** the issued PDF is an employee document of type `DocumentType.Letter` ("خطاب" / "Letter"), its `notes` the reference, so it appears in `Documents/GetDocuments`. Its file opens (`Files/SignUrls`) for the employee, and for a holder of `HrDocument.List` or `HrLetter.Issue` who sees the employee; a letter carrying the pay also needs `HrPackage.View` or `HrPayroll.View`. The letter keeps the HTML it was issued from, encrypted at rest, and its issuer.
+
+### GetTemplates
+
+`GET /api/Letters/GetTemplates` (`HrLetter.Issue` or `HrSettings.Manage`; otherwise 403)
+
+```json
+{
+  "templates": [ { "id": 3, "type": "SalaryCertificate", "language": "ar", "body": "<h3>شهادة راتب</h3><p>...{{salary}}...</p>", "updatedAt": null } ],
+  "placeholders": [ { "key": "employeeName", "label": "Employee name" }, { "key": "endDate", "label": "Service end date" } ]
+}
+```
+
+The labels are in the request's language.
+
+### SaveTemplate
+
+`POST /api/Letters/SaveTemplate` (`HrSettings.Manage`)
+
+```json
+{ "type": "Warning", "language": "ar", "body": "<h3>إنذار</h3><p>{{employeeName}}</p><p style=\"color: #b00\">{{details}}</p>" }
+```
+
+- Replaces the template of the type and language. `body` up to 20,000 characters.
+- Text formatting only: the tags `p`, `br`, `b`, `strong`, `i`, `em`, `u`, `h1` to `h4`, `ul`, `ol`, `li`, `table`, `thead`, `tbody`, `tr`, `th`, `td`, `div`, `span`, `hr`, with the quoted attributes `class`, `style`, `dir`, `align`, `colspan`, `rowspan`; a value may not hold `javascript:`, `url(`, `expression`, `@import`, or a backslash; a literal `<` is written `&lt;`.
+- Response `data`: the saved template; `message` "The template was saved." / "تم حفظ القالب.".
+- 400 `errors.body`: "The template uses unknown placeholders: salaryy, boss." / "القالب يستخدم حقولاً غير معروفة: ..."; "The template may use text formatting only: paragraphs, headings, bold, lists, and tables. Scripts, links, images, frames, and comments are not allowed." / "القالب يقبل تنسيق النص فقط: ..."; an unknown `type` or `language`.
+
+### Preview
+
+`POST /api/Letters/Preview` (`HrLetter.Issue`)
+
+```json
+{ "employeeId": 7, "type": "ExperienceCertificate", "language": "ar", "recipient": "إلى من يهمه الأمر", "details": null }
+```
+
+- `recipient` up to 200, `details` up to 2,000.
+- Response `data`: `{ "html": "<div class=\"hr-letter\" dir=\"rtl\" lang=\"ar\">...</div>", "direction": "rtl", "reference": "ELITE/2026/0001", "missing": [ { "key": "endDate", "label": "Service end date" } ] }`. Issuing waits until `missing` is empty.
+
+### Issue
+
+`POST /api/Letters/Issue` (`HrLetter.Issue`, multipart form)
+
+- The fields of `Preview`, plus `issueKey` (required: a GUID the screen makes once per letter), `reference` (required: the one the preview showed), and `file` (required: the PDF made from the preview; PDF only, within the document size limit).
+- The letter is composed again from the data of now. Response `data`: `{ "id": 12, "reference": "ELITE/2026/0001", "employee": { "id": 7, "code": "EMP-0007", "nameAr": "...", "nameEn": "..." }, "type": "ExperienceCertificate", "language": "ar", "issueDate": "2026-12-16", "documentId": 58, "fileName": "...pdf", "fileOriginalName": "letter.pdf", "createdAt": "..." }`; `outId` the letter; `message` "The letter was issued and saved in the employee's documents." / "تم إصدار الخطاب وحفظه في وثائق الموظف.".
+- A retry by the same user with the same `issueKey` returns the letter already issued and saves nothing.
+- 400: a missing field; `errors.file` with the reason of a refused file (not a PDF, a renamed file, too large). 409 "Complete the missing data before issuing the letter." / "أكمل البيانات الناقصة قبل إصدار الخطاب." with `data: { "missing": [ { "key": "endDate", "label": "Service end date" } ] }`; 409 on a reference taken (see References). 403 and 404 as in Who.
+
 ## Health
 
 ### Health
