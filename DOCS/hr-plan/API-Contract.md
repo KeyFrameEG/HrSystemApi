@@ -945,7 +945,7 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
   - First contract (optional): `contractTypeId` (a `ContractType` value), `contractEndDate` (required for `ContractType.FixedTerm`, not allowed for `ContractType.Indefinite`, after `hireDate`), `noticeDays` (0 to 365), `weeklyHours` (1 to 168), `contractFile` (a document: PDF, Word, Excel, or a scan, as in the other uploads). The contract starts on the hire date and is saved signed (`Active`, version 1; see Contracts).
 - The save is one transaction: the code (from `General.EmployeeCodePattern`), the file, the hire job record, the first service status, the first contract and its file, and the account (a new one with the `Employee` role, or the linked one, which gets the `Employee` role when it lacks it, and the suggested role when asked; a linked account that gets a role has its sessions ended, as on the users screen, so it logs in again). A refused save leaves nothing.
 - Over the position's approved headcount (its holders plus the new employee): `Org.HeadcountOverflow` `Warn` saves and says so in the message, `Block` refuses.
-- Response data: the saved employee, for the result page: `employeeId` (also in `outId`), `code`, `nameAr`, `nameEn`, `userId`, `userName`, `serviceStatus`, `hireDate`, `probationEndDate`, `company`, `sector`, `department`, `position`, `grade`, `costCenter`, `manager`, `employmentType` (each `id`, `code` (null for a position and an employment type), `nameAr`, `nameEn`; the last four `null` when empty), `location` (with `city` and `country`), `noManagerReason`, `contract` (`id`, `contractType`, `startDate`, `endDate`, `noticeDays`, `weeklyHours`, `fileName` (for `Files/SignUrls`), `fileOriginalName`; `null` without a contract), `suggestedRole` (`id`, `nameAr`, `nameEn`, `granted`; `null` when the position suggests none), `nextActions` (in order: `CompleteFile`, `AddContract` (no contract), `FollowOnboarding`, `GrantSuggestedRole` (a suggested role the account lacks): the buttons "استكمال الملف", "إضافة عقد", "متابعة التجهيز"); `message` "The employee file was created." / "تم إنشاء ملف الموظف.", or "The employee file was created. The position now has more holders than its approved headcount." / "تم إنشاء ملف الموظف. أصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد." (saved over the headcount with `Warn`: show it as a warning)
+- Response data: the saved employee, for the result page: `employeeId` (also in `outId`), `code`, `nameAr`, `nameEn`, `userId`, `userName`, `serviceStatus`, `hireDate`, `probationEndDate`, `company`, `sector`, `department`, `position`, `grade`, `costCenter`, `manager`, `employmentType` (each `id`, `code` (null for a position and an employment type), `nameAr`, `nameEn`; the last four `null` when empty), `location` (with `city` and `country`), `noManagerReason`, `contract` (`id`, `contractType`, `startDate`, `endDate`, `noticeDays`, `weeklyHours`, `fileName` (for `Files/SignUrls`), `fileOriginalName`; `null` without a contract), `suggestedRole` (`id`, `nameAr`, `nameEn`, `granted`; `null` when the position suggests none), `hasOnboardingChecklist` (an onboarding checklist was made: start status `Onboarding` or `Probation`; see Onboarding), `nextActions` (in order: `CompleteFile`, `AddContract` (no contract), `FollowOnboarding` (with a checklist), `GrantSuggestedRole` (a suggested role the account lacks): the buttons "استكمال الملف", "إضافة عقد", "متابعة التجهيز"); `message` "The employee file was created." / "تم إنشاء ملف الموظف.", or "The employee file was created. The position now has more holders than its approved headcount." / "تم إنشاء ملف الموظف. أصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد." (saved over the headcount with `Warn`: show it as a warning)
 - Errors:
   - 400 "This field is required." on each required field (see Required fields), on `requestId` when empty, and on `contractTypeId` when other contract fields or a file are sent without it; 400 "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة." on an id of `0` or a value that is not a number or a date.
   - 400 on the choices, all at once: `errors.companyId` "Choose an active company." / "اختر شركة نشطة."; `errors.locationId` "Choose an active branch." / "اختر فرعًا نشطًا." or "Choose a branch of the chosen company." / "اختر فرعًا من الشركة المختارة."; `errors.departmentId` "Choose an active department." / "اختر إدارة نشطة." or "Choose a department of the chosen company." / "اختر إدارة من الشركة المختارة."; `errors.positionId` "Choose an active position." / "اختر وظيفة نشطة." or "Choose a position of the chosen department." / "اختر وظيفة من الإدارة المختارة."; `errors.gradeId` "Choose an active grade." / "اختر درجة نشطة."; `errors.costCenterId` "Choose an active cost center." / "اختر مركز تكلفة نشطًا." or "Choose a cost center of the chosen company." / "اختر مركز تكلفة من الشركة المختارة."; `errors.managerEmployeeId` "Choose a line manager in service, other than the employee." / "اختر مديرًا مباشرًا في الخدمة غير الموظف نفسه.".
@@ -971,7 +971,7 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
   "contract": { "id": 9, "contractType": { "id": 44, "code": null, "nameAr": "محدد المدة", "nameEn": "Fixed term" },
                 "startDate": "2026-12-15", "endDate": "2027-12-14", "noticeDays": 30, "weeklyHours": 40,
                 "fileName": "c1d2e3....pdf", "fileOriginalName": "contract.pdf" },
-  "suggestedRole": null, "nextActions": ["CompleteFile", "FollowOnboarding"] }
+  "suggestedRole": null, "hasOnboardingChecklist": true, "nextActions": ["CompleteFile", "FollowOnboarding"] }
 ```
 
 **Contract files:** a contract file opens (`Files/SignUrls`) for a holder of `HrContract.List` or `HrContract.Manage` who sees the employee, and for a System Admin.
@@ -1629,6 +1629,70 @@ Screen ش10 "العهد": company assets and their hand-over to employees (P3-A1
 - `id` (the open assignment), `returnedOn` (required, not in the future, not before the hand-over), `condition` (up to 200), `proofFile` (optional).
 - Response `data`: the closed assignment; `message` "The return of the asset was recorded." / "تم تسجيل استرداد الأصل.". The asset can be handed again; the assignment stays in the history.
 - 404: an unknown assignment, or its employee outside the scope. 409 "This asset was already returned." / "تم استرداد هذا الأصل بالفعل."; one's own file. 400 `errors.returnedOn` "The return cannot be before the hand-over date."; a date in the future.
+
+## Onboarding
+
+Screen ش11 "التهيئة": a new employee's checklist, made from the onboarding template (P3-A11). Phase 3: when the installation switches off `Features.Employees`, these endpoints answer 404.
+
+**When a checklist is made:** once, when an employee is created (`Employees/CreateEmployee`, and the rows of an import) with the start status `Onboarding` or `Probation`, inside the same save; a retry with the same `requestId` makes no second one. An employee saved as `Active` is already working (a file registered late) and gets none; neither does an installation whose template is empty. The summary of `CreateEmployee` gives `hasOnboardingChecklist` and then the `FollowOnboarding` next action.
+
+**Items:** each item copies the template's title, owner, and proof rule, and gets a due date of the start date plus the item's `offsetDays` (negative before it). Owners (`ownerKind`): `Hr` (the holders of `HrOnboarding.Manage` who see the employee), `LineManager` (the user of the employee's line manager when the checklist is made; `Hr` when the employee has no manager with an active account), `User` (`ownerUser`), `Role` (every user of `ownerRole`, such as IT). Statuses (`status`): `NotStarted`, `InProgress`, `WaitingProof`, `Done`. `progress` is the percent of items done (100 only when every item is done). `externalTaskId` links an item to a task in Done; it stays empty until P15-A7. A later change to the template does not touch the checklists already made.
+
+**Who:** a holder of `HrOnboarding.Manage` sees and updates every item of the employees in scope, never of their own checklist (409 "You cannot change your own file directly. Send a data change request instead."); an item's owner (its user, or a user of its role) sees and updates that item wherever the employee is; anyone else gets 404. Every change is audited.
+
+**Notification** (group `ChecklistItem`): when a checklist is made, each owner gets one notification `OnboardingItemsAssigned`, "{count} onboarding items of employee {code} are assigned to you; the first is due on {date}." / "أُسند إليك {count} من بنود تهيئة الموظف {code}، وأولها مستحق في {date}.", with the target `entityType` `OnboardingChecklist` and `entityId` the employee's id (as `GetChecklist` takes).
+
+**Proof files:** a proof (PDF, Word, Excel, or an image, within the document size limit) opens (`Files/SignUrls`) for a holder of `HrOnboarding.Manage` who sees the employee and for the item's owner.
+
+### GetTemplates
+
+`GET /api/Onboarding/GetTemplates` (`HrOnboarding.Manage`)
+
+- Response `data`: the items in order: `[ { "id": 1, "titleAr": "استكمال بيانات ملف الموظف ووثائقه", "titleEn": "Complete the employee file and documents", "ownerKind": "Hr", "ownerUser": null, "ownerRole": null, "offsetDays": 0, "requiresProof": false } ]`; `ownerUser` and `ownerRole` are `{ "id": "...", "nameAr": "...", "nameEn": "..." }` for a `User` or `Role` item.
+- The installation starts with six items: complete the file and documents, sign the contract and policies (proof required), register the fingerprint on the branch device, hand over the assets (all `Hr`, day 0), introduce the team (`LineManager`, day 1), and a follow-up meeting after the first month (`LineManager`, day 30).
+
+### SaveTemplate
+
+`POST /api/Onboarding/SaveTemplate` (`HrOnboarding.Manage`)
+
+```json
+{ "items": [
+  { "id": 1, "titleAr": "استكمال الملف", "titleEn": "Complete the file", "ownerKind": "Hr", "offsetDays": 0, "requiresProof": false },
+  { "id": 0, "titleAr": "تجهيز الحاسب والبريد", "titleEn": "Prepare the laptop and email", "ownerKind": "Role", "ownerRoleId": "8c1e...", "offsetDays": -2, "requiresProof": true }
+] }
+```
+
+- The whole template in its order: an item with `id` 0 is added, an existing item left out is removed. Up to 50 items; titles up to 200 (both required); `offsetDays` from -90 to 365; `ownerUserId` only for `User` (an active user), `ownerRoleId` only for `Role` (an existing role).
+- Response `data`: the saved template as in `GetTemplates`; `message` "The onboarding template was saved." / "تم حفظ قالب التهيئة.".
+- 400: a missing or too long title, an unknown `ownerKind`, `offsetDays` out of range, a repeated `id`; `errors["items[0].ownerUserId"]` "Choose an active user." / "اختر مستخدمًا نشطًا."; `errors["items[0].ownerRoleId"]` "Choose an existing role." / "اختر دورًا موجودًا.". 404: an `id` that is not an item of the template.
+
+### GetChecklist
+
+`GET /api/Onboarding/GetChecklist?employeeId=7` (signed in; see Who)
+
+- Response `data`: `{ "employee": { "id": 7, "code": "EMP-0007", "nameAr": "...", "nameEn": "..." }, "progress": 43, "itemCount": 7, "doneCount": 3, "items": [ { "id": 31, "employee": { ... }, "titleAr": "...", "titleEn": "...", "ownerKind": "LineManager", "ownerUser": { "id": "...", "nameAr": "...", "nameEn": "..." }, "ownerRole": null, "dueDate": "2026-12-17", "isOverdue": false, "status": "InProgress", "requiresProof": false, "proofFileName": null, "proofOriginalName": null, "notes": "Booked for Sunday", "doneAt": null, "doneBy": null, "externalTaskId": null, "canUpdate": true } ] }`.
+- `items` are those the user may see: all of them for `HrOnboarding.Manage` in scope, the user's own items for an owner; `progress`, `itemCount`, and `doneCount` count the whole checklist. `isOverdue`: not done and the due date has passed.
+- 404: no checklist for the employee (an employee saved as `Active`), or nothing in it the user may see.
+
+### UpdateItem
+
+`POST /api/Onboarding/UpdateItem` (multipart form; see Who)
+
+- `id`, `status` (required), `notes` (up to 1,000; replaces the item's notes, empty clears them), `proofFile` (optional; replaces the item's proof).
+- `Done` records who and when (`doneBy`, `doneAt`); leaving `Done` clears them. An item with `requiresProof` is done only with a proof, already on it or sent now: 409 "This item needs a proof file before it is marked done." / "هذا البند يحتاج ملف إثبات قبل اعتباره منجزًا." otherwise.
+- Response `data`: the item as in `GetChecklist`; `outId` its id; `message` "The item was updated." / "تم تحديث البند.".
+- 400: a missing or unknown `status`; `errors.proofFile` with the reason of a refused file. 404: an unknown item, or one the user may not change. 409: one's own checklist, a missing proof.
+
+### GetMyItems
+
+`POST /api/Onboarding/GetMyItems` (signed in)
+
+```json
+{ "pageNumber": 1, "pageSize": 20, "status": null, "openOnly": true }
+```
+
+- The user's items across checklists: their own, their roles', and the `Hr` items of the employees they see when they hold `HrOnboarding.Manage` (never of their own checklist). `openOnly` (default `true`) leaves out the done ones; `status` keeps one status. `pageSize` up to 100.
+- Response `data`: items as in `GetChecklist` (each with its `employee`), by due date; `totalCount`.
 
 ## Health
 

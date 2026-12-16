@@ -67,6 +67,9 @@ namespace DAL
         public DbSet<IssuedLetter> IssuedLetters => Set<IssuedLetter>();
         public DbSet<Asset> Assets => Set<Asset>();
         public DbSet<AssetAssignment> AssetAssignments => Set<AssetAssignment>();
+        public DbSet<OnboardingTemplateItem> OnboardingTemplateItems => Set<OnboardingTemplateItem>();
+        public DbSet<OnboardingChecklist> OnboardingChecklists => Set<OnboardingChecklist>();
+        public DbSet<OnboardingItem> OnboardingItems => Set<OnboardingItem>();
 
         /// <summary>
         /// The employees a user sees by relationship on a day (plan section 4.3): their own file, everyone

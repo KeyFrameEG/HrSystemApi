@@ -40,6 +40,7 @@ namespace BLL.Infrastructure.Notifications
         {
             [DocumentExpiryAlerts.NotificationType] = NotificationGroups.Expiry,
             [ContractExpiryAlerts.NotificationType] = NotificationGroups.Expiry,
+            [OnboardingChecklists.NotificationType] = NotificationGroups.ChecklistItem,
         };
 
         /// <summary>Throws for a type that is not registered here: a programming error, not a user's.</summary>

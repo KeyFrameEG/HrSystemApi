@@ -1185,4 +1185,22 @@
   <data name="AssetDateNotFuture" xml:space="preserve">
     <value>The date cannot be in the future.</value>
   </data>
+  <data name="OnboardingTemplateSaved" xml:space="preserve">
+    <value>The onboarding template was saved.</value>
+  </data>
+  <data name="OnboardingItemUpdated" xml:space="preserve">
+    <value>The item was updated.</value>
+  </data>
+  <data name="OnboardingProofRequired" xml:space="preserve">
+    <value>This item needs a proof file before it is marked done.</value>
+  </data>
+  <data name="OnboardingOwnerUserNotFound" xml:space="preserve">
+    <value>Choose an active user.</value>
+  </data>
+  <data name="OnboardingOwnerRoleNotFound" xml:space="preserve">
+    <value>Choose an existing role.</value>
+  </data>
+  <data name="Notification_OnboardingItemsAssigned" xml:space="preserve">
+    <value>{count} onboarding items of employee {code} are assigned to you; the first is due on {date}.</value>
+  </data>
 </root>

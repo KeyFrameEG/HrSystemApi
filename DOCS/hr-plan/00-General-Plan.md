@@ -454,7 +454,7 @@ All entities inherit the base entity. Configurations in `DAL/Config/`, with a qu
 |---|---|---|
 | Platform | `ApplicationUser`, `ApplicationRole`, role claims, `UserSession`, `LookupCategory`, `Lookup`, `StoredFile`, `Notification`, `NotificationSetting`, `AuditLog`, `SensitiveViewLog`, `HrSetting` | Phase 1 |
 | Organization | `Company` (several), `Sector`, `Department`, `Position`, `Grade`, `Location` (branch, with its company and country), `CostCenter` | Phase 2 |
-| Employee | `Employee`, `EmployeeJobRecord` (effective-dated job), `EmployeeStatusHistory`, `EmployeeChangeLog`, `EmergencyContact`, `Dependent`, `Education`, `Experience`, `EmployeeBankAccount`, `EmployeeDocument`, `Contract`, `ContractVersion`, `LetterTemplate`, `IssuedLetter`, `Asset`, `AssetAssignment`, `ChecklistTemplate`, `ChecklistTemplateItem`, `ChecklistRun`, `ChecklistRunItem`, `ImportBatch`, `ImportRow` | Phase 3 |
+| Employee | `Employee`, `EmployeeJobRecord` (effective-dated job), `EmployeeStatusHistory`, `EmployeeChangeLog`, `EmergencyContact`, `Dependent`, `Education`, `Experience`, `EmployeeBankAccount`, `EmployeeDocument`, `EmployeeContract` (each version a row), `LetterTemplate`, `IssuedLetter`, `Asset`, `AssetAssignment`, `OnboardingTemplateItem`, `OnboardingChecklist`, `OnboardingItem`, `ImportBatch`, `ImportRow` | Phase 3 |
 | Requests and workflow | `RequestType`, `HrRequest`, `HrRequestAttachment`, `WfDefinition`, `WfDefinitionVersion`, `WfStep`, `WfInstance`, `WfInstanceStep`, `WfAction`, `Delegation` | Phase 4 |
 | Leave | `LeaveType`, `LeavePolicy`, `WorkCalendar`, `PublicHoliday`, `LeaveBalance`, `LeaveBalanceEntry`, `LeaveRequest`, `LeaveRequestDay`, `LeaveCancellation` | Phase 5 |
 | Offboarding | `OffboardingCase`, `HandoverItem`, `ClearanceItem`, `ExitInterview`, `Settlement`, `SettlementLine` | Phase 6, P11-A6 |
@@ -490,7 +490,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `Contracts` | GetContracts, AddContract, EditContract, RenewContract, GetVersions | `HrContract.*` + scope | P3-A8 |
 | `Letters` | GetTemplates, SaveTemplate, Preview, Issue | `HrLetter.Issue`, `HrSettings.Manage` for the templates | P3-A9 |
 | `Assets` | GetAssets, SaveAsset, GetAssignments, Assign, Return | `HrAsset.Manage` | P3-A10 |
-| `Onboarding` | Templates, GetChecklist, UpdateItem | `HrOnboarding.Manage`, item owner | P3-A11 |
+| `Onboarding` | GetTemplates, SaveTemplate, GetChecklist, UpdateItem, GetMyItems | `HrOnboarding.Manage`, item owner | P3-A11 |
 | `Workflows` | Get, Save, Activate, Stop, Preview | `HrWorkflow.Manage` | P4-A1 |
 | `Requests` | GetRequestTypes, SaveRequestType, Submit, GetMyRequests, GetRequestById, Resubmit, Withdraw, GetAll | Token + scope; `HrRequest.*` | P4-A2 |
 | `Approvals` | GetInbox, GetDecision, Approve, Reject, Return, BulkApprove | Step holder | P4-A3 |
@@ -604,7 +604,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P3-A8 | Contracts, renewal, versions (ش06, ش07) | P3-A4 | Mustafa | Done |
 | P3-A9 | Letters and templates, PDF (ش08) | P3-A8 | Mustafa | Done |
 | P3-A10 | Assets (ش10) | P3-A4 | Mustafa | Done |
-| P3-A11 | Onboarding checklists (ش11) | P3-A2 | - | Not Started |
+| P3-A11 | Onboarding checklists (ش11) | P3-A2 | Mustafa | Done |
 | P4-A1 | Workflow engine and workflow setup (ش25) | Phase 3 | - | Not Started |
 | P4-A2 | Request types and HR requests (ش17, ش18) | P4-A1 | - | Not Started |
 | P4-A3 | Approvals inbox, decision, bulk approval (ش23, ش24) | P4-A2 | - | Not Started |

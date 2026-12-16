@@ -1185,4 +1185,22 @@
   <data name="AssetDateNotFuture" xml:space="preserve">
     <value>لا يمكن أن يكون التاريخ في المستقبل.</value>
   </data>
+  <data name="OnboardingTemplateSaved" xml:space="preserve">
+    <value>تم حفظ قالب التهيئة.</value>
+  </data>
+  <data name="OnboardingItemUpdated" xml:space="preserve">
+    <value>تم تحديث البند.</value>
+  </data>
+  <data name="OnboardingProofRequired" xml:space="preserve">
+    <value>هذا البند يحتاج ملف إثبات قبل اعتباره منجزًا.</value>
+  </data>
+  <data name="OnboardingOwnerUserNotFound" xml:space="preserve">
+    <value>اختر مستخدمًا نشطًا.</value>
+  </data>
+  <data name="OnboardingOwnerRoleNotFound" xml:space="preserve">
+    <value>اختر دورًا موجودًا.</value>
+  </data>
+  <data name="Notification_OnboardingItemsAssigned" xml:space="preserve">
+    <value>أُسند إليك {count} من بنود تهيئة الموظف {code}، وأولها مستحق في {date}.</value>
+  </data>
 </root>

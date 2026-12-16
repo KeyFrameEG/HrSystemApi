@@ -35,6 +35,9 @@ namespace BLL.Business
 
         public static readonly ServiceStatus[] StartStatuses = [ServiceStatus.Onboarding, ServiceStatus.Probation, ServiceStatus.Active];
 
+        /// <summary>A new joiner gets an onboarding checklist; an employee saved as Active is already working (a file registered late).</summary>
+        private static readonly string[] OnboardingStatuses = [nameof(ServiceStatus.Onboarding), nameof(ServiceStatus.Probation)];
+
         private readonly IUnitOfWork _uow;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IUsersService _users;
@@ -45,6 +48,7 @@ namespace BLL.Business
         private readonly IFileStore _files;
         private readonly ISessionRevocation _sessions;
         private readonly ICurrentUser _currentUser;
+        private readonly IOnboardingChecklists _onboarding;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
         public BLL_HiringService(
@@ -58,6 +62,7 @@ namespace BLL.Business
             IFileStore files,
             ISessionRevocation sessions,
             ICurrentUser currentUser,
+            IOnboardingChecklists onboarding,
             IStringLocalizer<SharedResource> localizer)
         {
             _uow = uow;
@@ -70,6 +75,7 @@ namespace BLL.Business
             _files = files;
             _sessions = sessions;
             _currentUser = currentUser;
+            _onboarding = onboarding;
             _localizer = localizer;
         }
 
@@ -150,6 +156,7 @@ namespace BLL.Business
 
             int? employeeId = null;
             var overHeadcount = false;
+            var checklistMade = false;
             await _uow.InTransactionAsync(async () =>
             {
                 await OrgStructureLock.AcquireAsync(_uow);
@@ -165,7 +172,11 @@ namespace BLL.Business
                 await SaveAccountAsync(model, person, employeeId.Value, roleIds);
                 await RemoveDraftAsync(model.DraftId);
                 await SaveContractFileAsync(model, hire.Contract, employeeId.Value);
+                if (OnboardingStatuses.Contains(model.StartStatus!))
+                    checklistMade = await _onboarding.CreateAsync(employeeId.Value, model.HireDate!.Value, model.ManagerEmployeeId);
             });
+            if (checklistMade)
+                await _onboarding.NotifyOwnersAsync(employeeId!.Value);
             return (await SummaryAsync(employeeId!.Value), overHeadcount);
         }
 
@@ -479,6 +490,7 @@ namespace BLL.Business
                     Granted = context.UserRoles.Any(ur => ur.RoleId == r.Id && ur.UserId == summary.UserId),
                 })
                 .SingleAsync();
+            summary.HasOnboardingChecklist = await context.OnboardingChecklists.AnyAsync(c => c.EmployeeId == employeeId);
             summary.NextActions = NextActions(summary);
             return summary;
         }
@@ -504,7 +516,8 @@ namespace BLL.Business
             var actions = new List<string> { "CompleteFile" };
             if (summary.Contract == null)
                 actions.Add("AddContract");
-            actions.Add("FollowOnboarding");
+            if (summary.HasOnboardingChecklist)
+                actions.Add("FollowOnboarding");
             if (summary.SuggestedRole is { Granted: false })
                 actions.Add("GrantSuggestedRole");
             return actions;

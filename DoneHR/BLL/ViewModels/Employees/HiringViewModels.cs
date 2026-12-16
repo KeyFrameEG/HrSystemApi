@@ -207,7 +207,8 @@ namespace BLL.ViewModels.Employees
 
     /// <summary>
     /// The saved employee, for the review step and the next actions. NextActions: CompleteFile, AddContract
-    /// (no first contract), FollowOnboarding, GrantSuggestedRole (the position suggests a role the account lacks).
+    /// (no first contract), FollowOnboarding (an onboarding checklist was made), GrantSuggestedRole (the position
+    /// suggests a role the account lacks).
     /// </summary>
     public class EmployeeCreatedVM
     {
@@ -232,6 +233,7 @@ namespace BLL.ViewModels.Employees
         public NamedRefVM? CostCenter { get; set; }
         public CreatedContractVM? Contract { get; set; }
         public SuggestedRoleVM? SuggestedRole { get; set; }
+        public bool HasOnboardingChecklist { get; set; }
         public List<string> NextActions { get; set; } = [];
     }
 }
