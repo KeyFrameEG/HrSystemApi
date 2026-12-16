@@ -878,7 +878,7 @@ The branch object (`LocationVM`): `id`, `name` (request language), `nameAr`, `na
 
 ## Employees
 
-Employee files. This part (P3-A2) creates them: screen ش03 "إنشاء موظف", a form in four steps (the person, the job data, the first contract, the review). Phase 3: when the installation switches off `Features.Employees`, every `Employees` endpoint answers 404. The directory and the file come with P3-A3 and P3-A4.
+Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in four steps (the person, the job data, the first contract, the review). P3-A3 adds the directory (ش02), the org chart (ش12), and the typed employee picker. Phase 3: when the installation switches off `Features.Employees`, every `Employees` endpoint answers 404.
 
 **One file per person:** an account has at most one file. Before step 2, call `CheckPerson` with the chosen account or the typed work email: when it returns `employee`, show "لهذا الشخص ملف موظف بالفعل" with a link to that file instead of continuing (scenario 1); when it returns only `account` for a typed email, offer to link that account. `CreateEmployee` refuses the same cases with a 409 whose `data` says what exists.
 
@@ -1009,6 +1009,72 @@ Employee files. This part (P3-A2) creates them: screen ش03 "إنشاء موظف
 - Response data: `null`; `message` "The draft was deleted." / "تم حذف المسودة."
 - Errors: 400 `errors.id`; 401; 403; 404
 - Status: Ready on `feature/hr-p3`
+
+### GetEmployees
+- Verb / Route: `POST api/Employees/GetEmployees` (screen ش02 "دليل الموظفين", tab "الدليل")
+- Permission: a signed-in user who holds `HrEmployee.List` or `HrEmployee.ViewAll` (HR), or who has people under them by relationship (a line manager, a department head, a sector head). Anyone else: 403 (hide the menu item for them). The rows are always limited to the user's scope (plan section 4.3)
+- Request: `pageNumber`, `pageSize` (1 to 100, default 10), `sortBy` (`code` the default, `nameAr`, `nameEn`, `hireDate`, `serviceStatus`), `sortType` (`asc`, `desc`); filters, all optional and combined: `search` (up to 100: part of a name with the Arabic spelling rule, "احمد" finds "أحمد", or of the code), `companyId` (the header's company choice), `sectorId`, `departmentId` (that department only), `positionId`, `managerEmployeeId`, `locationId`, `employmentTypeId`, `serviceStatus` (`Onboarding`, `Probation`, `Active`, `Suspended`, `Resigned`, `Terminated`)
+- Without `serviceStatus` the list holds employees in service (Onboarding, Probation, Active, Suspended). `Resigned` and `Terminated` list only for HR (`HrEmployee.List`, `HrEmployee.ViewAll`); for a manager they give an empty list. No match is an empty list with `totalCount` 0, never an error
+- Response data: the page of rows; `totalCount` = all matching rows. Each row: `id`, `code`, `nameAr`, `nameEn`, `company` (`id`, `code`, `nameAr`, `nameEn`), `location` (`id`, `nameAr`, `nameEn`, `city`, `country`: show "القاهرة · مصر"), `sector`, `department` (`id`, `code`, `nameAr`, `nameEn`), `position` (`id`, `nameAr`, `nameEn`), `manager` (`id`, `code`, `nameAr`, `nameEn`, or `null`), `employmentType` (`id`, `nameAr`, `nameEn`, or `null`), `hireDate`, `serviceStatus`, `availability` (array of the daily badges `OnLeave`, `Offboarding`; empty until leave and offboarding exist, P5 and P6). The job data is the record of today: the last one for an employee whose service ended, the first one for a hire still ahead. Identity, bank, and pay are never in the list. The photo comes with the employee file (P3-A4)
+- Errors: 400 `errors.<field>` "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة." (a page size above 100, an id of `0`, an unknown `serviceStatus` or `sortBy`); 401; 403
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "isDone": true, "message": "Request completed successfully.", "totalCount": 37, "data": [
+  { "id": 15, "code": "EMP-0015", "nameAr": "منى علي", "nameEn": "Mona Ali",
+    "company": { "id": 2, "code": "ELITE", "nameAr": "شركة النخبة", "nameEn": "Elite Tech" },
+    "location": { "id": 3, "nameAr": "فرع الرياض", "nameEn": "Riyadh", "city": "الرياض", "country": "SA" },
+    "sector": { "id": 2, "code": "TECH", "nameAr": "التقنية", "nameEn": "Technology" },
+    "department": { "id": 3, "code": "D-220", "nameAr": "التصميم", "nameEn": "Design" },
+    "position": { "id": 7, "nameAr": "مصمم واجهات", "nameEn": "UI Designer" },
+    "manager": { "id": 3, "code": "EMP-0003", "nameAr": "سارة محمود", "nameEn": "Sara Mahmoud" },
+    "employmentType": { "id": 41, "nameAr": "دوام كامل", "nameEn": "Full time" },
+    "hireDate": "2024-07-01", "serviceStatus": "Active", "availability": [] } ] }
+```
+
+### GetOrgChart
+- Verb / Route: `POST api/Employees/GetOrgChart` (screen ش12 "الهيكل التنظيمي": tabs "الهيكل" and "عرض قائمة")
+- Permission: a signed-in user. The structure (companies, branches, sectors, departments, heads, counts, vacancies) is shown to everyone; the employees on the cards are only those in the user's scope (an employee sees only themself, a line manager their team)
+- Request: `companyId` (optional: the header's company choice), `sectorId` (optional: "القطاع أو الإدارة"), `search` (optional, up to 100: "بحث باسم موظف", the same rule as `GetEmployees`; the structure stays and only matching employees are listed), `includeInactive` (bool, default `false`: inactive companies, sectors, and departments)
+- Response data: `currency` (the system currency, for "سيستم واحد · عملة واحدة"), `companies` (each: `id`, `code`, `name`, `branches` (`id`, `name`, `city`, `country`: "الفروع: القاهرة (مصر)، الرياض (السعودية)"), `sectors` (each: `id`, `code`, `name`, `headName` ("مدير القطاع"), `isActive`, `departments` in tree order: `id`, `code`, `name`, `parentId`, `level` (0 under the sector, 1 below it, ...), `headName` ("رئيس الإدارة"), `employeeCount` (everyone in service, as on the organization screens), `vacantCount` (open places of its active positions), `isActive`, `employees` (in scope, by name: `id`, `code`, `name`, `positionName`, `availability`), `vacancies` (the positions with open places: `positionId`, `positionName`, `vacantCount`; a position whose holders fill its approved headcount is not listed)))), `list` (the "عرض قائمة" rows, one per department: `departmentId`, `companyName`, `sectorName`, `departmentName`, `parentDepartmentName`, `headName`, `employeeCount`). Names are in the request language (the other name when it is empty). Cards carry no identity, bank, or pay data
+- Errors: 400 `errors.companyId` or `errors.sectorId` for `0`; 401
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "currency": "USD", "companies": [ { "id": 2, "code": "ELITE", "name": "شركة النخبة",
+    "branches": [ { "id": 1, "name": "فرع القاهرة", "city": "القاهرة", "country": "EG" } ],
+    "sectors": [ { "id": 2, "code": "TECH", "name": "التقنية", "headName": "طارق نبيل", "isActive": true, "departments": [
+      { "id": 4, "code": "D-210", "name": "البرمجة", "parentId": null, "level": 0, "headName": "كريم حسن", "employeeCount": 6, "vacantCount": 2, "isActive": true,
+        "employees": [ { "id": 12, "code": "EMP-0012", "name": "أحمد سامي", "positionName": "مطور واجهات", "availability": [] } ],
+        "vacancies": [ { "positionId": 9, "positionName": "مطور خلفية", "vacantCount": 2 } ] } ] } ] } ],
+  "list": [ { "departmentId": 4, "companyName": "شركة النخبة", "sectorName": "التقنية", "departmentName": "البرمجة",
+              "parentDepartmentName": null, "headName": "كريم حسن", "employeeCount": 6 } ] }
+```
+
+### GetEmployeePicker
+- Verb / Route: `POST api/Employees/GetEmployeePicker`
+- What it is: the one typed search behind every field that chooses an employee (plan section 2.11). Call it as the user types; an empty `search` gives the first page
+- Request: `purpose` (required, see the table), `search` (optional, up to 100: part of a name with the Arabic spelling rule, or of the code), `companyId` (optional: employees working for that company), `employeeId` (optional, `Manager` only: the employee being edited; they and everyone under them in the reporting chain are left out), `locationId` (optional, `DeviceUser` only: the device's branch)
+- Response data: up to 20 employees by Arabic name: `id`, `code`, `nameAr`, `nameEn`, `department` (`id`, `code`, `nameAr`, `nameEn`), `location` (`id`, `nameAr`, `nameEn`, `city`, `country`), `serviceStatus` (show it for the record purposes, where an employee whose service ended can be chosen)
+- Who is returned: always within the user's scope. The colleague purposes also give the employees in service of the user's own company (never the user); a user without a file gets their scope only
+- Errors: 400 `errors.purpose` "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة." (missing or unknown); 400 for an id of `0` or a search above 100; 401; 403 without the purpose's permission
+- Status: Ready on `feature/hr-p3`
+
+| `purpose` | Field | Returns | Permission (any) |
+|---|---|---|---|
+| `Manager` | Line manager (create, edit, job change) | In service | `HrEmployee.Add`, `HrEmployee.Edit`, `HrEmployee.JobChange` |
+| `DepartmentHead`, `SectorHead` | Head of a department or sector (send `companyId`) | In service | `HrOrg.Manage` |
+| `JobChange` | The employee of a job change | In service | `HrEmployee.JobChange` |
+| `Asset` | The employee receiving an asset | In service | `HrAsset.Manage` |
+| `LeaveDelegate`, `ApprovalDelegation`, `TaskReassignment` | Leave delegate, approval delegate, task's new owner | In service, scope plus colleagues of the user's company | Signed-in user |
+| `Handover` | Handover receiver | In service | `HrOffboarding.Manage` |
+| `NamedApprover` | A named approver in a workflow step | In service | `HrWorkflow.Manage` |
+| `Package` | The employee of a salary package | In service | `HrPackage.Manage` |
+| `DeviceUser` | The employee of a device user number (send the device's `locationId`) | In service | `HrAttendance.Manage` |
+| `Letter`, `Document`, `LeaveBalance` | Letters, documents, leave balances | Any status, with `serviceStatus` | `HrLetter.Issue`; `HrDocument.List` or `HrDocument.Manage`; `HrLeave.ViewAll`, `HrLeave.Manage`, or `HrLeave.AdjustBalance` |
+| `Rehire` | The employee to rehire | Only those whose service ended (`Resigned`, `Terminated`) | `HrEmployee.JobChange` |
+
+"In service" means Onboarding, Probation, Active, or Suspended with a job record in force today (BR-05: a terminated employee is never chosen for new work). `GetManagerPicker` of the create form stays as it is; new screens use `GetEmployeePicker`.
 
 ## Health
 

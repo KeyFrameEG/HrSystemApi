@@ -18,12 +18,20 @@ namespace BLL.Infrastructure.Employees
 
         /// <summary>The same rule as Employees(), for one employee.</summary>
         Task<bool> CanViewAsync(int employeeId);
+
+        /// <summary>The signed-in user's own employee file, or null for an HR-only user.</summary>
+        Task<int?> OwnEmployeeIdAsync();
+
+        /// <summary>Whether the user sees anyone besides themself: a manager or head by relationship, or everyone.</summary>
+        Task<bool> SeesOthersAsync();
     }
 
     public class EmployeeScope : IEmployeeScope
     {
         private readonly IUnitOfWork _uow;
         private readonly ICurrentUser _currentUser;
+        private int? _ownEmployeeId;
+        private bool _ownLoaded;
 
         public EmployeeScope(IUnitOfWork uow, ICurrentUser currentUser)
         {
@@ -46,5 +54,25 @@ namespace BLL.Infrastructure.Employees
         }
 
         public Task<bool> CanViewAsync(int employeeId) => Employees().AnyAsync(e => e.Id == employeeId);
+
+        public async Task<int?> OwnEmployeeIdAsync()
+        {
+            if (!_ownLoaded)
+            {
+                var userId = _currentUser.UserId;
+                _ownEmployeeId = userId == null
+                    ? null
+                    : await _uow.DbContext.Users.Where(u => u.Id == userId).Select(u => u.EmployeeId).FirstOrDefaultAsync();
+                _ownLoaded = true;
+            }
+            return _ownEmployeeId;
+        }
+
+        public async Task<bool> SeesOthersAsync()
+        {
+            var own = await OwnEmployeeIdAsync();
+            return own is int ownId ? await Employees().AnyAsync(e => e.Id != ownId) : await Employees().AnyAsync();
+        }
+
     }
 }

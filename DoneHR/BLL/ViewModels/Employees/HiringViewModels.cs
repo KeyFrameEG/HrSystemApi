@@ -179,7 +179,7 @@ namespace BLL.ViewModels.Employees
         public string? NameEn { get; set; }
     }
 
-    public class CreatedLocationVM : NamedRefVM
+    public class BranchRefVM : NamedRefVM
     {
         public string City { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
@@ -221,7 +221,7 @@ namespace BLL.ViewModels.Employees
         public DateOnly HireDate { get; set; }
         public DateOnly? ProbationEndDate { get; set; }
         public NamedRefVM Company { get; set; } = new();
-        public CreatedLocationVM Location { get; set; } = new();
+        public BranchRefVM Location { get; set; } = new();
         public NamedRefVM Sector { get; set; } = new();
         public NamedRefVM Department { get; set; } = new();
         public NamedRefVM Position { get; set; } = new();

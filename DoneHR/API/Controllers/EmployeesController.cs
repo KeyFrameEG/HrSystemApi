@@ -10,7 +10,11 @@ using Microsoft.Extensions.Localization;
 
 namespace API.Controllers
 {
-    /// <summary>Employee files. Creating one (screen ش03) and its drafts need HrEmployee.Add; deleting a draft needs HrEmployee.Delete.</summary>
+    /// <summary>
+    /// Employee files. The directory needs HrEmployee.List, HrEmployee.ViewAll, or people under the user by
+    /// relationship; the org chart a signed-in user; the picker the permission of its purpose. Creating an
+    /// employee (screen ش03) and its drafts need HrEmployee.Add; deleting a draft needs HrEmployee.Delete.
+    /// </summary>
     [ApiController]
     [Phase(3)]
     [Route("api/[controller]/[action]")]
@@ -18,14 +22,36 @@ namespace API.Controllers
     {
         private readonly IHiringService _hiring;
         private readonly IEmployeeDraftsService _drafts;
+        private readonly IDirectoryService _directory;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public EmployeesController(IHiringService hiring, IEmployeeDraftsService drafts, IStringLocalizer<SharedResource> localizer)
+        public EmployeesController(IHiringService hiring, IEmployeeDraftsService drafts, IDirectoryService directory, IStringLocalizer<SharedResource> localizer)
         {
             _hiring = hiring;
             _drafts = drafts;
+            _directory = directory;
             _localizer = localizer;
         }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<RequestResponse<List<EmployeeListItemVM>>> GetEmployees(GetEmployeesVM model)
+        {
+            var (employees, totalCount) = await _directory.GetEmployeesAsync(model);
+            var response = Succeeded(employees, "RequestSucceeded");
+            response.TotalCount = totalCount;
+            return response;
+        }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<RequestResponse<OrgChartVM>> GetOrgChart(GetOrgChartVM model) =>
+            Succeeded(await _directory.GetOrgChartAsync(model), "RequestSucceeded");
+
+        [HttpPost]
+        [Authorize]
+        public async Task<RequestResponse<List<EmployeePickerItemVM>>> GetEmployeePicker(GetEmployeePickerVM model) =>
+            Succeeded(await _directory.GetEmployeePickerAsync(model), "RequestSucceeded");
 
         [HttpPost]
         [Authorize(Permission.HrEmployee.Add)]

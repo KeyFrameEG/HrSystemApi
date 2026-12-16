@@ -10,7 +10,7 @@ Read this file first, before any work on the HR System. It covers the whole busi
 | Stack | .NET 10, ASP.NET Core Web API, EF Core, ASP.NET Identity, JWT, SQL Server, SignalR, Hangfire |
 | Solution | `DoneHR_API/DoneHR.sln`, layers `DoneHR/API`, `DoneHR/BLL`, `DoneHR/DAL`, `DoneHR/Helper` (the same layers as Done) |
 | Base branch | `Main-Branch` |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-16 |
 
 ---
 
@@ -596,7 +596,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P2-A4 | Locations (branches with company and country) | P2-A1 | Mustafa | Done |
 | P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | Mustafa | Done |
 | P3-A2 | Create employee (ش03) | P3-A1 | Mustafa | Done |
-| P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | - | Not Started |
+| P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | Mustafa | Done |
 | P3-A4 | Employee file tabs (ش04) | P3-A2 | - | Not Started |
 | P3-A5 | Job changes and history (ش05) | P3-A4 | - | Not Started |
 | P3-A6 | Bulk import and data quality | P3-A2 | - | Not Started |
