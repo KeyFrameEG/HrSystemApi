@@ -381,7 +381,7 @@ The bell and its settings. Every endpoint needs a token and works on the signed-
 
 The client calls nothing on the hub. Reconnect with a fresh token after a refresh; a connection is refused (401) for an ended session.
 
-The notification object (`NotificationVM`): `id` (int), `type` (string, such as `HrRequestApproved`; types are added with their parts), `text` (ready to show, in the request language for the list and the user's language for a push), `params` (object of strings used in the text, such as `{ "request": "LV-1031" }`), `entityType` and `entityId` (the record to open, or `null`; open it through its own endpoint, which checks access again, and show a safe message on 403 or 404), `actorName` (the user whose action raised it, or `null` for a scheduled job), `isRead`, `createdAt` (UTC, without an offset).
+The notification object (`NotificationVM`): `id` (int), `type` (string, such as `HrRequestApproved`; types are added with their parts: `DocumentExpiring` from P3-A7, see Documents), `text` (ready to show, in the request language for the list and the user's language for a push), `params` (object of strings used in the text, such as `{ "request": "LV-1031" }`), `entityType` and `entityId` (the record to open, or `null`; open it through its own endpoint, which checks access again, and show a safe message on 403 or 404), `actorName` (the user whose action raised it, or `null` for a scheduled job), `isRead`, `createdAt` (UTC, without an offset).
 
 ```json
 { "id": 812, "type": "HrRequestApproved", "text": "System Admin approved the request LV-1031", "params": { "request": "LV-1031" },
@@ -1131,7 +1131,7 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
 - Permission: `HrEmployee.Edit`, on a section the user may read (`canEdit` in `GetEmployeeById`); otherwise 403. Nobody edits their own file: 409 "You cannot change your own file directly. Send a data change request instead." / "لا يمكنك تعديل ملفك مباشرة. أرسل طلب تعديل بيانات بدلًا من ذلك." Every change is in the audit log (identity numbers and the IBAN written as `***`)
 - Request: `employeeId`, `section`, and the object of that section (required; the others are ignored). A list replaces the section's list: an item with `id` keeps and updates that row, an item without `id` is added, a row left out is removed. Lookups are the values available for the country of the employee's branch (`Lookups/GetLookups?category=&country=`)
   - `personal`: `nameAr`, `nameEn` (required, as in `CreateEmployee`), `genderId`, `birthDate` (not in the future), `nationalityId`, `maritalStatusId`, `religionId`
-  - `identityDocuments` (array): `id` (to correct a saved one), `documentTypeId` (required: `DocumentType.NationalId`, `DocumentType.Passport`, `DocumentType.ResidencePermit`, `DocumentType.WorkPermit`), `number` (up to 50; empty on a saved document keeps its number), `issueDate` (not in the future), `expiryDate` (after the issue date; a past one is saved, with the status `Expired`). Documents are never removed by leaving them out: an old one stays as history. Number rules follow the country of the branch: the national id and the residence permit are digits of the length set by `Identity.NationalIdLength` and `Identity.ResidencePermitLength` (Egypt 14 and any; Saudi Arabia 10 and 10); with `0`, and for a passport or work permit, 5 to 20 English letters or digits
+  - `identityDocuments` (array): `id` (to correct a saved one), `documentTypeId` (required: `DocumentType.NationalId`, `DocumentType.Passport`, `DocumentType.ResidencePermit`, `DocumentType.WorkPermit`), `number` (up to 50; empty on a saved document keeps its number), `issueDate` (not in the future), `expiryDate` (after the issue date; a past one is saved, with the status `Expired`). Documents are never removed by leaving them out: an old one stays as history. A new document (no `id`) of a type the employee has a current document of replaces it, as renewing on the documents screen does. Number rules follow the country of the branch: the national id and the residence permit are digits of the length set by `Identity.NationalIdLength` and `Identity.ResidencePermitLength` (Egypt 14 and any; Saudi Arabia 10 and 10); with `0`, and for a passport or work permit, 5 to 20 English letters or digits
   - `contact`: `workPhone`, `personalPhone` (up to 30), `personalEmail` (an email), `address` (up to 500), `emergencyContacts` (array, may be empty: `id`, `name`, `relationshipId`, `phone` (required, up to 30), `isPrimary`; exactly one primary when there are any)
   - `dependents` (array): `id`, `name`, `relationshipId` (required), `genderId`, `birthDate` (not in the future)
   - `education`: `education` (array: `id`, `educationLevelId`, `institution` (required, up to 200), `major` (up to 200), `startDate`, `endDate` (after the start)), `experience` (array: `id`, `companyName` (required, up to 200), `jobTitle` (required), `startDate`, `endDate` (after the start, empty for the current one))
@@ -1355,6 +1355,75 @@ Creates the `Valid` and `Warning` rows in file order, each on its own, through t
 `GET /api/EmployeeImport/GetErrors?batchId=12`
 
 The report of the batch at any step, as `Validate` returns it.
+
+## Documents
+
+Screen ش09 "الوثائق": the employees' documents with their expiry (P3-A7). Phase 3: when the installation switches off `Features.Employees`, these endpoints answer 404.
+
+**Who sees what:** a holder of `HrDocument.List` sees the documents of the employees in their scope; anyone else sees only their own documents (another employee's: 404). Adding or renewing needs `HrDocument.Manage` on an employee in scope (outside it: 404), never one's own file (409 "You cannot change your own file directly. Send a data change request instead."). A document's file opens (`Files/SignUrls`) for its employee and for a holder of `HrDocument.List` who sees the employee; a line manager without the permission cannot open it.
+
+**Numbers:** shown in part (the last 4 characters, the rest `•`). An identity document's number (national id, passport, residence permit, work permit) is shown only to whom the identity field group allows (`HrEmployee.ViewSensitive`, or the employee themself); for others it is `null`, and each view is logged. Numbers are encrypted at rest.
+
+**Status** (`status`), from the dates and `Alerts.DocumentExpiryDays` (30 to start): `MissingData` (an identity document without its number or expiry date; any other without a number and a file), `Expired` (the expiry date has passed), `ExpiringSoon` (it expires within the alert days, the day itself included), `Valid` (otherwise, or no expiry date). An old document saved already expired is kept as history with its status.
+
+**Renewal and history:** renewing adds a new document of the same type and keeps the old one, which points to it (`replacedById`); the new one shows `replaces`. Only a document that is not replaced is current. An identity type has one current document per employee: adding a second answers 409 with the current one, renew it instead.
+
+**Expiry alerts:** the daily job `Documents.ExpiryAlerts` (00:15 UTC) announces each current document of an employee in service whose expiry comes within `Alerts.DocumentExpiryDays`, once per document and expiry date (a corrected date or a renewed document is announced again; a missed day is caught up), to the active holders of `HrDocument.Manage` who see the employee. Notification type `DocumentExpiring` (group `Expiry`): "A document of employee {code} expires on {date}." / "وثيقة للموظف {code} تنتهي في {date}.", `entityType` `EmployeeDocument`, `entityId` the document; it never names the document's file.
+
+The document object (`DocumentVM`):
+
+```json
+{
+  "id": 41,
+  "employee": { "id": 7, "code": "EMP-0007", "nameAr": "أحمد سامي", "nameEn": "Ahmed Samy" },
+  "documentType": { "id": 23, "nameAr": "الهوية الوطنية", "nameEn": "National ID" },
+  "isIdentity": true,
+  "number": "••••••••••4567",
+  "issueDate": "2026-02-19",
+  "expiryDate": "2026-12-26",
+  "notes": "Copy at HR",
+  "status": "ExpiringSoon",
+  "fileName": "8c1f0e2a9b7d4c3e.pdf",
+  "fileOriginalName": "scan.pdf",
+  "replacedById": null,
+  "replaces": 35,
+  "createdAt": "2026-12-16T10:12:44.513"
+}
+```
+
+### GetDocuments
+
+`POST /api/Documents/GetDocuments` (token)
+
+```json
+{ "pageNumber": 1, "pageSize": 20, "employeeId": null, "documentTypeId": null, "status": "ExpiringSoon", "search": "Ahmed", "includeReplaced": false }
+```
+
+- `status`: `Valid`, `ExpiringSoon`, `Expired`, `MissingData`; `search`: part of the employee's name (Arabic spelling ignored) or code; `includeReplaced`: the history too. `pageSize` 1 to 100.
+- Response `data`: `{ "counts": { "valid": 31, "expiringSoon": 2, "expired": 1, "missingData": 1 }, "documents": [DocumentVM] }`; `totalCount` is the number of documents of the filters. `counts` are the current documents of the filters except `status` (the screen's cards). Soonest expiry first, documents without an expiry last.
+- 400: an unknown `status`, a page out of range. 404: `employeeId` outside what the user sees.
+
+### GetExpiring
+
+`POST /api/Documents/GetExpiring` (`HrDocument.List`) with `{ "days": 60 }`
+
+The current documents in scope that expire within `days` (empty: `Alerts.DocumentExpiryDays`; 0 to 365) or have expired, soonest first, as a list of `DocumentVM` (documents with missing data are left out).
+
+### AddDocument
+
+`POST /api/Documents/AddDocument` (`HrDocument.Manage`, multipart form)
+
+- `employeeId` (required), `documentTypeId` (required: a `DocumentType` lookup available in the country of the employee's branch), `number` (up to 50; an identity type follows the country's rule, as in the file's identity section: Egypt's national id is 14 digits, Saudi Arabia's national id and residence permit 10; a passport or work permit is 5 to 20 English letters or digits), `issueDate` (not in the future), `expiryDate` (after the issue date), `notes` (up to 500), `file` (a document file: PDF, Word, Excel, or a scan).
+- Response `data`: the saved `DocumentVM`; `outId` its id; `message` "The document was added." / "تمت إضافة الوثيقة.".
+- 400 on the field: "Choose an available document type.", the number's rule, the dates, the file. 409 "The employee already has a current document of this type. Renew it instead of adding another." with `data: { "id": 35 }` (the current one).
+
+### ReplaceDocument
+
+`POST /api/Documents/ReplaceDocument` (`HrDocument.Manage`, multipart form)
+
+- `id` (required: the document to renew), then `number`, `issueDate`, `expiryDate`, `notes`, `file` as in `AddDocument`. The type and the employee are the old document's.
+- Response `data`: the new `DocumentVM` (with `replaces`); `message` "The document was renewed. The previous one stays in its history." / "تم تجديد الوثيقة. تبقى الوثيقة السابقة في السجل.".
+- 404: unknown or outside the scope. 409 "This document was already renewed. Renew the newest one." with `data: { "id": <the newer one> }`.
 
 ## Health
 

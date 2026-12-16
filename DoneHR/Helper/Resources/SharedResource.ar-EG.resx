@@ -1038,4 +1038,22 @@
   <data name="ImportField_contractEndDate" xml:space="preserve">
     <value>تاريخ انتهاء العقد</value>
   </data>
+  <data name="DocumentAdded" xml:space="preserve">
+    <value>تمت إضافة الوثيقة.</value>
+  </data>
+  <data name="DocumentReplaced" xml:space="preserve">
+    <value>تم تجديد الوثيقة. تبقى الوثيقة السابقة في السجل.</value>
+  </data>
+  <data name="DocumentTypeNotAvailable" xml:space="preserve">
+    <value>اختر نوع وثيقة متاحًا.</value>
+  </data>
+  <data name="DocumentTypeHasCurrent" xml:space="preserve">
+    <value>للموظف وثيقة حالية من هذا النوع. جدّدها بدلًا من إضافة وثيقة أخرى.</value>
+  </data>
+  <data name="DocumentAlreadyReplaced" xml:space="preserve">
+    <value>تم تجديد هذه الوثيقة بالفعل. جدّد أحدث وثيقة.</value>
+  </data>
+  <data name="Notification_DocumentExpiring" xml:space="preserve">
+    <value>وثيقة للموظف {code} تنتهي في {date}.</value>
+  </data>
 </root>

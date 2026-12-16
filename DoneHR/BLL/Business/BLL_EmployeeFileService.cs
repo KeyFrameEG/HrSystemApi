@@ -20,7 +20,6 @@ namespace BLL.Business
     /// </summary>
     public class BLL_EmployeeFileService : IEmployeeFileService
     {
-        private const int VisibleTail = 4;
 
         private readonly IUnitOfWork _uow;
         private readonly IEmployeeFileAccess _access;
@@ -193,22 +192,21 @@ namespace BLL.Business
         private async Task<List<IdentityDocumentVM>> IdentityDocumentsAsync(int id)
         {
             var alertDays = int.Parse(await _settings.GetAsync(SettingKeys.DocumentExpiryDays));
-            var documents = await _uow.DbContext.EmployeeDocuments
-                .Where(d => d.EmployeeId == id && IdentityNumberRules.IdentityTypes.Contains(d.DocumentType.SystemKey!))
-                .OrderBy(d => d.DocumentTypeId).ThenByDescending(d => d.ExpiryDate).ThenByDescending(d => d.Id)
-                .Select(d => new IdentityDocumentVM
-                {
-                    Id = d.Id,
-                    DocumentType = new NamedRefVM { Id = d.DocumentTypeId, NameAr = d.DocumentType.NameAr, NameEn = d.DocumentType.NameEn },
-                    Number = d.Number,
-                    IssueDate = d.IssueDate,
-                    ExpiryDate = d.ExpiryDate,
-                })
+            var context = _uow.DbContext;
+            var documents = await context.EmployeeDocuments.Where(d => d.EmployeeId == id).States(context)
+                .Where(s => s.IsIdentity)
+                .OrderBy(s => s.DocumentTypeId).ThenByDescending(s => s.ExpiryDate).ThenByDescending(s => s.Id)
                 .ToListAsync();
             var today = HrSettings.Today;
-            foreach (var document in documents)
-                document.Status = DocumentStatuses.Of(document.Number == null || document.ExpiryDate == null, document.ExpiryDate, today, alertDays);
-            return documents;
+            return [.. documents.Select(s => new IdentityDocumentVM
+            {
+                Id = s.Id,
+                DocumentType = new NamedRefVM { Id = s.DocumentTypeId, NameAr = s.TypeNameAr, NameEn = s.TypeNameEn },
+                Number = s.Number,
+                IssueDate = s.IssueDate,
+                ExpiryDate = s.ExpiryDate,
+                Status = s.StatusOn(today, alertDays),
+            })];
         }
 
         private async Task<ContactVM> ContactAsync(int id)
@@ -279,19 +277,15 @@ namespace BLL.Business
         private static List<IdentityDocumentVM> Masked(List<IdentityDocumentVM> documents)
         {
             foreach (var document in documents)
-                document.Number = Mask(document.Number);
+                document.Number = NumberMask.Partial(document.Number);
             return documents;
         }
 
         private static BankAccountVM? Masked(BankAccountVM? bank)
         {
             if (bank != null)
-                bank.Iban = Mask(bank.Iban)!;
+                bank.Iban = NumberMask.Partial(bank.Iban)!;
             return bank;
         }
-
-        /// <summary>Only the last characters show, as the file shows numbers in part ("إخفاء جزئي").</summary>
-        private static string? Mask(string? number) =>
-            number == null || number.Length <= VisibleTail ? number : new string('•', number.Length - VisibleTail) + number[^VisibleTail..];
     }
 }

@@ -86,7 +86,10 @@ namespace BLL.Business
             employee.ReligionId = personal.ReligionId;
         }
 
-        /// <summary>Added or corrected; never removed, so an expired document stays as history with its status.</summary>
+        /// <summary>
+        /// Added or corrected; never removed, so an expired document stays as history with its status. A new
+        /// document of a type the employee has a current one of replaces it, as renewing on the documents screen.
+        /// </summary>
         private async Task EditIdentityAsync(int id, List<IdentityDocumentEditVM> documents, string? country)
         {
             var saved = await Db.EmployeeDocuments.AsTracking().Where(d => d.EmployeeId == id).ToListAsync();
@@ -114,8 +117,13 @@ namespace BLL.Business
             row.Number = number ?? row.Number;
             row.IssueDate = item.IssueDate;
             row.ExpiryDate = item.ExpiryDate;
-            if (row.Id == 0)
-                Db.EmployeeDocuments.Add(row);
+            if (row.Id != 0)
+                return;
+            Db.EmployeeDocuments.Add(row);
+            var current = await Db.EmployeeDocuments.AsTracking()
+                .FirstOrDefaultAsync(d => d.EmployeeId == row.EmployeeId && d.DocumentTypeId == row.DocumentTypeId && d.ReplacedById == null);
+            if (current != null)
+                current.ReplacedBy = row;
         }
 
         private async Task EditContactAsync(int id, ContactEditVM contact, string? country)

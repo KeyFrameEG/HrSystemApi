@@ -1038,4 +1038,22 @@
   <data name="ImportField_contractEndDate" xml:space="preserve">
     <value>Contract end date</value>
   </data>
+  <data name="DocumentAdded" xml:space="preserve">
+    <value>The document was added.</value>
+  </data>
+  <data name="DocumentReplaced" xml:space="preserve">
+    <value>The document was renewed. The previous one stays in its history.</value>
+  </data>
+  <data name="DocumentTypeNotAvailable" xml:space="preserve">
+    <value>Choose an available document type.</value>
+  </data>
+  <data name="DocumentTypeHasCurrent" xml:space="preserve">
+    <value>The employee already has a current document of this type. Renew it instead of adding another.</value>
+  </data>
+  <data name="DocumentAlreadyReplaced" xml:space="preserve">
+    <value>This document was already renewed. Renew the newest one.</value>
+  </data>
+  <data name="Notification_DocumentExpiring" xml:space="preserve">
+    <value>A document of employee {code} expires on {date}.</value>
+  </data>
 </root>

@@ -187,9 +187,13 @@ namespace DAL.Config.Employees
     {
         public void Configure(EntityTypeBuilder<EmployeeDocument> builder)
         {
+            builder.Property(d => d.Notes).HasMaxLength(EmployeeLengths.Reason);
             builder.HasIndex(d => new { d.EmployeeId, d.DocumentTypeId });
+            builder.HasIndex(d => new { d.ReplacedById, d.ExpiryDate });
             builder.HasOne(d => d.Employee).WithMany().HasForeignKey(d => d.EmployeeId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(d => d.DocumentType).WithMany().HasForeignKey(d => d.DocumentTypeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(d => d.File).WithMany().HasForeignKey(d => d.FileId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(d => d.ReplacedBy).WithMany().HasForeignKey(d => d.ReplacedById).OnDelete(DeleteBehavior.Restrict);
         }
     }
 

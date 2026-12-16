@@ -529,8 +529,14 @@ namespace DAL.Migrations
                     b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
+                    b.Property<DateOnly?>("ExpiryAlertedFor")
+                        .HasColumnType("date");
+
                     b.Property<DateOnly?>("ExpiryDate")
                         .HasColumnType("date");
+
+                    b.Property<int?>("FileId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -541,8 +547,15 @@ namespace DAL.Migrations
                     b.Property<DateOnly?>("IssueDate")
                         .HasColumnType("date");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Number")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ReplacedById")
+                        .HasColumnType("int");
 
                     b.Property<string>("SystemKey")
                         .HasMaxLength(100)
@@ -559,7 +572,11 @@ namespace DAL.Migrations
 
                     b.HasIndex("DocumentTypeId");
 
+                    b.HasIndex("FileId");
+
                     b.HasIndex("EmployeeId", "DocumentTypeId");
+
+                    b.HasIndex("ReplacedById", "ExpiryDate");
 
                     b.ToTable("EmployeeDocuments");
                 });
@@ -2627,9 +2644,23 @@ namespace DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("DAL.Entities.Files.StoredFile", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DAL.Entities.Employees.EmployeeDocument", "ReplacedBy")
+                        .WithMany()
+                        .HasForeignKey("ReplacedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("DocumentType");
 
                     b.Navigation("Employee");
+
+                    b.Navigation("File");
+
+                    b.Navigation("ReplacedBy");
                 });
 
             modelBuilder.Entity("DAL.Entities.Employees.EmployeeEducation", b =>
