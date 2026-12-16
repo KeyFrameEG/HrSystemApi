@@ -1,3 +1,4 @@
+using DAL.Entities.Files;
 using DAL.Entities.Lookups;
 
 namespace DAL.Entities.Employees
@@ -28,6 +29,11 @@ namespace DAL.Entities.Employees
 
         public string? PersonalEmail { get; set; }
         public string? PersonalPhone { get; set; }
+        public string? WorkPhone { get; set; }
+        public string? Address { get; set; }
+
+        public int? PhotoFileId { get; set; }
+        public StoredFile? Photo { get; set; }
 
         public ServiceStatus ServiceStatus { get; set; }
         public DateOnly HireDate { get; set; }

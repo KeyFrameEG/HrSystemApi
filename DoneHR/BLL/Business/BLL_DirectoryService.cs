@@ -274,6 +274,7 @@ namespace BLL.Business
                 Code = j.Employee.Code,
                 NameAr = j.Employee.NameAr,
                 NameEn = j.Employee.NameEn,
+                PhotoFileName = j.Employee.Photo != null ? j.Employee.Photo.StoredName : null,
                 Company = new NamedRefVM { Id = j.CompanyId, Code = j.Company.Code, NameAr = j.Company.NameAr, NameEn = j.Company.NameEn },
                 Location = new BranchRefVM { Id = j.LocationId, NameAr = j.Location.NameAr, NameEn = j.Location.NameEn, City = j.Location.City, Country = j.Location.Country },
                 Sector = new NamedRefVM { Id = j.Department.SectorId, Code = j.Department.Sector.Code, NameAr = j.Department.Sector.NameAr, NameEn = j.Department.Sector.NameEn },

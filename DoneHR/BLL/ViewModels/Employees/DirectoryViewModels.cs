@@ -32,6 +32,10 @@ namespace BLL.ViewModels.Employees
         public string Code { get; set; } = string.Empty;
         public string NameAr { get; set; } = string.Empty;
         public string NameEn { get; set; } = string.Empty;
+
+        /// <summary>The stored name of the photo, to sign through Files/SignUrls; null without a photo.</summary>
+        public string? PhotoFileName { get; set; }
+
         public NamedRefVM Company { get; set; } = new();
         public BranchRefVM Location { get; set; } = new();
         public NamedRefVM Sector { get; set; } = new();

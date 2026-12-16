@@ -597,7 +597,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | Mustafa | Done |
 | P3-A2 | Create employee (ش03) | P3-A1 | Mustafa | Done |
 | P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | Mustafa | Done |
-| P3-A4 | Employee file tabs (ش04) | P3-A2 | - | Not Started |
+| P3-A4 | Employee file tabs (ش04) | P3-A2 | Mustafa | Done |
 | P3-A5 | Job changes and history (ش05) | P3-A4 | - | Not Started |
 | P3-A6 | Bulk import and data quality | P3-A2 | - | Not Started |
 | P3-A7 | Documents and expiry alerts (ش09) | P3-A4 | - | Not Started |

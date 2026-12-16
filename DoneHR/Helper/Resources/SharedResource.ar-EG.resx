@@ -837,4 +837,43 @@
   <data name="DraftsNotAllowed" xml:space="preserve">
     <value>حفظ المسودات غير مسموح في الإعدادات.</value>
   </data>
+  <data name="SectionSaved" xml:space="preserve">
+    <value>تم حفظ القسم.</value>
+  </data>
+  <data name="PhotoSaved" xml:space="preserve">
+    <value>تم حفظ الصورة.</value>
+  </data>
+  <data name="OwnFileThroughRequest" xml:space="preserve">
+    <value>لا يمكنك تعديل ملفك مباشرة. أرسل طلب تعديل بيانات بدلًا من ذلك.</value>
+  </data>
+  <data name="OnePrimaryEmergencyContact" xml:space="preserve">
+    <value>حدد جهة طوارئ واحدة فقط كجهة أساسية.</value>
+  </data>
+  <data name="BirthDateNotFuture" xml:space="preserve">
+    <value>تاريخ الميلاد لا يمكن أن يكون في المستقبل.</value>
+  </data>
+  <data name="IssueDateNotFuture" xml:space="preserve">
+    <value>تاريخ الإصدار لا يمكن أن يكون في المستقبل.</value>
+  </data>
+  <data name="ExpiryAfterIssue" xml:space="preserve">
+    <value>تاريخ الانتهاء يجب أن يكون بعد تاريخ الإصدار.</value>
+  </data>
+  <data name="EndAfterStart" xml:space="preserve">
+    <value>تاريخ النهاية يجب أن يكون بعد تاريخ البداية.</value>
+  </data>
+  <data name="InvalidIban" xml:space="preserve">
+    <value>رقم الحساب الدولي (IBAN) غير صحيح.</value>
+  </data>
+  <data name="IdentityNumberDigits" xml:space="preserve">
+    <value>يجب أن يكون عدد خانات الرقم {0}.</value>
+  </data>
+  <data name="IdentityNumberShape" xml:space="preserve">
+    <value>الرقم يجب أن يكون من 5 إلى 20 حرفًا أو رقمًا.</value>
+  </data>
+  <data name="Setting_Identity.NationalIdLength" xml:space="preserve">
+    <value>عدد أرقام الهوية الوطنية (0: حروف وأرقام من 5 إلى 20)</value>
+  </data>
+  <data name="Setting_Identity.ResidencePermitLength" xml:space="preserve">
+    <value>عدد أرقام الإقامة (0: حروف وأرقام من 5 إلى 20)</value>
+  </data>
 </root>

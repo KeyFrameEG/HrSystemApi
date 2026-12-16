@@ -279,8 +279,7 @@ namespace BLL.Business
         /// <summary>An active value of the category that applies to every country or to the branch's country.</summary>
         private async Task RefuseUnavailableLookupAsync(int? lookupId, string category, string country, string field, string messageKey)
         {
-            if (lookupId != null && !await _uow.DbContext.Lookups.AnyAsync(l => l.Id == lookupId && l.IsActive
-                && l.Category.SystemKey == category && (l.CountryCode == null || l.CountryCode == country)))
+            if (lookupId is int id && !await _uow.DbContext.IsAvailableAsync(id, category, country))
                 throw Invalid(field, messageKey);
         }
 

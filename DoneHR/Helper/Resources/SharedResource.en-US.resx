@@ -837,4 +837,43 @@
   <data name="DraftsNotAllowed" xml:space="preserve">
     <value>Saving drafts is switched off in the settings.</value>
   </data>
+  <data name="SectionSaved" xml:space="preserve">
+    <value>The section was saved.</value>
+  </data>
+  <data name="PhotoSaved" xml:space="preserve">
+    <value>The photo was saved.</value>
+  </data>
+  <data name="OwnFileThroughRequest" xml:space="preserve">
+    <value>You cannot change your own file directly. Send a data change request instead.</value>
+  </data>
+  <data name="OnePrimaryEmergencyContact" xml:space="preserve">
+    <value>Mark exactly one emergency contact as the primary one.</value>
+  </data>
+  <data name="BirthDateNotFuture" xml:space="preserve">
+    <value>The birth date cannot be in the future.</value>
+  </data>
+  <data name="IssueDateNotFuture" xml:space="preserve">
+    <value>The issue date cannot be in the future.</value>
+  </data>
+  <data name="ExpiryAfterIssue" xml:space="preserve">
+    <value>The expiry date must be after the issue date.</value>
+  </data>
+  <data name="EndAfterStart" xml:space="preserve">
+    <value>The end date must be after the start date.</value>
+  </data>
+  <data name="InvalidIban" xml:space="preserve">
+    <value>The IBAN is not valid.</value>
+  </data>
+  <data name="IdentityNumberDigits" xml:space="preserve">
+    <value>The number must be {0} digits.</value>
+  </data>
+  <data name="IdentityNumberShape" xml:space="preserve">
+    <value>The number must be 5 to 20 letters or digits.</value>
+  </data>
+  <data name="Setting_Identity.NationalIdLength" xml:space="preserve">
+    <value>National ID digits (0: letters and digits, 5 to 20)</value>
+  </data>
+  <data name="Setting_Identity.ResidencePermitLength" xml:space="preserve">
+    <value>Residence permit digits (0: letters and digits, 5 to 20)</value>
+  </data>
 </root>

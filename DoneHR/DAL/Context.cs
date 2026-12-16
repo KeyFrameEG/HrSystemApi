@@ -54,6 +54,12 @@ namespace DAL
         public DbSet<EmployeeStatusHistory> EmployeeStatusHistories => Set<EmployeeStatusHistory>();
         public DbSet<EmployeeContract> EmployeeContracts => Set<EmployeeContract>();
         public DbSet<EmployeeDraft> EmployeeDrafts => Set<EmployeeDraft>();
+        public DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
+        public DbSet<EmployeeDependent> EmployeeDependents => Set<EmployeeDependent>();
+        public DbSet<EmployeeEducation> EmployeeEducations => Set<EmployeeEducation>();
+        public DbSet<EmployeeExperience> EmployeeExperiences => Set<EmployeeExperience>();
+        public DbSet<EmployeeBankAccount> EmployeeBankAccounts => Set<EmployeeBankAccount>();
+        public DbSet<EmployeeDocument> EmployeeDocuments => Set<EmployeeDocument>();
 
         /// <summary>
         /// The employees a user sees by relationship on a day (plan section 4.3): their own file, everyone

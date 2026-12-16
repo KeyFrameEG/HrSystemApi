@@ -455,7 +455,7 @@ The settings screen (ش26: general, alerts, retention, the phases switched on, a
 The setting object (`SettingVM`): `key` (such as `General.Currency`), `name` (request language), `section`, `scope` (`System` or `Country`), `country` (`EG` or `SA` for a country setting, `null` for a system setting), `type` (`Text`, `Integer`, `Boolean`, `Choice`, `MultiChoice`, `Currency`, `CodePattern`), `options` (for `Choice` and `MultiChoice`: array of `value` and `name`; `null` otherwise), `min`, `max` (for `Integer`), `value` (text: `true`/`false` for a boolean, values joined with `,` for several, in the options' order), `effectiveFrom` (`yyyy-MM-dd`, or `null` for the value the installation started with), `changedBy` (user name) and `changedAt` (UTC), both `null` for a starting value, `scheduledValue` and `scheduledFrom` (a saved value that starts on a later day, or `null`).
 
 Keys by section:
-- `general`: `General.Currency` (system: three letters, `USD` to start; one currency for all companies), `General.WeeklyOffDays` (country setting: days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `General.RequireNamesInBothLanguages` (yes/no, `true` to start: whether organization records need both names, see Organization), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`), `Org.HeadcountOverflow` (`Warn` to start, or `Block`: whether filling a position beyond its approved headcount only warns or is refused; it takes effect when employees fill positions, Phase 3), `Hiring.RequiredFields` (several of `Phone`, `LineManager`, `EmploymentType`, `CostCenter`, `FirstContract`: the create-employee fields required beyond the fixed ones; `LineManager,EmploymentType` to start), `Hiring.AllowDrafts` (yes/no, `true` to start: whether an employee being created can be saved as a draft), `Hiring.ProbationDays` (country setting, 1 to 180, `90` to start in both countries: the default probation of a new employee of a branch in the country)
+- `general`: `General.Currency` (system: three letters, `USD` to start; one currency for all companies), `General.WeeklyOffDays` (country setting: days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `General.RequireNamesInBothLanguages` (yes/no, `true` to start: whether organization records need both names, see Organization), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`), `Org.HeadcountOverflow` (`Warn` to start, or `Block`: whether filling a position beyond its approved headcount only warns or is refused; it takes effect when employees fill positions, Phase 3), `Hiring.RequiredFields` (several of `Phone`, `LineManager`, `EmploymentType`, `CostCenter`, `FirstContract`: the create-employee fields required beyond the fixed ones; `LineManager,EmploymentType` to start), `Hiring.AllowDrafts` (yes/no, `true` to start: whether an employee being created can be saved as a draft), `Hiring.ProbationDays` (country setting, 1 to 180, `90` to start in both countries: the default probation of a new employee of a branch in the country), `Identity.NationalIdLength` and `Identity.ResidencePermitLength` (country settings, 0 to 30: the digits of the national id and of the residence permit of an employee of a branch in the country; `0` accepts 5 to 20 letters or digits; Egypt `14` and `0`, Saudi Arabia `10` and `10` to start)
 - `alerts`: `Alerts.DocumentExpiryDays` (1 to 365), `Alerts.ContractExpiryDays` (1 to 365), `Alerts.ProbationEndDays` (1 to 180), `Alerts.MandatoryNotificationGroups` (the notification groups users cannot switch off; see Notifications)
 - `retention`: `Retention.YearsAfterLeaving` (1 to 50), `Retention.Action` (`Archive`, `Anonymize`)
 - `features`: `Features.Organization`, `Features.Employees`, `Features.Requests`, `Features.Leave`, `Features.Offboarding`, `Features.Dashboard`, `Features.Attendance`, `Features.Timesheets`, `Features.PayrollSetup`, `Features.Payroll`, `Features.Performance`, `Features.Recruitment`, `Features.SmartReports`, `Features.DoneIntegration` (booleans, named after the phase)
@@ -878,7 +878,7 @@ The branch object (`LocationVM`): `id`, `name` (request language), `nameAr`, `na
 
 ## Employees
 
-Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in four steps (the person, the job data, the first contract, the review). P3-A3 adds the directory (ش02), the org chart (ش12), and the typed employee picker. Phase 3: when the installation switches off `Features.Employees`, every `Employees` endpoint answers 404.
+Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in four steps (the person, the job data, the first contract, the review). P3-A3 adds the directory (ش02), the org chart (ش12), and the typed employee picker. P3-A4 adds the employee file (ش04): the header and overview, its sections by permission, the edit of each section by HR, the photo, and the employee's own data export. Phase 3: when the installation switches off `Features.Employees`, every `Employees` endpoint answers 404.
 
 **One file per person:** an account has at most one file. Before step 2, call `CheckPerson` with the chosen account or the typed work email: when it returns `employee`, show "لهذا الشخص ملف موظف بالفعل" with a link to that file instead of continuing (scenario 1); when it returns only `account` for a typed email, offer to link that account. `CreateEmployee` refuses the same cases with a 409 whose `data` says what exists.
 
@@ -1015,7 +1015,7 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
 - Permission: a signed-in user who holds `HrEmployee.List` or `HrEmployee.ViewAll` (HR), or who has people under them by relationship (a line manager, a department head, a sector head). Anyone else: 403 (hide the menu item for them). The rows are always limited to the user's scope (plan section 4.3)
 - Request: `pageNumber`, `pageSize` (1 to 100, default 10), `sortBy` (`code` the default, `nameAr`, `nameEn`, `hireDate`, `serviceStatus`), `sortType` (`asc`, `desc`); filters, all optional and combined: `search` (up to 100: part of a name with the Arabic spelling rule, "احمد" finds "أحمد", or of the code), `companyId` (the header's company choice), `sectorId`, `departmentId` (that department only), `positionId`, `managerEmployeeId`, `locationId`, `employmentTypeId`, `serviceStatus` (`Onboarding`, `Probation`, `Active`, `Suspended`, `Resigned`, `Terminated`)
 - Without `serviceStatus` the list holds employees in service (Onboarding, Probation, Active, Suspended). `Resigned` and `Terminated` list only for HR (`HrEmployee.List`, `HrEmployee.ViewAll`); for a manager they give an empty list. No match is an empty list with `totalCount` 0, never an error
-- Response data: the page of rows; `totalCount` = all matching rows. Each row: `id`, `code`, `nameAr`, `nameEn`, `company` (`id`, `code`, `nameAr`, `nameEn`), `location` (`id`, `nameAr`, `nameEn`, `city`, `country`: show "القاهرة · مصر"), `sector`, `department` (`id`, `code`, `nameAr`, `nameEn`), `position` (`id`, `nameAr`, `nameEn`), `manager` (`id`, `code`, `nameAr`, `nameEn`, or `null`), `employmentType` (`id`, `nameAr`, `nameEn`, or `null`), `hireDate`, `serviceStatus`, `availability` (array of the daily badges `OnLeave`, `Offboarding`; empty until leave and offboarding exist, P5 and P6). The job data is the record of today: the last one for an employee whose service ended, the first one for a hire still ahead. Identity, bank, and pay are never in the list. The photo comes with the employee file (P3-A4)
+- Response data: the page of rows; `totalCount` = all matching rows. Each row: `id`, `code`, `nameAr`, `nameEn`, `company` (`id`, `code`, `nameAr`, `nameEn`), `location` (`id`, `nameAr`, `nameEn`, `city`, `country`: show "القاهرة · مصر"), `sector`, `department` (`id`, `code`, `nameAr`, `nameEn`), `position` (`id`, `nameAr`, `nameEn`), `manager` (`id`, `code`, `nameAr`, `nameEn`, or `null`), `employmentType` (`id`, `nameAr`, `nameEn`, or `null`), `hireDate`, `serviceStatus`, `availability` (array of the daily badges `OnLeave`, `Offboarding`; empty until leave and offboarding exist, P5 and P6), `photoFileName` (the stored name for `Files/SignUrls`, or `null`). The job data is the record of today: the last one for an employee whose service ended, the first one for a hire still ahead. Identity, bank, and pay are never in the list
 - Errors: 400 `errors.<field>` "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة." (a page size above 100, an id of `0`, an unknown `serviceStatus` or `sortBy`); 401; 403
 - Status: Ready on `feature/hr-p3`
 
@@ -1029,7 +1029,7 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
     "position": { "id": 7, "nameAr": "مصمم واجهات", "nameEn": "UI Designer" },
     "manager": { "id": 3, "code": "EMP-0003", "nameAr": "سارة محمود", "nameEn": "Sara Mahmoud" },
     "employmentType": { "id": 41, "nameAr": "دوام كامل", "nameEn": "Full time" },
-    "hireDate": "2024-07-01", "serviceStatus": "Active", "availability": [] } ] }
+    "hireDate": "2024-07-01", "serviceStatus": "Active", "availability": [], "photoFileName": null } ] }
 ```
 
 ### GetOrgChart
@@ -1075,6 +1075,93 @@ Employee files. P3-A2 creates them: screen ش03 "إنشاء موظف", a form in
 | `Rehire` | The employee to rehire | Only those whose service ended (`Resigned`, `Terminated`) | `HrEmployee.JobChange` |
 
 "In service" means Onboarding, Probation, Active, or Suspended with a job record in force today (BR-05: a terminated employee is never chosen for new work). `GetManagerPicker` of the create form stays as it is; new screens use `GetEmployeePicker`.
+
+### GetEmployeeById
+- Verb / Route: `GET api/Employees/GetEmployeeById?id=` (screen ش04 "ملف الموظف": the header, the overview, and the tabs to show)
+- Permission: a signed-in user who sees the employee (plan section 4.3: the employee themself, their managers by relationship, HR by scope). Outside the scope: 404
+- Request: `id` (the employee id, required)
+- Response data: `id`, `code`, `nameAr`, `nameEn`, `serviceStatus`, `availability` (as in `GetEmployees`), `photoFileName` (the stored name to pass to `Files/SignUrls`, or `null` without a photo), `job` (the "بيانات الوظيفة" card, the record of today: `company`, `sector`, `department`, `grade`, `costCenter`, `manager` (`id`, `code`, `nameAr`, `nameEn`; `costCenter` and `manager` `null` when empty), `position`, `employmentType` (`id`, `nameAr`, `nameEn`; `employmentType` `null` when empty), `location` (`id`, `nameAr`, `nameEn`, `city`, `country`), `hireDate`, `probationEndDate`, `effectiveFrom` (the start of the record shown), `noManagerReason` (the top of the structure)), `requiredActions` (the "إجراءات مطلوبة" box: `key`, `date` (or `null`)), `sections` (the tabs this user may open, in order: `key`, `canEdit`)
+- `requiredActions` keys, each given only to whom it concerns: `MissingIdentityDocument` (no identity document), `IdentityDocumentExpiring` / `IdentityDocumentExpired` (the latest document of a type, with its expiry date; an older one replaced by a newer is history) and `MissingBankAccount`: for who sees the identity or bank group; `ContractEnding` (the latest contract ends within `Alerts.ContractExpiryDays`): for the employee and holders of `HrContract.List` or `HrContract.Manage`; `ProbationEnding` (the probation ends within `Alerts.ProbationEndDays`): for everyone who opens the file. Onboarding and offboarding actions come with those parts
+- `sections` keys: `Personal`, `Identity`, `Contact` (with the emergency contacts), `Dependents`, `Education` (with the experience), `Bank`. `Personal`, `Contact`, `Dependents`, `Education`: the employee and HR (`HrEmployee.List`, `HrEmployee.ViewAll`, or `HrEmployee.Edit`). `Identity`: the employee and `HrEmployee.ViewSensitive`. `Bank`: the employee, `HrEmployee.ViewSensitive`, and `HrPayroll.View`. A manager by relationship gets the overview and the job only (`sections` empty). `canEdit`: `HrEmployee.Edit` on a section the user may read, never on their own file (the employee asks through a data change request, P4-A2). The job data is not a section: it changes only through a job change (P3-A5). The tabs of later parts (contracts, documents, assets, attendance and leave, performance) are added by those parts
+- Errors: 400 `errors.id` "The value of this field is not valid." for `0`; 401; 404 (outside the scope or unknown)
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "id": 12, "code": "EMP-0012", "nameAr": "أحمد سامي", "nameEn": "Ahmed Samy", "serviceStatus": "Active", "availability": [],
+  "photoFileName": "9b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e.png",
+  "job": { "company": { "id": 2, "code": "ELITE", "nameAr": "شركة النخبة", "nameEn": "Elite Tech" },
+    "sector": { "id": 2, "code": "TECH", "nameAr": "التقنية", "nameEn": "Technology" },
+    "department": { "id": 4, "code": "DEV", "nameAr": "البرمجة", "nameEn": "Development" },
+    "position": { "id": 9, "code": null, "nameAr": "مطور", "nameEn": "Developer" },
+    "grade": { "id": 2, "code": "G2", "nameAr": "درجة 2", "nameEn": "Grade 2" },
+    "employmentType": { "id": 41, "code": null, "nameAr": "دوام كامل", "nameEn": "Full time" },
+    "manager": { "id": 3, "code": "EMP-0003", "nameAr": "طارق نبيل", "nameEn": "Tarek Nabil" }, "costCenter": null,
+    "location": { "id": 1, "nameAr": "فرع القاهرة", "nameEn": "Cairo", "city": "القاهرة", "country": "EG" },
+    "hireDate": "2024-07-01", "probationEndDate": null, "effectiveFrom": "2024-07-01", "noManagerReason": null },
+  "requiredActions": [ { "key": "IdentityDocumentExpiring", "date": "2026-12-26" }, { "key": "MissingBankAccount", "date": null } ],
+  "sections": [ { "key": "Personal", "canEdit": true }, { "key": "Identity", "canEdit": true }, { "key": "Contact", "canEdit": true },
+    { "key": "Dependents", "canEdit": true }, { "key": "Education", "canEdit": true }, { "key": "Bank", "canEdit": true } ] }
+```
+
+### GetSection
+- Verb / Route: `GET api/Employees/GetSection?employeeId=&section=` (one tab of ش04)
+- Permission: as `GetEmployeeById`; a section the user may not read (not in `sections`): 403. Each view of `Identity` or `Bank` is logged (who, when, which employee)
+- Request: `employeeId` (required), `section` (required: `Personal`, `Identity`, `Contact`, `Dependents`, `Education`, `Bank`)
+- Response data: `section`, and only the property of that section (the others `null`):
+  - `personal`: `nameAr`, `nameEn`, `gender`, `nationality`, `maritalStatus`, `religion` (`id`, `nameAr`, `nameEn`, or `null`), `birthDate`
+  - `identityDocuments` (array, the newest first in each type, an expired one kept as history): `id`, `documentType` (`id`, `nameAr`, `nameEn`), `number` (masked: only the last four characters show, as "••••••••••4567"), `issueDate`, `expiryDate`, `status` (`Valid`, `ExpiringSoon` (within `Alerts.DocumentExpiryDays`), `Expired`, `MissingData` (no number or no expiry date))
+  - `contact`: `workEmail` (the account's email: shown, not edited here), `workPhone`, `personalEmail`, `personalPhone`, `address`, `emergencyContacts` (the primary first: `id`, `name`, `relationship` (`id`, `nameAr`, `nameEn`), `phone`, `isPrimary`)
+  - `dependents` (array): `id`, `name`, `relationship`, `gender` (or `null`), `birthDate`
+  - `education`: `education` (newest first: `id`, `educationLevel` (`id`, `nameAr`, `nameEn`), `institution`, `major`, `startDate`, `endDate`), `experience` (newest first: `id`, `companyName`, `jobTitle`, `startDate`, `endDate` (`null` for the current one))
+  - `bank`: `bank` (`id`, `nameAr`, `nameEn`), `accountHolderName`, `iban` (masked like the numbers); `null` when there is no account
+- Errors: 400 `errors.section` "The value of this field is not valid." / "قيمة هذا الحقل غير صحيحة." (missing or unknown); 401; 403; 404
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "section": "Identity", "personal": null, "contact": null, "dependents": null, "education": null, "bank": null,
+  "identityDocuments": [
+    { "id": 5, "documentType": { "id": 61, "code": null, "nameAr": "بطاقة الرقم القومي", "nameEn": "National ID" }, "number": "••••••••••4567",
+      "issueDate": "2020-01-01", "expiryDate": "2029-01-01", "status": "Valid" },
+    { "id": 2, "documentType": { "id": 61, "code": null, "nameAr": "بطاقة الرقم القومي", "nameEn": "National ID" }, "number": "••••••••••0000",
+      "issueDate": "2010-01-01", "expiryDate": "2019-12-31", "status": "Expired" } ] }
+```
+
+### EditSection
+- Verb / Route: `POST api/Employees/EditSection` (the "حفظ" of one tab)
+- Permission: `HrEmployee.Edit`, on a section the user may read (`canEdit` in `GetEmployeeById`); otherwise 403. Nobody edits their own file: 409 "You cannot change your own file directly. Send a data change request instead." / "لا يمكنك تعديل ملفك مباشرة. أرسل طلب تعديل بيانات بدلًا من ذلك." Every change is in the audit log (identity numbers and the IBAN written as `***`)
+- Request: `employeeId`, `section`, and the object of that section (required; the others are ignored). A list replaces the section's list: an item with `id` keeps and updates that row, an item without `id` is added, a row left out is removed. Lookups are the values available for the country of the employee's branch (`Lookups/GetLookups?category=&country=`)
+  - `personal`: `nameAr`, `nameEn` (required, as in `CreateEmployee`), `genderId`, `birthDate` (not in the future), `nationalityId`, `maritalStatusId`, `religionId`
+  - `identityDocuments` (array): `id` (to correct a saved one), `documentTypeId` (required: `DocumentType.NationalId`, `DocumentType.Passport`, `DocumentType.ResidencePermit`, `DocumentType.WorkPermit`), `number` (up to 50; empty on a saved document keeps its number), `issueDate` (not in the future), `expiryDate` (after the issue date; a past one is saved, with the status `Expired`). Documents are never removed by leaving them out: an old one stays as history. Number rules follow the country of the branch: the national id and the residence permit are digits of the length set by `Identity.NationalIdLength` and `Identity.ResidencePermitLength` (Egypt 14 and any; Saudi Arabia 10 and 10); with `0`, and for a passport or work permit, 5 to 20 English letters or digits
+  - `contact`: `workPhone`, `personalPhone` (up to 30), `personalEmail` (an email), `address` (up to 500), `emergencyContacts` (array, may be empty: `id`, `name`, `relationshipId`, `phone` (required, up to 30), `isPrimary`; exactly one primary when there are any)
+  - `dependents` (array): `id`, `name`, `relationshipId` (required), `genderId`, `birthDate` (not in the future)
+  - `education`: `education` (array: `id`, `educationLevelId`, `institution` (required, up to 200), `major` (up to 200), `startDate`, `endDate` (after the start)), `experience` (array: `id`, `companyName` (required, up to 200), `jobTitle` (required), `startDate`, `endDate` (after the start, empty for the current one))
+  - `bank`: `bankId` (a bank of the branch's country), `accountHolderName` (required), `iban` (spaces and lower case accepted, saved upper case without spaces; checked with the IBAN check digits, 15 to 34 characters; required for the first account, empty keeps the saved one). One account per employee
+- Response: `message` "The section was saved." / "تم حفظ القسم."; `outId` = the employee id
+- Errors: 400 `errors.<section>` "This field is required." (the section's object missing); 400 `errors.<section>.<field>` with: "The birth date cannot be in the future." / "تاريخ الميلاد لا يمكن أن يكون في المستقبل."; "The issue date cannot be in the future." / "تاريخ الإصدار لا يمكن أن يكون في المستقبل."; "The expiry date must be after the issue date." / "تاريخ الانتهاء يجب أن يكون بعد تاريخ الإصدار."; "The end date must be after the start date." / "تاريخ النهاية يجب أن يكون بعد تاريخ البداية."; "The number must be 14 digits." / "يجب أن يكون عدد خانات الرقم 14." (the country's length); "The number must be 5 to 20 letters or digits." / "الرقم يجب أن يكون من 5 إلى 20 حرفًا أو رقمًا."; "The IBAN is not valid." / "رقم الحساب الدولي (IBAN) غير صحيح."; `errors["contact.emergencyContacts"]` "Mark exactly one emergency contact as the primary one." / "حدد جهة طوارئ واحدة فقط كجهة أساسية."; "The value of this field is not valid." for a lookup not available in the branch's country, a document type that is not an identity document, or an `id` that is not of this file (nothing is saved when any field is refused); 401; 403; 404; 409 (own file)
+- Status: Ready on `feature/hr-p3`
+
+```json
+{ "employeeId": 12, "section": "Contact",
+  "contact": { "workPhone": "0225", "personalEmail": "ahmed@home.example", "personalPhone": "01001234567", "address": "مدينة نصر",
+    "emergencyContacts": [ { "id": 7, "name": "سامي علي", "relationshipId": 81, "phone": "01000000001", "isPrimary": true },
+                           { "name": "منى سامي", "relationshipId": 87, "phone": "01000000002", "isPrimary": false } ] } }
+```
+
+### SetPhoto
+- Verb / Route: `POST api/Employees/SetPhoto` (form data; the photo of the file's header)
+- Permission: `HrEmployee.Edit` on an employee in scope; not the user's own file (409 as `EditSection`)
+- Request: `employeeId`, `photo` (file, required: the Image kind of Files, `.jpg`, `.jpeg`, `.png`, `.webp`, 5 MB by default). A new photo replaces the shown one
+- Response: `message` "The photo was saved." / "تم حفظ الصورة."; `outId` = the employee id. The photo shows in `GetEmployeeById` and `GetEmployees` as `photoFileName`, and opens (`Files/SignUrls`) for everyone who sees the employee
+- Errors: 400 `errors.photo` "This field is required." or the reason the file was refused (type, size, content, as in Files); 401; 403; 404; 409
+- Status: Ready on `feature/hr-p3`
+
+### ExportMyData
+- Verb / Route: `GET api/Employees/ExportMyData` (the employee's "تصدير بياناتي", personal data law, SRS NFR-08)
+- Permission: a signed-in user with an employee file; only their own data, whatever their roles. A user without a file: 404
+- Request: -
+- Response data: `exportedAt` (UTC), `file` (as `GetEmployeeById`), `personal`, `identityDocuments`, `contact`, `dependents`, `education`, `bank` (as `GetSection`, with the identity numbers and the IBAN whole). The frontend saves it as a JSON file
+- Errors: 401; 404
+- Status: Ready on `feature/hr-p3`
 
 ## Health
 

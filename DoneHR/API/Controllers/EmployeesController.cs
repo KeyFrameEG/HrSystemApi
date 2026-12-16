@@ -12,7 +12,8 @@ namespace API.Controllers
 {
     /// <summary>
     /// Employee files. The directory needs HrEmployee.List, HrEmployee.ViewAll, or people under the user by
-    /// relationship; the org chart a signed-in user; the picker the permission of its purpose. Creating an
+    /// relationship; the org chart a signed-in user; the picker the permission of its purpose. The file opens
+    /// within the scope, each section for who may read it; HrEmployee.Edit edits a section. Creating an
     /// employee (screen ش03) and its drafts need HrEmployee.Add; deleting a draft needs HrEmployee.Delete.
     /// </summary>
     [ApiController]
@@ -23,15 +24,56 @@ namespace API.Controllers
         private readonly IHiringService _hiring;
         private readonly IEmployeeDraftsService _drafts;
         private readonly IDirectoryService _directory;
+        private readonly IEmployeeFileService _file;
+        private readonly IEmployeeSectionsService _sections;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public EmployeesController(IHiringService hiring, IEmployeeDraftsService drafts, IDirectoryService directory, IStringLocalizer<SharedResource> localizer)
+        public EmployeesController(
+            IHiringService hiring,
+            IEmployeeDraftsService drafts,
+            IDirectoryService directory,
+            IEmployeeFileService file,
+            IEmployeeSectionsService sections,
+            IStringLocalizer<SharedResource> localizer)
         {
             _hiring = hiring;
             _drafts = drafts;
             _directory = directory;
+            _file = file;
+            _sections = sections;
             _localizer = localizer;
         }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<RequestResponse<EmployeeFileVM>> GetEmployeeById([FromQuery] EmployeeIdVM model) =>
+            Succeeded(await _file.GetEmployeeByIdAsync(model.Id), "RequestSucceeded");
+
+        [HttpGet]
+        [Authorize]
+        public async Task<RequestResponse<EmployeeSectionVM>> GetSection([FromQuery] GetSectionVM model) =>
+            Succeeded(await _file.GetSectionAsync(model), "RequestSucceeded");
+
+        [HttpPost]
+        [Authorize(Permission.HrEmployee.Edit)]
+        public async Task<RequestResponse> EditSection(EditSectionVM model)
+        {
+            await _sections.EditSectionAsync(model);
+            return new RequestResponse(isDone: true) { Message = _localizer["SectionSaved"], OutId = model.EmployeeId };
+        }
+
+        [HttpPost]
+        [Authorize(Permission.HrEmployee.Edit)]
+        public async Task<RequestResponse> SetPhoto([FromForm] SetPhotoVM model)
+        {
+            await _file.SetPhotoAsync(model);
+            return new RequestResponse(isDone: true) { Message = _localizer["PhotoSaved"], OutId = model.EmployeeId };
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<RequestResponse<MyDataExportVM>> ExportMyData() =>
+            Succeeded(await _file.ExportMyDataAsync(), "RequestSucceeded");
 
         [HttpPost]
         [Authorize]

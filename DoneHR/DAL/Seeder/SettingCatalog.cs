@@ -125,6 +125,8 @@ namespace DAL.Seeder
         public const string HiringRequiredFields = "Hiring.RequiredFields";
         public const string HiringAllowDrafts = "Hiring.AllowDrafts";
         public const string ProbationDays = "Hiring.ProbationDays";
+        public const string NationalIdLength = "Identity.NationalIdLength";
+        public const string ResidencePermitLength = "Identity.ResidencePermitLength";
         public const string DocumentExpiryDays = "Alerts.DocumentExpiryDays";
         public const string ContractExpiryDays = "Alerts.ContractExpiryDays";
         public const string ProbationEndDays = "Alerts.ProbationEndDays";
@@ -164,6 +166,8 @@ namespace DAL.Seeder
             new(SettingKeys.HiringRequiredFields, SettingSections.General, SettingType.MultiChoice, "LineManager,EmploymentType", Options: HiringFields.All),
             new(SettingKeys.HiringAllowDrafts, SettingSections.General, SettingType.Boolean, "true"),
             new(SettingKeys.ProbationDays, SettingSections.General, SettingType.Integer, "90", "90", Min: 1, Max: 180),
+            new(SettingKeys.NationalIdLength, SettingSections.General, SettingType.Integer, "14", "10", Min: 0, Max: 30),
+            new(SettingKeys.ResidencePermitLength, SettingSections.General, SettingType.Integer, "0", "10", Min: 0, Max: 30),
             new(SettingKeys.DocumentExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ContractExpiryDays, SettingSections.Alerts, SettingType.Integer, "30", Min: 1, Max: 365),
             new(SettingKeys.ProbationEndDays, SettingSections.Alerts, SettingType.Integer, "14", Min: 1, Max: 180),
