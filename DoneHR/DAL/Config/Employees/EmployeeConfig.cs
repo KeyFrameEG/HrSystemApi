@@ -23,6 +23,7 @@ namespace DAL.Config.Employees
         public const int DocumentNumber = 50;
         public const int Iban = 34;
         public const int MessageKey = 100;
+        public const int FileName = 255;
     }
 
     public class EmployeeConfig : IEntityTypeConfiguration<Employee>
@@ -199,6 +200,30 @@ namespace DAL.Config.Employees
             builder.Property(d => d.NameAr).HasMaxLength(EmployeeLengths.Name);
             builder.Property(d => d.NameEn).HasMaxLength(EmployeeLengths.Name);
             builder.Property(d => d.Data).IsRequired();
+        }
+    }
+
+    public class ImportBatchConfig : IEntityTypeConfiguration<ImportBatch>
+    {
+        public void Configure(EntityTypeBuilder<ImportBatch> builder)
+        {
+            builder.Property(b => b.FileName).HasMaxLength(EmployeeLengths.FileName);
+            builder.Property(b => b.Status).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
+            builder.Property(b => b.Columns).IsRequired();
+            builder.HasIndex(b => b.CreatedBy);
+        }
+    }
+
+    public class ImportRowConfig : IEntityTypeConfiguration<ImportRow>
+    {
+        public void Configure(EntityTypeBuilder<ImportRow> builder)
+        {
+            builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(EmployeeLengths.Status);
+            builder.Property(r => r.Cells).IsRequired();
+            builder.Property(r => r.UserName).HasMaxLength(EmployeeLengths.Name);
+            builder.HasIndex(r => new { r.BatchId, r.RowNumber }).IsUnique();
+            builder.HasOne(r => r.Batch).WithMany().HasForeignKey(r => r.BatchId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(r => r.Employee).WithMany().HasForeignKey(r => r.EmployeeId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 

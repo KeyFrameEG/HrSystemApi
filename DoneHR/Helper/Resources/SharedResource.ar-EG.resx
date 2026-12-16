@@ -918,4 +918,124 @@
   <data name="JobChangeDataNotAvailable" xml:space="preserve">
     <value>بيانات التغيير الوظيفية لم تعد متاحة (إدارة أو وظيفة مغلقة، أو مدير غادر). ألغِه واحفظه من جديد.</value>
   </data>
+  <data name="ImportUploaded" xml:space="preserve">
+    <value>تمت قراءة الملف. اربط أعمدته بحقول الموظف.</value>
+  </data>
+  <data name="ImportMapped" xml:space="preserve">
+    <value>تم ربط الأعمدة.</value>
+  </data>
+  <data name="ImportValidated" xml:space="preserve">
+    <value>تم فحص الصفوف.</value>
+  </data>
+  <data name="ImportCommitted" xml:space="preserve">
+    <value>انتهى الاستيراد. راجع الصفوف التي لم تُستورد.</value>
+  </data>
+  <data name="ImportFileUnreadable" xml:space="preserve">
+    <value>تعذرت قراءة الملف كملف Excel.</value>
+  </data>
+  <data name="ImportNoHeaders" xml:space="preserve">
+    <value>يجب أن يحتوي الصف الأول من الورقة الأولى على عناوين الأعمدة.</value>
+  </data>
+  <data name="ImportNoRows" xml:space="preserve">
+    <value>لا يحتوي الملف على صفوف بيانات.</value>
+  </data>
+  <data name="ImportTooManyRows" xml:space="preserve">
+    <value>الحد الأقصى للملف {0} صف. قسّمه إلى ملفات أصغر.</value>
+  </data>
+  <data name="ImportColumnUsedTwice" xml:space="preserve">
+    <value>هذا العمود مربوط بحقل آخر أيضًا.</value>
+  </data>
+  <data name="ImportNotMapped" xml:space="preserve">
+    <value>اربط الأعمدة أولًا.</value>
+  </data>
+  <data name="ImportNotValidated" xml:space="preserve">
+    <value>افحص الصفوف أولًا.</value>
+  </data>
+  <data name="ImportAlreadyCommitted" xml:space="preserve">
+    <value>تم استيراد هذا الملف بالفعل. ارفع ملفًا جديدًا لاستيراد موظفين آخرين.</value>
+  </data>
+  <data name="ImportInvalidDate" xml:space="preserve">
+    <value>اكتب التاريخ بالشكل yyyy-mm-dd أو dd/mm/yyyy.</value>
+  </data>
+  <data name="ImportSimilarValue" xml:space="preserve">
+    <value>ليست مطابقة تامة. هل تقصد "{0}" ({1})؟ صحح الملف وارفعه مرة أخرى.</value>
+  </data>
+  <data name="ImportDuplicateInFile" xml:space="preserve">
+    <value>القيمة نفسها موجودة في الصف {0} من الملف.</value>
+  </data>
+  <data name="ImportCodeGenerated" xml:space="preserve">
+    <value>لا يوجد كود: سيُعطى كود الموظف التالي.</value>
+  </data>
+  <data name="ImportCodeTaken" xml:space="preserve">
+    <value>هذا الكود لموظف آخر.</value>
+  </data>
+  <data name="ImportLinksAccount" xml:space="preserve">
+    <value>هذا البريد لحساب بدون ملف موظف: سيُربط الموظف به بأسماء الحساب.</value>
+  </data>
+  <data name="ImportManagerNotFound" xml:space="preserve">
+    <value>لا يوجد موظف ولا صف سابق في الملف بهذا الكود.</value>
+  </data>
+  <data name="ImportManagerRowNotValid" xml:space="preserve">
+    <value>صف المدير في الملف لن يُستورد.</value>
+  </data>
+  <data name="Setting_Import.MaxRows" xml:space="preserve">
+    <value>أقصى عدد صفوف في ملف الاستيراد</value>
+  </data>
+  <data name="ImportField_code" xml:space="preserve">
+    <value>كود الموظف</value>
+  </data>
+  <data name="ImportField_nameAr" xml:space="preserve">
+    <value>الاسم بالعربية</value>
+  </data>
+  <data name="ImportField_nameEn" xml:space="preserve">
+    <value>الاسم بالإنجليزية</value>
+  </data>
+  <data name="ImportField_email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="ImportField_userName" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="ImportField_phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="ImportField_company" xml:space="preserve">
+    <value>كود الشركة</value>
+  </data>
+  <data name="ImportField_branch" xml:space="preserve">
+    <value>الفرع</value>
+  </data>
+  <data name="ImportField_department" xml:space="preserve">
+    <value>كود الإدارة</value>
+  </data>
+  <data name="ImportField_position" xml:space="preserve">
+    <value>الوظيفة</value>
+  </data>
+  <data name="ImportField_grade" xml:space="preserve">
+    <value>كود الدرجة</value>
+  </data>
+  <data name="ImportField_costCenter" xml:space="preserve">
+    <value>كود مركز التكلفة</value>
+  </data>
+  <data name="ImportField_managerCode" xml:space="preserve">
+    <value>كود المدير المباشر</value>
+  </data>
+  <data name="ImportField_noManagerReason" xml:space="preserve">
+    <value>سبب عدم وجود مدير مباشر</value>
+  </data>
+  <data name="ImportField_employmentType" xml:space="preserve">
+    <value>نوع التوظيف</value>
+  </data>
+  <data name="ImportField_hireDate" xml:space="preserve">
+    <value>تاريخ التعيين</value>
+  </data>
+  <data name="ImportField_startStatus" xml:space="preserve">
+    <value>حالة بداية الخدمة</value>
+  </data>
+  <data name="ImportField_contractType" xml:space="preserve">
+    <value>نوع العقد</value>
+  </data>
+  <data name="ImportField_contractEndDate" xml:space="preserve">
+    <value>تاريخ انتهاء العقد</value>
+  </data>
 </root>

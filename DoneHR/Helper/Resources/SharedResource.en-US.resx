@@ -918,4 +918,124 @@
   <data name="JobChangeDataNotAvailable" xml:space="preserve">
     <value>The change's job data is no longer available (a closed department or position, or a manager who left). Cancel it and save it again.</value>
   </data>
+  <data name="ImportUploaded" xml:space="preserve">
+    <value>The file was read. Map its columns to the employee fields.</value>
+  </data>
+  <data name="ImportMapped" xml:space="preserve">
+    <value>The columns are mapped.</value>
+  </data>
+  <data name="ImportValidated" xml:space="preserve">
+    <value>The rows were checked.</value>
+  </data>
+  <data name="ImportCommitted" xml:space="preserve">
+    <value>The import is finished. Review the rows that were not imported.</value>
+  </data>
+  <data name="ImportFileUnreadable" xml:space="preserve">
+    <value>The file could not be read as an Excel workbook.</value>
+  </data>
+  <data name="ImportNoHeaders" xml:space="preserve">
+    <value>Row 1 of the first sheet must hold the column headers.</value>
+  </data>
+  <data name="ImportNoRows" xml:space="preserve">
+    <value>The file has no data rows.</value>
+  </data>
+  <data name="ImportTooManyRows" xml:space="preserve">
+    <value>A file may hold {0} rows at most. Split it into smaller files.</value>
+  </data>
+  <data name="ImportColumnUsedTwice" xml:space="preserve">
+    <value>This column is mapped to another field too.</value>
+  </data>
+  <data name="ImportNotMapped" xml:space="preserve">
+    <value>Map the columns first.</value>
+  </data>
+  <data name="ImportNotValidated" xml:space="preserve">
+    <value>Check the rows first.</value>
+  </data>
+  <data name="ImportAlreadyCommitted" xml:space="preserve">
+    <value>This file was already imported. Upload a new file to import more employees.</value>
+  </data>
+  <data name="ImportInvalidDate" xml:space="preserve">
+    <value>Write the date as yyyy-mm-dd or dd/mm/yyyy.</value>
+  </data>
+  <data name="ImportSimilarValue" xml:space="preserve">
+    <value>Not an exact match. Did you mean "{0}" ({1})? Correct the file and upload it again.</value>
+  </data>
+  <data name="ImportDuplicateInFile" xml:space="preserve">
+    <value>The same value is on row {0} of the file.</value>
+  </data>
+  <data name="ImportCodeGenerated" xml:space="preserve">
+    <value>No code: the next employee code will be given.</value>
+  </data>
+  <data name="ImportCodeTaken" xml:space="preserve">
+    <value>This code belongs to another employee.</value>
+  </data>
+  <data name="ImportLinksAccount" xml:space="preserve">
+    <value>This email belongs to an account without an employee file: the employee will be linked to it, with the account's names.</value>
+  </data>
+  <data name="ImportManagerNotFound" xml:space="preserve">
+    <value>No employee and no earlier row of the file has this code.</value>
+  </data>
+  <data name="ImportManagerRowNotValid" xml:space="preserve">
+    <value>The manager's row in the file will not be imported.</value>
+  </data>
+  <data name="Setting_Import.MaxRows" xml:space="preserve">
+    <value>Most rows in one import file</value>
+  </data>
+  <data name="ImportField_code" xml:space="preserve">
+    <value>Employee code</value>
+  </data>
+  <data name="ImportField_nameAr" xml:space="preserve">
+    <value>Name (Arabic)</value>
+  </data>
+  <data name="ImportField_nameEn" xml:space="preserve">
+    <value>Name (English)</value>
+  </data>
+  <data name="ImportField_email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ImportField_userName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="ImportField_phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="ImportField_company" xml:space="preserve">
+    <value>Company code</value>
+  </data>
+  <data name="ImportField_branch" xml:space="preserve">
+    <value>Branch</value>
+  </data>
+  <data name="ImportField_department" xml:space="preserve">
+    <value>Department code</value>
+  </data>
+  <data name="ImportField_position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="ImportField_grade" xml:space="preserve">
+    <value>Grade code</value>
+  </data>
+  <data name="ImportField_costCenter" xml:space="preserve">
+    <value>Cost center code</value>
+  </data>
+  <data name="ImportField_managerCode" xml:space="preserve">
+    <value>Line manager code</value>
+  </data>
+  <data name="ImportField_noManagerReason" xml:space="preserve">
+    <value>No line manager reason</value>
+  </data>
+  <data name="ImportField_employmentType" xml:space="preserve">
+    <value>Employment type</value>
+  </data>
+  <data name="ImportField_hireDate" xml:space="preserve">
+    <value>Hire date</value>
+  </data>
+  <data name="ImportField_startStatus" xml:space="preserve">
+    <value>Start status</value>
+  </data>
+  <data name="ImportField_contractType" xml:space="preserve">
+    <value>Contract type</value>
+  </data>
+  <data name="ImportField_contractEndDate" xml:space="preserve">
+    <value>Contract end date</value>
+  </data>
 </root>

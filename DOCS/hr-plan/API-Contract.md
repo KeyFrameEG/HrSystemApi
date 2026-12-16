@@ -455,7 +455,7 @@ The settings screen (ش26: general, alerts, retention, the phases switched on, a
 The setting object (`SettingVM`): `key` (such as `General.Currency`), `name` (request language), `section`, `scope` (`System` or `Country`), `country` (`EG` or `SA` for a country setting, `null` for a system setting), `type` (`Text`, `Integer`, `Boolean`, `Choice`, `MultiChoice`, `Currency`, `CodePattern`), `options` (for `Choice` and `MultiChoice`: array of `value` and `name`; `null` otherwise), `min`, `max` (for `Integer`), `value` (text: `true`/`false` for a boolean, values joined with `,` for several, in the options' order), `effectiveFrom` (`yyyy-MM-dd`, or `null` for the value the installation started with), `changedBy` (user name) and `changedAt` (UTC), both `null` for a starting value, `scheduledValue` and `scheduledFrom` (a saved value that starts on a later day, or `null`).
 
 Keys by section:
-- `general`: `General.Currency` (system: three letters, `USD` to start; one currency for all companies), `General.WeeklyOffDays` (country setting: days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `General.RequireNamesInBothLanguages` (yes/no, `true` to start: whether organization records need both names, see Organization), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`), `Org.HeadcountOverflow` (`Warn` to start, or `Block`: whether filling a position beyond its approved headcount only warns or is refused; it takes effect when employees fill positions, Phase 3), `Hiring.RequiredFields` (several of `Phone`, `LineManager`, `EmploymentType`, `CostCenter`, `FirstContract`: the create-employee fields required beyond the fixed ones; `LineManager,EmploymentType` to start), `Hiring.AllowDrafts` (yes/no, `true` to start: whether an employee being created can be saved as a draft), `Hiring.ProbationDays` (country setting, 1 to 180, `90` to start in both countries: the default probation of a new employee of a branch in the country), `Identity.NationalIdLength` and `Identity.ResidencePermitLength` (country settings, 0 to 30: the digits of the national id and of the residence permit of an employee of a branch in the country; `0` accepts 5 to 20 letters or digits; Egypt `14` and `0`, Saudi Arabia `10` and `10` to start)
+- `general`: `General.Currency` (system: three letters, `USD` to start; one currency for all companies), `General.WeeklyOffDays` (country setting: days, `Sunday` to `Saturday`), `General.DefaultLanguage` (`ar` / `en`), `General.ShowHijriDates` (display only), `General.EmployeeCodePattern` (such as `EMP-{0000}`: one placeholder of zeros, up to 30 characters), `General.RequireNamesInBothLanguages` (yes/no, `true` to start: whether organization records need both names, see Organization), `Leave.TaskCoverage` (`WarnOnly`, `ReasonRequired`, `OwnerRequired`), `Org.HeadcountOverflow` (`Warn` to start, or `Block`: whether filling a position beyond its approved headcount only warns or is refused; it takes effect when employees fill positions, Phase 3), `Hiring.RequiredFields` (several of `Phone`, `LineManager`, `EmploymentType`, `CostCenter`, `FirstContract`: the create-employee fields required beyond the fixed ones; `LineManager,EmploymentType` to start), `Hiring.AllowDrafts` (yes/no, `true` to start: whether an employee being created can be saved as a draft), `Hiring.ProbationDays` (country setting, 1 to 180, `90` to start in both countries: the default probation of a new employee of a branch in the country), `Identity.NationalIdLength` and `Identity.ResidencePermitLength` (country settings, 0 to 30: the digits of the national id and of the residence permit of an employee of a branch in the country; `0` accepts 5 to 20 letters or digits; Egypt `14` and `0`, Saudi Arabia `10` and `10` to start), `Import.MaxRows` (10 to 1000, `300` to start: the most rows of one employee import file, see Employee import)
 - `alerts`: `Alerts.DocumentExpiryDays` (1 to 365), `Alerts.ContractExpiryDays` (1 to 365), `Alerts.ProbationEndDays` (1 to 180), `Alerts.MandatoryNotificationGroups` (the notification groups users cannot switch off; see Notifications)
 - `retention`: `Retention.YearsAfterLeaving` (1 to 50), `Retention.Action` (`Archive`, `Anonymize`)
 - `features`: `Features.Organization`, `Features.Employees`, `Features.Requests`, `Features.Leave`, `Features.Offboarding`, `Features.Dashboard`, `Features.Attendance`, `Features.Timesheets`, `Features.PayrollSetup`, `Features.Payroll`, `Features.Performance`, `Features.Recruitment`, `Features.SmartReports`, `Features.DoneIntegration` (booleans, named after the phase)
@@ -1244,6 +1244,117 @@ A new position brings its grade, and a new department its cost center, unless th
 - Response: `message` "The scheduled change was cancelled." / "تم إلغاء التغيير المجدول."; `outId` = the change id
 - Errors: 400 `errors.id` for `0`; 401; 403; 404; 409 "Only a scheduled change can be cancelled." / "يمكن إلغاء التغيير المجدول فقط." (already applied or cancelled)
 - Status: Ready on `feature/hr-p3`
+
+## Employee import
+
+Screen ش02, tab "الاستيراد وجودة البيانات": HR imports employees from an Excel file in five steps: upload, map the columns, validate the rows, commit, and read the error report (P3-A6). Every endpoint needs `HrEmployee.Import`; a batch is seen only by the user who uploaded it (another user's batch: 404). Phase 3: when the installation switches off `Features.Employees`, these endpoints answer 404.
+
+**The file:** `.xlsx` only, the first sheet, the headers on row 1, one employee per row after it (empty rows are skipped). At most `Import.MaxRows` rows (system setting, `300` to start, 10 to 1000); the size limit is that of documents. A date may be an Excel date or the text `yyyy-mm-dd`, `yyyy/m/d`, `d/m/yyyy`, or `d-m-yyyy`. The file itself is not kept, only its headers and rows.
+
+**Fields** (`key`: what the column holds; * always required):
+
+| key | Value |
+|---|---|
+| `code` | Employee code, up to 30; empty: the next code of `General.EmployeeCodePattern` (a warning) |
+| `nameAr` *, `nameEn` * | Names, up to 200 |
+| `email` * | Email. An email of an active account without an employee file links the employee to that account, with its names (a warning); an account with a file, or an inactive one, is an error |
+| `userName` | The new account's user name (English letters, digits, `- . _`); empty: the part of the email before `@`, with a number when it is used |
+| `phone` | Up to 30 |
+| `company` * | Company code |
+| `branch` * | Branch name (Arabic or English) of that company |
+| `department` * | Department code |
+| `position` * | Position name (Arabic or English) of that department |
+| `grade` | Grade code; empty: the position's grade |
+| `costCenter` | Cost center code; empty: the department's |
+| `managerCode` | The line manager's employee code: an employee, or an earlier row of the file (made first) |
+| `noManagerReason` | Why there is no line manager, up to 500 |
+| `employmentType` | Employment type name (Arabic or English), available in the branch's country |
+| `hireDate` * | Hire date |
+| `startStatus` | `Onboarding`, `Probation`, or `Active`; empty: `Active` |
+| `contractType` | First contract type name; a fixed term needs `contractEndDate`, an indefinite one has none |
+| `contractEndDate` | After the hire date |
+
+`Hiring.RequiredFields` makes more of them required row by row, as on the create form: `Phone` (`phone`), `LineManager` (`managerCode` or `noManagerReason`), `EmploymentType`, `CostCenter` (unless the department has one), `FirstContract` (`contractType`).
+
+**Row status:** `Valid` and `Warning` rows are imported; `NeedsReview` (an employment or contract type that differs from a known one only in case, spaces, or punctuation: the message names the value meant) and `Error` rows are not; HR corrects the file and uploads it again. After the commit a row is `Imported` or `Failed`. Each issue is `{ field, message }` (`field`: the field key, or empty for the row), in the language of the user who ran the step.
+
+**Errors found by Validate:** a required field missing; a value too long; a bad email, user name, date, or start status; a company, branch, department, position, grade, or cost center that is unknown or not active, or of another company or department; a code, email, or user name repeated in the file (the message names the first row); a code of an existing employee; an email of an account with a file or an inactive account; a user name in use; a line manager code of no employee and no earlier row, or of an earlier row that will not be imported; a fixed-term contract without an end; a position over its approved headcount when `Org.HeadcountOverflow` is `Block` (`Warn`: a warning).
+
+**Same file twice:** the codes and emails the first import took refuse the same rows the second time, so it creates no duplicates.
+
+### Upload
+
+`POST /api/EmployeeImport/Upload` (multipart form)
+
+- `file`: the `.xlsx` file. 400 on `file`: missing, not `.xlsx`, too large, not readable as a workbook ("The file could not be read as an Excel workbook."), no headers on row 1, no data rows, or more rows than `Import.MaxRows` (the message says the limit).
+
+Response `data` (`outId` is the batch id):
+
+```json
+{
+  "batchId": 12,
+  "fileName": "employees.xlsx",
+  "rowCount": 24,
+  "columns": [ { "index": 0, "header": "Employee code" }, { "index": 1, "header": "الاسم بالعربية" } ],
+  "fields": [ { "key": "code", "label": "Employee code", "required": false }, { "key": "nameAr", "label": "Name (Arabic)", "required": true } ],
+  "suggestedMapping": { "nameAr": 1, "email": 3 },
+  "preview": [ { "rowNumber": 2, "cells": ["IMP-001", "منى سعيد", "..."] } ]
+}
+```
+
+- `fields`: every field with its label in the request language. `suggestedMapping`: field key to column index, for each field whose key or label (in the request language) is a header, ignoring case, spaces, and punctuation. `preview`: the first 10 rows as the file has them (`rowNumber` is the Excel row).
+
+### MapColumns
+
+`POST /api/EmployeeImport/MapColumns`
+
+```json
+{ "batchId": 12, "mapping": { "code": 0, "nameAr": 1, "nameEn": 2, "email": 3, "company": 5, "branch": 6, "department": 7, "position": 8, "hireDate": 12 } }
+```
+
+- 400 on `mapping.<field>`: an unknown field or a column the file does not have ("The value of this field is not valid."), a column mapped to two fields ("This column is mapped to another field too."), a required field not mapped ("This field is required."). Columns left out are ignored.
+- 409 when the batch was committed. Mapping again from a later step sends the rows back to be validated.
+
+Response `data`: `{ "batchId": 12, "preview": [ { "rowNumber": 2, "values": { "code": "IMP-001", "nameAr": "منى سعيد", "phone": null } } ] }`: the first 10 rows by field.
+
+### Validate
+
+`POST /api/EmployeeImport/Validate` with `{ "batchId": 12 }`
+
+Checks every row and returns the report below. 409 "Map the columns first." before `MapColumns`; 409 when the batch was committed. It can run again (after the data changed).
+
+```json
+{
+  "batchId": 12,
+  "fileName": "employees.xlsx",
+  "status": "Validated",
+  "counts": { "total": 24, "valid": 4, "warning": 2, "needsReview": 1, "error": 17, "imported": 0, "failed": 0 },
+  "columns": [ { "index": 0, "header": "Employee code" } ],
+  "rows": [
+    {
+      "rowNumber": 5,
+      "status": "Error",
+      "cells": ["IMP-005", "موظف", "..."],
+      "issues": [ { "field": "email", "message": "The same value is on row 2 of the file." } ],
+      "employeeId": null
+    }
+  ]
+}
+```
+
+- `rows`: the rows with something to say (`Warning`, `NeedsReview`, `Error`, `Failed`), in file order, with their cells by column index so the frontend can build a corrected file. `status` of the batch: `Uploaded`, `Mapped`, `Validated`, `Committed`.
+
+### Commit
+
+`POST /api/EmployeeImport/Commit` with `{ "batchId": 12 }`
+
+Creates the `Valid` and `Warning` rows in file order, each on its own, through the create-employee rules (P3-A2): a new account with the `Employee` role and a random password (the employee sets theirs with "forgot password"), or the linked account; the hire job record, the status, and the first contract. Each row is read again on today's data; a row refused now (a record closed, an email used since the validation) is `Failed` with its reason and leaves nothing behind, and the others are still imported. An imported row over its position's headcount (`Warn`) keeps a warning. Returns the report (`status` `Committed`, `counts.imported`, `counts.failed`). 409 "Check the rows first." before `Validate`; 409 "This file was already imported. Upload a new file to import more employees." on a committed batch.
+
+### GetErrors
+
+`GET /api/EmployeeImport/GetErrors?batchId=12`
+
+The report of the batch at any step, as `Validate` returns it.
 
 ## Health
 

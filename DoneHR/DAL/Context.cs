@@ -61,6 +61,8 @@ namespace DAL
         public DbSet<EmployeeBankAccount> EmployeeBankAccounts => Set<EmployeeBankAccount>();
         public DbSet<EmployeeDocument> EmployeeDocuments => Set<EmployeeDocument>();
         public DbSet<JobChange> JobChanges => Set<JobChange>();
+        public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
+        public DbSet<ImportRow> ImportRows => Set<ImportRow>();
 
         /// <summary>
         /// The employees a user sees by relationship on a day (plan section 4.3): their own file, everyone

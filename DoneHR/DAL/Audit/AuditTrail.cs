@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text.Json;
 using DAL.Entities;
 using DAL.Entities.Audit;
+using DAL.Entities.Employees;
 using DAL.Entities.Identity;
 using DAL.Entities.Notifications;
 using DAL.Security;
@@ -15,7 +16,7 @@ namespace DAL.Audit
     /// <summary>
     /// Turns the changes about to be saved into AuditLog rows (SEC-04). Every entity is audited except the
     /// logs themselves and records the system writes for its own work (sessions, notifications and their
-    /// settings, Identity's tokens and logins). An update is compared with the values in the database,
+    /// settings, Identity's tokens and logins, the rows of an import file). An update is compared with the values in the database,
     /// because a record attached without tracking reports every field as changed. Fields that only
     /// follow other fields or count failed logins are left out; a password hash or an encrypted value is
     /// written as "***".
@@ -27,7 +28,7 @@ namespace DAL.Audit
         private static readonly HashSet<Type> NotAudited =
         [
             typeof(AuditLog), typeof(SensitiveViewLog), typeof(UserSession), typeof(Notification), typeof(NotificationSetting),
-            typeof(IdentityUserToken<string>), typeof(IdentityUserLogin<string>),
+            typeof(IdentityUserToken<string>), typeof(IdentityUserLogin<string>), typeof(ImportRow),
         ];
 
         private static readonly HashSet<string> IgnoredFields =

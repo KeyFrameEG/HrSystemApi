@@ -261,10 +261,8 @@ namespace BLL.Business
             await RefuseUnavailableLookupAsync(model.ContractTypeId, LookupCategoryKeys.ContractType, country, "contractTypeId", "ContractTypeNotAvailable");
 
             var typeKey = await _uow.DbContext.Lookups.Where(l => l.Id == model.ContractTypeId).Select(l => l.SystemKey).FirstAsync();
-            if (typeKey == LookupKeys.ContractType.FixedTerm && model.ContractEndDate == null)
-                throw Invalid("contractEndDate", "ContractEndRequired");
-            if (typeKey == LookupKeys.ContractType.Indefinite && model.ContractEndDate != null)
-                throw Invalid("contractEndDate", "ContractEndNotAllowed");
+            if (ContractEndRefusal(typeKey, model.ContractEndDate) is string refusal)
+                throw Invalid("contractEndDate", refusal);
 
             return new EmployeeContract
             {
@@ -275,6 +273,14 @@ namespace BLL.Business
                 WeeklyHours = model.WeeklyHours,
             };
         }
+
+        /// <summary>The message key when the contract type and the end date do not go together: a fixed term needs an end, an indefinite one has none.</summary>
+        public static string? ContractEndRefusal(string? contractTypeKey, DateOnly? endDate) => contractTypeKey switch
+        {
+            LookupKeys.ContractType.FixedTerm when endDate == null => "ContractEndRequired",
+            LookupKeys.ContractType.Indefinite when endDate != null => "ContractEndNotAllowed",
+            _ => null,
+        };
 
         /// <summary>An active value of the category that applies to every country or to the branch's country.</summary>
         private async Task RefuseUnavailableLookupAsync(int? lookupId, string category, string country, string field, string messageKey)
