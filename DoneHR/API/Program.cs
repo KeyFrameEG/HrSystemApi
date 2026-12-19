@@ -161,6 +161,8 @@ builder.Services.AddScoped<FileAccessRules>();
 builder.Services.AddScoped<PrivateFiles>();
 builder.Services.AddSignalR();
 builder.Services.AddBackgroundJobs(connectionString);
+builder.Services.AddFrontendCors(builder.Configuration);
+builder.Services.AddApiDocs();
 builder.Services.AddSingleton<IUserIdProvider, HubUserIdProvider>();
 builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddAutoMapper(typeof(AutoMapperProfile).Assembly);
@@ -210,6 +212,9 @@ app.UseRequestLocalization(localization);
 app.UseMiddleware<ErrorHandlerMiddleware>();
 
 app.UseHttpsRedirection();
+
+app.UseFrontendCors();
+app.UseApiDocs();
 
 app.UseAuthentication();
 app.UseAuthorization();
