@@ -7,7 +7,8 @@ namespace BLL.Services
     {
         Task<List<PositionVM>> GetPositionsAsync(GetPositionsVM model);
         Task<int> AddPositionAsync(AddPositionVM model);
-        Task EditPositionAsync(EditPositionVM model);
+        /// <summary>True when the save went through over the approved headcount (Org.HeadcountOverflow is Warn).</summary>
+        Task<bool> EditPositionAsync(EditPositionVM model);
         Task SetPositionActiveAsync(SetPositionActiveVM model);
 
         /// <summary>Every role, system roles first, for the suggested role of a position.</summary>

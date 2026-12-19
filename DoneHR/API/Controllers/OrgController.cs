@@ -170,8 +170,8 @@ namespace API.Controllers
         [Authorize(Permission.HrOrg.Manage)]
         public async Task<RequestResponse> EditPosition(EditPositionVM model)
         {
-            await _positions.EditPositionAsync(model);
-            return Succeeded("PositionEdited");
+            var overHeadcount = await _positions.EditPositionAsync(model);
+            return Succeeded(overHeadcount ? "PositionEditedOverHeadcount" : "PositionEdited");
         }
 
         [HttpPost]
@@ -234,6 +234,10 @@ namespace API.Controllers
             await _locations.SetLocationActiveAsync(model);
             return Succeeded(model.IsActive ? "LocationActivated" : "LocationDeactivated");
         }
+
+        [HttpGet]
+        public async Task<RequestResponse<LocationImpactVM>> GetLocationImpact([FromQuery] GetLocationVM model) =>
+            Succeeded(await _locations.GetLocationImpactAsync(model), "RequestSucceeded");
 
         private RequestResponse<T> Succeeded<T>(T data, string messageKey) =>
             new() { IsDone = true, Message = _localizer[messageKey], Data = data };

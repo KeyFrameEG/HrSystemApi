@@ -705,4 +705,502 @@
   <data name="ImpactStepLocations" xml:space="preserve">
     <value>Deactivate its active branches ({0}).</value>
   </data>
+  <data name="JobDepartmentOtherCompany" xml:space="preserve">
+    <value>Choose a department of the chosen company.</value>
+  </data>
+  <data name="LocationNotAvailable" xml:space="preserve">
+    <value>Choose an active branch.</value>
+  </data>
+  <data name="JobLocationOtherCompany" xml:space="preserve">
+    <value>Choose a branch of the chosen company.</value>
+  </data>
+  <data name="PositionNotAvailable" xml:space="preserve">
+    <value>Choose an active position.</value>
+  </data>
+  <data name="JobPositionOtherDepartment" xml:space="preserve">
+    <value>Choose a position of the chosen department.</value>
+  </data>
+  <data name="JobCostCenterOtherCompany" xml:space="preserve">
+    <value>Choose a cost center of the chosen company.</value>
+  </data>
+  <data name="ManagerNotAvailable" xml:space="preserve">
+    <value>Choose a line manager in service, other than the employee.</value>
+  </data>
+  <data name="PositionOverHeadcount" xml:space="preserve">
+    <value>This position would have more holders than its approved headcount.</value>
+  </data>
+  <data name="PositionEditedOverHeadcount" xml:space="preserve">
+    <value>Position updated. It now has more holders than its approved headcount.</value>
+  </data>
+  <data name="PositionHasHolders" xml:space="preserve">
+    <value>Employees hold this position. Move them to another position first.</value>
+  </data>
+  <data name="PositionHoldersStayInCompany" xml:space="preserve">
+    <value>Employees hold this position, so it stays in its company.</value>
+  </data>
+  <data name="HeadNotAvailable" xml:space="preserve">
+    <value>Choose an employee in service of this company.</value>
+  </data>
+  <data name="LocationInUse" xml:space="preserve">
+    <value>This branch has employees. Transfer them first.</value>
+  </data>
+  <data name="ImpactStepCompanyEmployees" xml:space="preserve">
+    <value>Transfer its employees ({0}) to another company or end their service.</value>
+  </data>
+  <data name="ImpactStepSectorEmployees" xml:space="preserve">
+    <value>Move its employees ({0}) to another sector with a job change.</value>
+  </data>
+  <data name="ImpactStepLocationEmployees" xml:space="preserve">
+    <value>Transfer its employees ({0}) to another branch.</value>
+  </data>
+  <data name="UserHasEmployee" xml:space="preserve">
+    <value>This user is already linked to another employee file.</value>
+  </data>
+  <data name="EmployeeHasUser" xml:space="preserve">
+    <value>This employee file is already linked to another user.</value>
+  </data>
+  <data name="Setting_Hiring.RequiredFields" xml:space="preserve">
+    <value>Fields required when creating an employee</value>
+  </data>
+  <data name="Setting_Hiring.AllowDrafts" xml:space="preserve">
+    <value>Allow saving an employee draft</value>
+  </data>
+  <data name="Setting_Hiring.ProbationDays" xml:space="preserve">
+    <value>Default probation length in days</value>
+  </data>
+  <data name="SettingOption_Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="SettingOption_LineManager" xml:space="preserve">
+    <value>Line manager</value>
+  </data>
+  <data name="SettingOption_EmploymentType" xml:space="preserve">
+    <value>Employment type</value>
+  </data>
+  <data name="SettingOption_CostCenter" xml:space="preserve">
+    <value>Cost center</value>
+  </data>
+  <data name="SettingOption_FirstContract" xml:space="preserve">
+    <value>First contract</value>
+  </data>
+  <data name="ManagerIsReport" xml:space="preserve">
+    <value>The line manager cannot be one of the employee's reports.</value>
+  </data>
+  <data name="PersonHasEmployee" xml:space="preserve">
+    <value>This person already has an employee file. Open the existing file instead of creating a second one.</value>
+  </data>
+  <data name="EmailHasAccount" xml:space="preserve">
+    <value>This email belongs to an existing account. Link the employee to that account instead of creating a new one.</value>
+  </data>
+  <data name="AccountNotAvailable" xml:space="preserve">
+    <value>Choose an active account.</value>
+  </data>
+  <data name="EmploymentTypeNotAvailable" xml:space="preserve">
+    <value>Choose an available employment type.</value>
+  </data>
+  <data name="ContractTypeNotAvailable" xml:space="preserve">
+    <value>Choose an available contract type.</value>
+  </data>
+  <data name="ContractEndRequired" xml:space="preserve">
+    <value>A fixed-term contract needs an end date.</value>
+  </data>
+  <data name="ContractEndNotAllowed" xml:space="preserve">
+    <value>An indefinite contract has no end date.</value>
+  </data>
+  <data name="ContractEndAfterStart" xml:space="preserve">
+    <value>The contract must end after the hire date.</value>
+  </data>
+  <data name="ProbationEndAfterHire" xml:space="preserve">
+    <value>The probation must end after the hire date.</value>
+  </data>
+  <data name="InvalidStartStatus" xml:space="preserve">
+    <value>The start status is Onboarding, Probation, or Active only.</value>
+  </data>
+  <data name="NoSuggestedRole" xml:space="preserve">
+    <value>This position has no suggested role.</value>
+  </data>
+  <data name="UserIdOrEmail" xml:space="preserve">
+    <value>Send the account or the email, not both.</value>
+  </data>
+  <data name="EmployeeCreated" xml:space="preserve">
+    <value>The employee file was created.</value>
+  </data>
+  <data name="EmployeeCreatedOverHeadcount" xml:space="preserve">
+    <value>The employee file was created. The position now has more holders than its approved headcount.</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>The draft was saved.</value>
+  </data>
+  <data name="DraftDeleted" xml:space="preserve">
+    <value>The draft was deleted.</value>
+  </data>
+  <data name="DraftsNotAllowed" xml:space="preserve">
+    <value>Saving drafts is switched off in the settings.</value>
+  </data>
+  <data name="SectionSaved" xml:space="preserve">
+    <value>The section was saved.</value>
+  </data>
+  <data name="PhotoSaved" xml:space="preserve">
+    <value>The photo was saved.</value>
+  </data>
+  <data name="OwnFileThroughRequest" xml:space="preserve">
+    <value>You cannot change your own file directly. Send a data change request instead.</value>
+  </data>
+  <data name="OnePrimaryEmergencyContact" xml:space="preserve">
+    <value>Mark exactly one emergency contact as the primary one.</value>
+  </data>
+  <data name="BirthDateNotFuture" xml:space="preserve">
+    <value>The birth date cannot be in the future.</value>
+  </data>
+  <data name="IssueDateNotFuture" xml:space="preserve">
+    <value>The issue date cannot be in the future.</value>
+  </data>
+  <data name="ExpiryAfterIssue" xml:space="preserve">
+    <value>The expiry date must be after the issue date.</value>
+  </data>
+  <data name="EndAfterStart" xml:space="preserve">
+    <value>The end date must be after the start date.</value>
+  </data>
+  <data name="InvalidIban" xml:space="preserve">
+    <value>The IBAN is not valid.</value>
+  </data>
+  <data name="IdentityNumberDigits" xml:space="preserve">
+    <value>The number must be {0} digits.</value>
+  </data>
+  <data name="IdentityNumberShape" xml:space="preserve">
+    <value>The number must be 5 to 20 letters or digits.</value>
+  </data>
+  <data name="Setting_Identity.NationalIdLength" xml:space="preserve">
+    <value>National ID digits (0: letters and digits, 5 to 20)</value>
+  </data>
+  <data name="Setting_Identity.ResidencePermitLength" xml:space="preserve">
+    <value>Residence permit digits (0: letters and digits, 5 to 20)</value>
+  </data>
+  <data name="JobChangeApplied" xml:space="preserve">
+    <value>The change was saved to the job history.</value>
+  </data>
+  <data name="JobChangeScheduled" xml:space="preserve">
+    <value>The change was scheduled. It shows as scheduled and takes effect on its date.</value>
+  </data>
+  <data name="JobChangeCancelled" xml:space="preserve">
+    <value>The scheduled change was cancelled.</value>
+  </data>
+  <data name="JobChangeChangesNothing" xml:space="preserve">
+    <value>This change does not change any job data.</value>
+  </data>
+  <data name="JobFieldNotForChange" xml:space="preserve">
+    <value>This field is not changed by this type of change.</value>
+  </data>
+  <data name="JobChangeBeforeLatest" xml:space="preserve">
+    <value>The change cannot take effect before the employee's latest change. The job history is only added to.</value>
+  </data>
+  <data name="JobChangeSameDay" xml:space="preserve">
+    <value>Another change of this employee takes effect on the same day. Confirm it with a reason to save it.</value>
+  </data>
+  <data name="JobChangeBackdated" xml:space="preserve">
+    <value>The change takes effect in the past. Confirm it with a reason to save it.</value>
+  </data>
+  <data name="JobChangeNotInService" xml:space="preserve">
+    <value>The employee is not in service.</value>
+  </data>
+  <data name="RehireOnlyEndedService" xml:space="preserve">
+    <value>Only an employee whose service ended can be rehired.</value>
+  </data>
+  <data name="ResumeOnlySuspended" xml:space="preserve">
+    <value>Only a suspended employee can be resumed.</value>
+  </data>
+  <data name="EmployeeAlreadySuspended" xml:space="preserve">
+    <value>The employee is already suspended.</value>
+  </data>
+  <data name="JobChangeNotScheduled" xml:space="preserve">
+    <value>Only a scheduled change can be cancelled.</value>
+  </data>
+  <data name="JobChangeDataNotAvailable" xml:space="preserve">
+    <value>The change's job data is no longer available (a closed department or position, or a manager who left). Cancel it and save it again.</value>
+  </data>
+  <data name="ImportUploaded" xml:space="preserve">
+    <value>The file was read. Map its columns to the employee fields.</value>
+  </data>
+  <data name="ImportMapped" xml:space="preserve">
+    <value>The columns are mapped.</value>
+  </data>
+  <data name="ImportValidated" xml:space="preserve">
+    <value>The rows were checked.</value>
+  </data>
+  <data name="ImportCommitted" xml:space="preserve">
+    <value>The import is finished. Review the rows that were not imported.</value>
+  </data>
+  <data name="ImportFileUnreadable" xml:space="preserve">
+    <value>The file could not be read as an Excel workbook.</value>
+  </data>
+  <data name="ImportNoHeaders" xml:space="preserve">
+    <value>Row 1 of the first sheet must hold the column headers.</value>
+  </data>
+  <data name="ImportNoRows" xml:space="preserve">
+    <value>The file has no data rows.</value>
+  </data>
+  <data name="ImportTooManyRows" xml:space="preserve">
+    <value>A file may hold {0} rows at most. Split it into smaller files.</value>
+  </data>
+  <data name="ImportColumnUsedTwice" xml:space="preserve">
+    <value>This column is mapped to another field too.</value>
+  </data>
+  <data name="ImportNotMapped" xml:space="preserve">
+    <value>Map the columns first.</value>
+  </data>
+  <data name="ImportNotValidated" xml:space="preserve">
+    <value>Check the rows first.</value>
+  </data>
+  <data name="ImportAlreadyCommitted" xml:space="preserve">
+    <value>This file was already imported. Upload a new file to import more employees.</value>
+  </data>
+  <data name="ImportInvalidDate" xml:space="preserve">
+    <value>Write the date as yyyy-mm-dd or dd/mm/yyyy.</value>
+  </data>
+  <data name="ImportSimilarValue" xml:space="preserve">
+    <value>Not an exact match. Did you mean "{0}" ({1})? Correct the file and upload it again.</value>
+  </data>
+  <data name="ImportDuplicateInFile" xml:space="preserve">
+    <value>The same value is on row {0} of the file.</value>
+  </data>
+  <data name="ImportCodeGenerated" xml:space="preserve">
+    <value>No code: the next employee code will be given.</value>
+  </data>
+  <data name="ImportCodeTaken" xml:space="preserve">
+    <value>This code belongs to another employee.</value>
+  </data>
+  <data name="ImportLinksAccount" xml:space="preserve">
+    <value>This email belongs to an account without an employee file: the employee will be linked to it, with the account's names.</value>
+  </data>
+  <data name="ImportManagerNotFound" xml:space="preserve">
+    <value>No employee and no earlier row of the file has this code.</value>
+  </data>
+  <data name="ImportManagerRowNotValid" xml:space="preserve">
+    <value>The manager's row in the file will not be imported.</value>
+  </data>
+  <data name="Setting_Import.MaxRows" xml:space="preserve">
+    <value>Most rows in one import file</value>
+  </data>
+  <data name="ImportField_code" xml:space="preserve">
+    <value>Employee code</value>
+  </data>
+  <data name="ImportField_nameAr" xml:space="preserve">
+    <value>Name (Arabic)</value>
+  </data>
+  <data name="ImportField_nameEn" xml:space="preserve">
+    <value>Name (English)</value>
+  </data>
+  <data name="ImportField_email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ImportField_userName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="ImportField_phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="ImportField_company" xml:space="preserve">
+    <value>Company code</value>
+  </data>
+  <data name="ImportField_branch" xml:space="preserve">
+    <value>Branch</value>
+  </data>
+  <data name="ImportField_department" xml:space="preserve">
+    <value>Department code</value>
+  </data>
+  <data name="ImportField_position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="ImportField_grade" xml:space="preserve">
+    <value>Grade code</value>
+  </data>
+  <data name="ImportField_costCenter" xml:space="preserve">
+    <value>Cost center code</value>
+  </data>
+  <data name="ImportField_managerCode" xml:space="preserve">
+    <value>Line manager code</value>
+  </data>
+  <data name="ImportField_noManagerReason" xml:space="preserve">
+    <value>No line manager reason</value>
+  </data>
+  <data name="ImportField_employmentType" xml:space="preserve">
+    <value>Employment type</value>
+  </data>
+  <data name="ImportField_hireDate" xml:space="preserve">
+    <value>Hire date</value>
+  </data>
+  <data name="ImportField_startStatus" xml:space="preserve">
+    <value>Start status</value>
+  </data>
+  <data name="ImportField_contractType" xml:space="preserve">
+    <value>Contract type</value>
+  </data>
+  <data name="ImportField_contractEndDate" xml:space="preserve">
+    <value>Contract end date</value>
+  </data>
+  <data name="DocumentAdded" xml:space="preserve">
+    <value>The document was added.</value>
+  </data>
+  <data name="DocumentReplaced" xml:space="preserve">
+    <value>The document was renewed. The previous one stays in its history.</value>
+  </data>
+  <data name="DocumentTypeNotAvailable" xml:space="preserve">
+    <value>Choose an available document type.</value>
+  </data>
+  <data name="DocumentTypeHasCurrent" xml:space="preserve">
+    <value>The employee already has a current document of this type. Renew it instead of adding another.</value>
+  </data>
+  <data name="DocumentAlreadyReplaced" xml:space="preserve">
+    <value>This document was already renewed. Renew the newest one.</value>
+  </data>
+  <data name="Notification_DocumentExpiring" xml:space="preserve">
+    <value>A document of employee {code} expires on {date}.</value>
+  </data>
+  <data name="ContractAdded" xml:space="preserve">
+    <value>The contract was added.</value>
+  </data>
+  <data name="ContractSaved" xml:space="preserve">
+    <value>The contract was saved. A signed contract keeps its previous version in the history.</value>
+  </data>
+  <data name="ContractRenewed" xml:space="preserve">
+    <value>The contract was renewed as a new version. The previous version stays in the history.</value>
+  </data>
+  <data name="ContractNotInService" xml:space="preserve">
+    <value>The employee is not in service, so their contract cannot be changed.</value>
+  </data>
+  <data name="ContractNotLatest" xml:space="preserve">
+    <value>Only the latest version of a contract can be changed.</value>
+  </data>
+  <data name="ContractEnded" xml:space="preserve">
+    <value>The contract has ended. Renew it instead.</value>
+  </data>
+  <data name="ContractNotSigned" xml:space="preserve">
+    <value>Only a signed contract can be renewed. Edit the version awaiting signature instead.</value>
+  </data>
+  <data name="ContractHasNoEnd" xml:space="preserve">
+    <value>A contract without an end date is not renewed.</value>
+  </data>
+  <data name="ContractBeforeHire" xml:space="preserve">
+    <value>The contract cannot start before the hire date.</value>
+  </data>
+  <data name="ContractStartsAfterPrevious" xml:space="preserve">
+    <value>A renewal starts after the end of the previous version.</value>
+  </data>
+  <data name="ContractOverlaps" xml:space="preserve">
+    <value>The period overlaps another contract of the same employee.</value>
+  </data>
+  <data name="Notification_ContractExpiring" xml:space="preserve">
+    <value>The contract of employee {code} ends on {date}.</value>
+  </data>
+  <data name="ContractEndAfterContractStart" xml:space="preserve">
+    <value>The contract must end after its start date.</value>
+  </data>
+  <data name="LetterTemplateSaved" xml:space="preserve">
+    <value>The template was saved.</value>
+  </data>
+  <data name="LetterIssued" xml:space="preserve">
+    <value>The letter was issued and saved in the employee's documents.</value>
+  </data>
+  <data name="LetterMissingData" xml:space="preserve">
+    <value>Complete the missing data before issuing the letter.</value>
+  </data>
+  <data name="LetterReferenceChanged" xml:space="preserve">
+    <value>Another letter took this reference. Preview the letter again.</value>
+  </data>
+  <data name="LetterPlaceholderUnknown" xml:space="preserve">
+    <value>The template uses unknown placeholders: {0}.</value>
+  </data>
+  <data name="LetterHtmlNotAllowed" xml:space="preserve">
+    <value>The template may use text formatting only: paragraphs, headings, bold, lists, and tables. Scripts, links, images, frames, and comments are not allowed.</value>
+  </data>
+  <data name="LetterField_employeeName" xml:space="preserve">
+    <value>Employee name</value>
+  </data>
+  <data name="LetterField_employeeCode" xml:space="preserve">
+    <value>Employee code</value>
+  </data>
+  <data name="LetterField_position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="LetterField_department" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="LetterField_companyName" xml:space="preserve">
+    <value>Company</value>
+  </data>
+  <data name="LetterField_hireDate" xml:space="preserve">
+    <value>Hire date</value>
+  </data>
+  <data name="LetterField_endDate" xml:space="preserve">
+    <value>Service end date</value>
+  </data>
+  <data name="LetterField_salary" xml:space="preserve">
+    <value>Salary</value>
+  </data>
+  <data name="LetterField_recipient" xml:space="preserve">
+    <value>Addressed to</value>
+  </data>
+  <data name="LetterField_details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="LetterField_issueDate" xml:space="preserve">
+    <value>Issue date</value>
+  </data>
+  <data name="LetterField_reference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="AssetSaved" xml:space="preserve">
+    <value>The asset was saved.</value>
+  </data>
+  <data name="AssetAssigned" xml:space="preserve">
+    <value>The asset was handed to the employee.</value>
+  </data>
+  <data name="AssetReturned" xml:space="preserve">
+    <value>The return of the asset was recorded.</value>
+  </data>
+  <data name="AssetTypeNotAvailable" xml:space="preserve">
+    <value>Choose an available asset type.</value>
+  </data>
+  <data name="AssetSerialTaken" xml:space="preserve">
+    <value>Another asset has this serial or number.</value>
+  </data>
+  <data name="AssetHanded" xml:space="preserve">
+    <value>The asset is with an employee. Record its return first.</value>
+  </data>
+  <data name="AssetInactive" xml:space="preserve">
+    <value>The asset is inactive.</value>
+  </data>
+  <data name="AssetAlreadyHanded" xml:space="preserve">
+    <value>The asset is already with an employee. Record its return before handing it again.</value>
+  </data>
+  <data name="AssetAlreadyReturned" xml:space="preserve">
+    <value>This asset was already returned.</value>
+  </data>
+  <data name="AssetEmployeeNotInService" xml:space="preserve">
+    <value>The employee is not in service, so no asset is handed to them.</value>
+  </data>
+  <data name="AssetReturnBeforeHand" xml:space="preserve">
+    <value>The return cannot be before the hand-over date.</value>
+  </data>
+  <data name="AssetDateNotFuture" xml:space="preserve">
+    <value>The date cannot be in the future.</value>
+  </data>
+  <data name="OnboardingTemplateSaved" xml:space="preserve">
+    <value>The onboarding template was saved.</value>
+  </data>
+  <data name="OnboardingItemUpdated" xml:space="preserve">
+    <value>The item was updated.</value>
+  </data>
+  <data name="OnboardingProofRequired" xml:space="preserve">
+    <value>This item needs a proof file before it is marked done.</value>
+  </data>
+  <data name="OnboardingOwnerUserNotFound" xml:space="preserve">
+    <value>Choose an active user.</value>
+  </data>
+  <data name="OnboardingOwnerRoleNotFound" xml:space="preserve">
+    <value>Choose an existing role.</value>
+  </data>
+  <data name="Notification_OnboardingItemsAssigned" xml:space="preserve">
+    <value>{count} onboarding items of employee {code} are assigned to you; the first is due on {date}.</value>
+  </data>
 </root>

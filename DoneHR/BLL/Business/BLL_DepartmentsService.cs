@@ -1,9 +1,12 @@
+using BLL.Infrastructure.Employees;
 using BLL.Infrastructure.Organization;
 using BLL.Infrastructure.Persistence;
+using BLL.Infrastructure.Settings;
 using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Organization;
 using DAL.Config.Organization;
+using DAL.Entities.Employees;
 using DAL.Entities.Organization;
 using Helper.Exceptions;
 using Helper.Resources;
@@ -26,6 +29,7 @@ namespace BLL.Business
         private const string SectorIdField = "sectorId";
         private const string ParentIdField = "parentId";
         private const string CostCenterIdField = "costCenterId";
+        private const string HeadEmployeeIdField = "headEmployeeId";
 
         private readonly IUnitOfWork _uow;
         private readonly IOrgNames _names;
@@ -43,6 +47,7 @@ namespace BLL.Business
         public async Task<List<DepartmentVM>> GetDepartmentsAsync(GetDepartmentsVM model)
         {
             var arabic = OrgNames.IsArabicRequest();
+            var jobs = _uow.DbContext.EmployeeJobRecords.InForce(HrSettings.Today);
             var query = _uow.DbContext.Departments.AsQueryable();
             if (model.CompanyId != null)
                 query = query.Where(d => d.Sector.CompanyId == model.CompanyId);
@@ -74,6 +79,9 @@ namespace BLL.Business
                     CostCenterCode = d.CostCenter == null ? null : d.CostCenter.Code,
                     CostCenterName = d.CostCenter == null ? null
                         : arabic ? d.CostCenter.NameAr ?? d.CostCenter.NameEn : d.CostCenter.NameEn ?? d.CostCenter.NameAr,
+                    HeadEmployeeId = d.HeadEmployeeId,
+                    HeadName = d.HeadEmployee == null ? null : arabic ? d.HeadEmployee.NameAr : d.HeadEmployee.NameEn,
+                    EmployeeCount = jobs.Count(j => j.DepartmentId == d.Id),
                     IsActive = d.IsActive,
                 })
                 .OrderBy(d => d.CompanyName)
@@ -85,6 +93,7 @@ namespace BLL.Business
         public async Task<List<SectorTreeVM>> GetDepartmentTreeAsync(GetDepartmentTreeVM model)
         {
             var arabic = OrgNames.IsArabicRequest();
+            var jobs = _uow.DbContext.EmployeeJobRecords.InForce(HrSettings.Today);
             var sectors = await _uow.DbContext.Sectors
                 .Where(s => model.IncludeInactive || s.IsActive)
                 .Where(s => model.CompanyId == null || s.CompanyId == model.CompanyId)
@@ -95,6 +104,7 @@ namespace BLL.Business
                     CompanyName = (arabic ? s.Company.NameAr ?? s.Company.NameEn : s.Company.NameEn ?? s.Company.NameAr)!,
                     Code = s.Code,
                     Name = (arabic ? s.NameAr ?? s.NameEn : s.NameEn ?? s.NameAr)!,
+                    HeadName = s.HeadEmployee == null ? null : arabic ? s.HeadEmployee.NameAr : s.HeadEmployee.NameEn,
                     IsActive = s.IsActive,
                 })
                 .OrderBy(s => s.CompanyName)
@@ -110,13 +120,30 @@ namespace BLL.Business
                     Code = d.Code,
                     Name = (arabic ? d.NameAr ?? d.NameEn : d.NameEn ?? d.NameAr)!,
                     ParentId = d.ParentDepartmentId,
-                    VacantCount = _uow.DbContext.Positions.Where(p => p.DepartmentId == d.Id && p.IsActive).Sum(p => (int?)p.ApprovedHeadcount) ?? 0,
+                    HeadName = d.HeadEmployee == null ? null : arabic ? d.HeadEmployee.NameAr : d.HeadEmployee.NameEn,
+                    EmployeeCount = jobs.Count(j => j.DepartmentId == d.Id),
                     IsActive = d.IsActive,
                 }))
                 .ToListAsync();
 
+            var vacancies = await VacanciesByDepartmentAsync(jobs);
+            foreach (var (_, node) in departments)
+                node.VacantCount = vacancies.GetValueOrDefault(node.Id);
+
             PlaceInTreeOrder(sectors, departments);
             return sectors;
+        }
+
+        /// <summary>
+        /// Open places per department: each active position's approved headcount minus its holders, never
+        /// below zero, summed in memory (SQL Server cannot sum over the holders subquery).
+        /// </summary>
+        private async Task<Dictionary<int, int>> VacanciesByDepartmentAsync(IQueryable<EmployeeJobRecord> jobs)
+        {
+            var positions = await _uow.DbContext.Positions.Where(p => p.IsActive)
+                .Select(p => new { p.DepartmentId, Open = p.ApprovedHeadcount - jobs.Count(j => j.PositionId == p.Id) })
+                .ToListAsync();
+            return positions.GroupBy(p => p.DepartmentId).ToDictionary(g => g.Key, g => g.Sum(p => Math.Max(0, p.Open)));
         }
 
         public async Task<int> AddDepartmentAsync(AddDepartmentVM model)
@@ -351,6 +378,7 @@ namespace BLL.Business
             department.SectorId = model.SectorId;
             department.ParentDepartmentId = model.ParentId;
             department.CostCenterId = model.CostCenterId;
+            department.HeadEmployeeId = model.HeadEmployeeId;
         }
 
         /// <summary>400 on the field of each wrong sector, parent, or cost center, all at once.</summary>
@@ -363,6 +391,7 @@ namespace BLL.Business
             AddError(errors, SectorIdField, await SectorErrorAsync(department, model, sector));
             AddError(errors, ParentIdField, await ParentErrorAsync(department, model));
             AddError(errors, CostCenterIdField, await CostCenterErrorAsync(department, model, sector));
+            AddError(errors, HeadEmployeeIdField, await HeadErrorAsync(department, model, sector));
             if (errors.Count > 0)
                 throw new InputValidationException(errors);
         }
@@ -419,6 +448,16 @@ namespace BLL.Business
             if (sector != null && costCenter.CompanyId != sector.CompanyId)
                 return "CostCenterOtherCompany";
             return null;
+        }
+
+        /// <summary>A newly chosen head must be an employee in service of the sector's company.</summary>
+        private async Task<string?> HeadErrorAsync(Department department, AddDepartmentVM model, ChosenRecord? sector)
+        {
+            if (model.HeadEmployeeId is not int headId || sector == null)
+                return null;
+            if (department.Id != 0 && headId == department.HeadEmployeeId)
+                return null;
+            return await _uow.DbContext.CanHeadAsync(headId, sector.CompanyId) ? null : "HeadNotAvailable";
         }
 
         private void AddError(Dictionary<string, string[]> errors, string field, string? messageKey)

@@ -1,3 +1,5 @@
+using DAL.Entities.Employees;
+
 namespace DAL.Entities.Organization
 {
     /// <summary>
@@ -19,8 +21,9 @@ namespace DAL.Entities.Organization
         public int? ParentDepartmentId { get; set; }
         public Department? ParentDepartment { get; set; }
 
-        /// <summary>The department head; becomes a reference to the employee once employees exist (P3-A1).</summary>
+        /// <summary>The department head: an employee in service of the department's company.</summary>
         public int? HeadEmployeeId { get; set; }
+        public Employee? HeadEmployee { get; set; }
 
         public int? CostCenterId { get; set; }
         public CostCenter? CostCenter { get; set; }

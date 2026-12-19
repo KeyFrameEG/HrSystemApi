@@ -33,7 +33,7 @@ namespace BLL.ViewModels.Organization
         /// <summary>Its biometric devices; zero until devices exist (P8-A3).</summary>
         public int DeviceCount { get; set; }
 
-        /// <summary>Its employees in service; zero until employees exist (Phase 3).</summary>
+        /// <summary>Its employees in service.</summary>
         public int EmployeeCount { get; set; }
     }
 
@@ -68,6 +68,20 @@ namespace BLL.ViewModels.Organization
     public class EditLocationVM : LocationDetailsVM
     {
         public int Id { get; set; }
+    }
+
+    public class GetLocationVM
+    {
+        public int Id { get; set; }
+    }
+
+    public class LocationImpactVM
+    {
+        /// <summary>Employees in service working in the branch.</summary>
+        public int Employees { get; set; }
+
+        public bool CanDeactivate { get; set; }
+        public List<ImpactBlockerVM> Blockers { get; set; } = [];
     }
 
     public class SetLocationActiveVM

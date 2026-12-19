@@ -21,7 +21,8 @@ Each employee has an effective-dated package and a separate hourly cost rate, ea
 2. **Pay change** added to job changes (P3-A5): current and new package, effective date (mid-month allowed), reason, document; through the job change workflow when active.
 3. **CostRate** (employee, rate in the system currency, effective from): separate from the package; `HrCostRate.View` and `HrCostRate.Manage`.
 4. Grade band check: a package outside the grade band gives a warning (policy).
-5. **Endpoints:** `GET Payroll/GetPackage?employeeId=` and `GetPackageHistory` (`HrPackage.View`, logged), `POST Payroll/SavePackage` (`HrPackage.Manage`), `GET Payroll/GetCostRate`, `POST Payroll/SaveCostRate`.
+5. **From P3-A2:** the create-employee form (screen ش03, step 3) has no salary fields yet; add the starting package there for users with `HrPackage.Manage`, hidden for the others.
+6. **Endpoints:** `GET Payroll/GetPackage?employeeId=` and `GetPackageHistory` (`HrPackage.View`, logged), `POST Payroll/SavePackage` (`HrPackage.Manage`), `GET Payroll/GetCostRate`, `POST Payroll/SaveCostRate`.
 
 ## Checks
 

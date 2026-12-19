@@ -1,6 +1,8 @@
+using DAL.Entities.Employees;
 using DAL.Entities.Identity;
 using DAL.Entities.Organization;
 using Helper.Auth;
+using Helper.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -10,7 +12,9 @@ namespace DAL.Seeder
     /// <summary>
     /// Runs on every start after the migrations, in one transaction: creates the missing system roles,
     /// writes the permission names, grants the default permissions, seeds the lookups (LookupSeeder) and
-    /// the system and country settings (SettingSeeder), creates the first company once, and creates the
+    /// the system and country settings (SettingSeeder), creates the first company once, adds the missing
+    /// starting letter templates (LetterTemplateCatalog), adds the starting onboarding template once
+    /// (OnboardingTemplateCatalog), and creates the
     /// first System Admin user only while the database has no user at all.
     /// A default permission is granted once only: in the run that creates its role, or in the run that
     /// adds the permission. A permission the admin later removes from a role is therefore never granted
@@ -46,8 +50,24 @@ namespace DAL.Seeder
             await new LookupSeeder(_context, _logger).SeedAsync();
             await new SettingSeeder(_context, _logger).SeedAsync();
             await SeedFirstCompanyAsync();
+            await SeedLetterTemplatesAsync();
+            await SeedOnboardingTemplateAsync();
             await SeedFirstAdminAsync(systemRoles.Single(r => r.Role.SystemKey == SystemRoleKeys.SystemAdmin).Role);
+            await FillMissingSearchNamesAsync();
             await transaction.CommitAsync();
+        }
+
+        /// <summary>Users made before the search column existed get it once; every later save fills it (Context).</summary>
+        private async Task FillMissingSearchNamesAsync()
+        {
+            var users = await _context.Users.AsTracking().Where(u => u.SearchName == string.Empty).ToListAsync();
+            foreach (var user in users)
+                user.SearchName = SearchText.ForNames(user.NameAr, user.NameEn);
+            if (users.Count > 0)
+            {
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("Filled the search names of {Count} users.", users.Count);
+            }
         }
 
         private sealed record SeededRole(ApplicationRole Role, bool Created);
@@ -137,6 +157,41 @@ namespace DAL.Seeder
         }
 
         /// <summary>The first company starts with general names that HR replaces; HR adds the other companies.</summary>
+        /// <summary>A starting template for each letter type and language that has none; one HR has edited stays as it is.</summary>
+        private async Task SeedLetterTemplatesAsync()
+        {
+            var existing = await _context.LetterTemplates.IgnoreQueryFilters().Select(t => new { t.Type, t.Language }).ToListAsync();
+            var missing = LetterTemplateCatalog.Templates.Where(entry => !existing.Any(t => t.Type == entry.Type && t.Language == entry.Language)).ToList();
+            foreach (var entry in missing)
+                _context.LetterTemplates.Add(new LetterTemplate { Type = entry.Type, Language = entry.Language, Body = entry.Body });
+            if (missing.Count > 0)
+            {
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("Added {Count} letter templates.", missing.Count);
+            }
+        }
+
+        /// <summary>Only into an empty table: once HR edits the template, even to remove every item, it is theirs.</summary>
+        private async Task SeedOnboardingTemplateAsync()
+        {
+            if (await _context.OnboardingTemplateItems.IgnoreQueryFilters().AnyAsync())
+                return;
+
+            var order = 0;
+            foreach (var entry in OnboardingTemplateCatalog.Items)
+                _context.OnboardingTemplateItems.Add(new OnboardingTemplateItem
+                {
+                    TitleAr = entry.TitleAr,
+                    TitleEn = entry.TitleEn,
+                    OwnerKind = entry.OwnerKind,
+                    OffsetDays = entry.OffsetDays,
+                    RequiresProof = entry.RequiresProof,
+                    SortOrder = ++order,
+                });
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Added the onboarding template.");
+        }
+
         private async Task SeedFirstCompanyAsync()
         {
             if (await _context.Companies.IgnoreQueryFilters().AnyAsync())

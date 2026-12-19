@@ -1,3 +1,4 @@
+using BLL.Infrastructure.Employees;
 using Helper.Notifications;
 
 namespace BLL.Infrastructure.Notifications
@@ -37,6 +38,9 @@ namespace BLL.Infrastructure.Notifications
     {
         private static readonly Dictionary<string, NotificationGroup> GroupByType = new(StringComparer.Ordinal)
         {
+            [DocumentExpiryAlerts.NotificationType] = NotificationGroups.Expiry,
+            [ContractExpiryAlerts.NotificationType] = NotificationGroups.Expiry,
+            [OnboardingChecklists.NotificationType] = NotificationGroups.ChecklistItem,
         };
 
         /// <summary>Throws for a type that is not registered here: a programming error, not a user's.</summary>

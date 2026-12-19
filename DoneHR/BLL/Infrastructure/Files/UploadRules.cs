@@ -10,6 +10,12 @@ namespace BLL.Infrastructure.Files
 
         /// <summary>Photos.</summary>
         Image,
+
+        /// <summary>Excel workbooks read by an import.</summary>
+        Spreadsheet,
+
+        /// <summary>A PDF only: issued letters, made in the browser.</summary>
+        Pdf,
     }
 
     /// <summary>
@@ -60,6 +66,8 @@ namespace BLL.Infrastructure.Files
         {
             [UploadKind.Document] = new(StringComparer.OrdinalIgnoreCase) { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".jpg", ".jpeg", ".png" },
             [UploadKind.Image] = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp" },
+            [UploadKind.Spreadsheet] = new(StringComparer.OrdinalIgnoreCase) { ".xlsx" },
+            [UploadKind.Pdf] = new(StringComparer.OrdinalIgnoreCase) { ".pdf" },
         };
 
         /// <summary>Null when the file may be stored, otherwise the SharedResource key of the reason.</summary>

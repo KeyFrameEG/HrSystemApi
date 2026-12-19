@@ -1,5 +1,7 @@
+using BLL.Infrastructure.Employees;
 using BLL.Infrastructure.Organization;
 using BLL.Infrastructure.Persistence;
+using BLL.Infrastructure.Settings;
 using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Organization;
@@ -24,18 +26,21 @@ namespace BLL.Business
 
         private readonly IUnitOfWork _uow;
         private readonly IOrgNames _names;
+        private readonly IOrgImpact _impact;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public BLL_LocationsService(IUnitOfWork uow, IOrgNames names, IStringLocalizer<SharedResource> localizer)
+        public BLL_LocationsService(IUnitOfWork uow, IOrgNames names, IOrgImpact impact, IStringLocalizer<SharedResource> localizer)
         {
             _uow = uow;
             _names = names;
+            _impact = impact;
             _localizer = localizer;
         }
 
         public async Task<List<LocationVM>> GetLocationsAsync(GetLocationsVM model)
         {
             var arabic = OrgNames.IsArabicRequest();
+            var jobs = _uow.DbContext.EmployeeJobRecords.InForce(HrSettings.Today);
             var query = _uow.DbContext.Locations.AsQueryable();
             if (model.CompanyId != null)
                 query = query.Where(l => l.CompanyId == model.CompanyId);
@@ -62,6 +67,7 @@ namespace BLL.Business
                     AttendanceRadius = l.AttendanceRadius,
                     TimeZone = l.TimeZone,
                     IsActive = l.IsActive,
+                    EmployeeCount = jobs.Count(j => j.LocationId == l.Id),
                 })
                 .OrderBy(l => l.CompanyName)
                 .ThenBy(l => l.Name)
@@ -97,7 +103,10 @@ namespace BLL.Business
                 await ApplyAsync(location, model);
             });
 
-        /// <summary>A branch is activated only while its company is active.</summary>
+        /// <summary>
+        /// A branch is activated only while its company is active, and a branch with employees is not
+        /// deactivated: 409 with its impact, so the screen shows whom to transfer first.
+        /// </summary>
         public Task SetLocationActiveAsync(SetLocationActiveVM model) =>
             _uow.InTransactionAsync(async () =>
             {
@@ -109,10 +118,18 @@ namespace BLL.Business
 
                 if (model.IsActive && !location.Company.IsActive)
                     throw new ConflictException("LocationCompanyInactive");
+                if (!model.IsActive)
+                {
+                    var impact = await _impact.LocationAsync(location.Id);
+                    if (!impact.CanDeactivate)
+                        throw new ConflictException("LocationInUse", impact);
+                }
 
                 location.IsActive = model.IsActive;
                 await _uow.SaveChangesAsync();
             });
+
+        public Task<LocationImpactVM> GetLocationImpactAsync(GetLocationVM model) => _impact.LocationAsync(model.Id);
 
         /// <summary>
         /// A name taken by another request between the check and the save is refused by the unique

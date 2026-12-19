@@ -10,7 +10,7 @@ Read this file first, before any work on the HR System. It covers the whole busi
 | Stack | .NET 10, ASP.NET Core Web API, EF Core, ASP.NET Identity, JWT, SQL Server, SignalR, Hangfire |
 | Solution | `DoneHR_API/DoneHR.sln`, layers `DoneHR/API`, `DoneHR/BLL`, `DoneHR/DAL`, `DoneHR/Helper` (the same layers as Done) |
 | Base branch | `Main-Branch` |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-16 |
 
 ---
 
@@ -442,6 +442,7 @@ The layer names and folders are the same as Done, so a pattern can be copied fro
 | PDF and Excel | PDF: like the Reqaba project, the backend builds the filled HTML and the frontend turns it into a PDF in the browser; no PDF library on the server (decision 2026-12-06, P3-A9). Excel reading for import: ClosedXML. Report export to Excel is built by the frontend, as in Technical Support |
 | Feature for AI | Smart inquiries call an external provider only when enabled, with masked fields (SEC-06) |
 | Database updates | The API applies pending migrations and then runs the seeder on every start, before it serves requests (`DatabaseStartup`, pattern of Done's `ApplyPendingMigrations`, P1-A3). A failure stops the start. Nobody sends a database copy: a fresh checkout creates or updates its own database |
+| Automated tests | `DoneHR/Tests` (xUnit, from P3-A1) runs rules that have no endpoint of their own yet (the scope matrix, field groups, employee codes, the employee's country, job record rules) on a new SQL Server database built by the real migrations and dropped at the end. The server comes from the environment variable `DONEHR_TEST_SQL` (a connection string without a database), never from a file: `dotnet test DoneHR/Tests/Tests.csproj` |
 | Local setup (exception) | Like Done, by the user's decision of 2026-12-06, so a fresh checkout runs with no setup: the local connection string (`Server=.`, Windows login, `DoneHR_Dev`, no password) and the JWT signing key are in `appsettings.json`, and the first admin (`admin`) is fixed in `DatabaseSeeder`, all committed. A customer installation sets its own `ConnectionStrings__HrDb` and `Jwt__SigningKey` through its configuration and changes the admin password after the first login. Passwords of servers, encryption keys, and SMTP settings stay out of committed files |
 | Mapping (AutoMapper 14.0.0) | The last free version; it has known deep-recursion advisories (GHSA-rvv3-g6hj-g44x, GHSA-gpwp-5797-mjff, GHSA-6vhm-j9h7-f9gh) fixed only in the licensed versions, so the build shows `NU1903` warnings for it. Rules that keep it safe: never map from a dictionary, `ExpandoObject`, or `object`/interface-typed members; never use a positional record or a constructor-only type as a map destination; a type that points to itself (parent and children) gets `MaxDepth`, or is mapped by hand |
 
@@ -453,7 +454,7 @@ All entities inherit the base entity. Configurations in `DAL/Config/`, with a qu
 |---|---|---|
 | Platform | `ApplicationUser`, `ApplicationRole`, role claims, `UserSession`, `LookupCategory`, `Lookup`, `StoredFile`, `Notification`, `NotificationSetting`, `AuditLog`, `SensitiveViewLog`, `HrSetting` | Phase 1 |
 | Organization | `Company` (several), `Sector`, `Department`, `Position`, `Grade`, `Location` (branch, with its company and country), `CostCenter` | Phase 2 |
-| Employee | `Employee`, `EmployeeJobRecord` (effective-dated job), `EmployeeStatusHistory`, `EmployeeChangeLog`, `EmergencyContact`, `Dependent`, `Education`, `Experience`, `EmployeeBankAccount`, `EmployeeDocument`, `Contract`, `ContractVersion`, `LetterTemplate`, `IssuedLetter`, `Asset`, `AssetAssignment`, `ChecklistTemplate`, `ChecklistTemplateItem`, `ChecklistRun`, `ChecklistRunItem`, `ImportBatch`, `ImportRow` | Phase 3 |
+| Employee | `Employee`, `EmployeeJobRecord` (effective-dated job), `EmployeeStatusHistory`, `EmployeeChangeLog`, `EmergencyContact`, `Dependent`, `Education`, `Experience`, `EmployeeBankAccount`, `EmployeeDocument`, `EmployeeContract` (each version a row), `LetterTemplate`, `IssuedLetter`, `Asset`, `AssetAssignment`, `OnboardingTemplateItem`, `OnboardingChecklist`, `OnboardingItem`, `ImportBatch`, `ImportRow` | Phase 3 |
 | Requests and workflow | `RequestType`, `HrRequest`, `HrRequestAttachment`, `WfDefinition`, `WfDefinitionVersion`, `WfStep`, `WfInstance`, `WfInstanceStep`, `WfAction`, `Delegation` | Phase 4 |
 | Leave | `LeaveType`, `LeavePolicy`, `WorkCalendar`, `PublicHoliday`, `LeaveBalance`, `LeaveBalanceEntry`, `LeaveRequest`, `LeaveRequestDay`, `LeaveCancellation` | Phase 5 |
 | Offboarding | `OffboardingCase`, `HandoverItem`, `ClearanceItem`, `ExitInterview`, `Settlement`, `SettlementLine` | Phase 6, P11-A6 |
@@ -483,13 +484,13 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `Settings` | GetSettings, PreviewChanges, SaveSettings (per section, and per country for the country settings), GetCountries | `HrSettings.Manage` | P1-A10 |
 | `Org` | Companies (GetCompanies, GetCompany, AddCompany, EditCompany, SetCompanyActive, GetCompanyImpact); Sectors, Departments, Positions, Grades, Locations, CostCenters: Get, Add, Edit, SetActive, GetImpact | Read: token; write: `HrOrg.Manage` | Phase 2 |
 | `Employees` | GetEmployees, GetEmployeeById, CreateEmployee, SaveDraft, EditSection, GetOrgChart, GetHistory, ExportMyData | `HrEmployee.*` + scope | P3-A1 to P3-A4 |
-| `JobChanges` | Preview, Save, SubmitForApproval, GetScheduled, Cancel | `HrEmployee.JobChange` | P3-A5 |
-| `EmployeeImport` | Upload, Preview, Validate, Commit, GetErrors | `HrEmployee.Import` | P3-A6 |
-| `Documents` | Get, Add, Replace, GetExpiring | `HrDocument.*` + scope | P3-A7 |
-| `Contracts` | Get, Add, Edit, Renew, GetVersions, GetExpiring | `HrContract.*` + scope | P3-A8 |
-| `Letters` | GetTemplates, SaveTemplate, Preview, Issue | `HrLetter.Issue` | P3-A9 |
-| `Assets` | Get, Assign, Return | `HrAsset.Manage` | P3-A10 |
-| `Onboarding` | Templates, GetChecklist, UpdateItem | `HrOnboarding.Manage`, item owner | P3-A11 |
+| `JobChanges` | Preview, Save, SubmitForApproval, GetScheduled, Cancel | `HrEmployee.JobChange` | P3-A5 (SubmitForApproval: P4-A1) |
+| `EmployeeImport` | Upload, MapColumns, Validate, Commit, GetErrors | `HrEmployee.Import` | P3-A6 |
+| `Documents` | GetDocuments, AddDocument, ReplaceDocument, GetExpiring | `HrDocument.*` + scope | P3-A7 |
+| `Contracts` | GetContracts, AddContract, EditContract, RenewContract, GetVersions | `HrContract.*` + scope | P3-A8 |
+| `Letters` | GetTemplates, SaveTemplate, Preview, Issue | `HrLetter.Issue`, `HrSettings.Manage` for the templates | P3-A9 |
+| `Assets` | GetAssets, SaveAsset, GetAssignments, Assign, Return | `HrAsset.Manage` | P3-A10 |
+| `Onboarding` | GetTemplates, SaveTemplate, GetChecklist, UpdateItem, GetMyItems | `HrOnboarding.Manage`, item owner | P3-A11 |
 | `Workflows` | Get, Save, Activate, Stop, Preview | `HrWorkflow.Manage` | P4-A1 |
 | `Requests` | GetRequestTypes, SaveRequestType, Submit, GetMyRequests, GetRequestById, Resubmit, Withdraw, GetAll | Token + scope; `HrRequest.*` | P4-A2 |
 | `Approvals` | GetInbox, GetDecision, Approve, Reject, Return, BulkApprove | Step holder | P4-A3 |
@@ -593,17 +594,17 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P2-A2 | Departments and cost centers (per company) | P2-A1 | Mustafa | Done |
 | P2-A3 | Positions and grades | P2-A2 | Mustafa | Done |
 | P2-A4 | Locations (branches with company and country) | P2-A1 | Mustafa | Done |
-| P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | - | Not Started |
-| P3-A2 | Create employee (ش03) | P3-A1 | - | Not Started |
-| P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | - | Not Started |
-| P3-A4 | Employee file tabs (ش04) | P3-A2 | - | Not Started |
-| P3-A5 | Job changes and history (ش05) | P3-A4 | - | Not Started |
-| P3-A6 | Bulk import and data quality | P3-A2 | - | Not Started |
-| P3-A7 | Documents and expiry alerts (ش09) | P3-A4 | - | Not Started |
-| P3-A8 | Contracts, renewal, versions (ش06, ش07) | P3-A4 | - | Not Started |
-| P3-A9 | Letters and templates, PDF (ش08) | P3-A8 | - | Not Started |
-| P3-A10 | Assets (ش10) | P3-A4 | - | Not Started |
-| P3-A11 | Onboarding checklists (ش11) | P3-A2 | - | Not Started |
+| P3-A1 | Employee entity, `EmployeeScope`, field groups, employee code | Phase 2 | Mustafa | Done |
+| P3-A2 | Create employee (ش03) | P3-A1 | Mustafa | Done |
+| P3-A3 | Directory and org chart (ش02, ش12) | P3-A1 | Mustafa | Done |
+| P3-A4 | Employee file tabs (ش04) | P3-A2 | Mustafa | Done |
+| P3-A5 | Job changes and history (ش05) | P3-A4 | Mustafa | Done |
+| P3-A6 | Bulk import and data quality | P3-A2 | Mustafa | Done |
+| P3-A7 | Documents and expiry alerts (ش09) | P3-A4 | Mustafa | Done |
+| P3-A8 | Contracts, renewal, versions (ش06, ش07) | P3-A4 | Mustafa | Done |
+| P3-A9 | Letters and templates, PDF (ش08) | P3-A8 | Mustafa | Done |
+| P3-A10 | Assets (ش10) | P3-A4 | Mustafa | Done |
+| P3-A11 | Onboarding checklists (ش11) | P3-A2 | Mustafa | Done |
 | P4-A1 | Workflow engine and workflow setup (ش25) | Phase 3 | - | Not Started |
 | P4-A2 | Request types and HR requests (ش17, ش18) | P4-A1 | - | Not Started |
 | P4-A3 | Approvals inbox, decision, bulk approval (ش23, ش24) | P4-A2 | - | Not Started |

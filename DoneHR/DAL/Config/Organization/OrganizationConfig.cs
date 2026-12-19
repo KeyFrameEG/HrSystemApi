@@ -62,6 +62,7 @@ namespace DAL.Config.Organization
             builder.HasIndex(s => new { s.CompanyId, s.NameEn }).IsUnique().HasFilter("[NameEn] IS NOT NULL");
 
             builder.HasOne(s => s.Company).WithMany().HasForeignKey(s => s.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(s => s.HeadEmployee).WithMany().HasForeignKey(s => s.HeadEmployeeId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 
@@ -83,6 +84,7 @@ namespace DAL.Config.Organization
             builder.HasOne(d => d.Sector).WithMany().HasForeignKey(d => d.SectorId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(d => d.ParentDepartment).WithMany().HasForeignKey(d => d.ParentDepartmentId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(d => d.CostCenter).WithMany().HasForeignKey(d => d.CostCenterId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(d => d.HeadEmployee).WithMany().HasForeignKey(d => d.HeadEmployeeId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 

@@ -705,4 +705,502 @@
   <data name="ImpactStepLocations" xml:space="preserve">
     <value>أوقف فروعها النشطة ({0}).</value>
   </data>
+  <data name="JobDepartmentOtherCompany" xml:space="preserve">
+    <value>اختر إدارة من الشركة المختارة.</value>
+  </data>
+  <data name="LocationNotAvailable" xml:space="preserve">
+    <value>اختر فرعًا نشطًا.</value>
+  </data>
+  <data name="JobLocationOtherCompany" xml:space="preserve">
+    <value>اختر فرعًا من الشركة المختارة.</value>
+  </data>
+  <data name="PositionNotAvailable" xml:space="preserve">
+    <value>اختر وظيفة نشطة.</value>
+  </data>
+  <data name="JobPositionOtherDepartment" xml:space="preserve">
+    <value>اختر وظيفة من الإدارة المختارة.</value>
+  </data>
+  <data name="JobCostCenterOtherCompany" xml:space="preserve">
+    <value>اختر مركز تكلفة من الشركة المختارة.</value>
+  </data>
+  <data name="ManagerNotAvailable" xml:space="preserve">
+    <value>اختر مديرًا مباشرًا في الخدمة غير الموظف نفسه.</value>
+  </data>
+  <data name="PositionOverHeadcount" xml:space="preserve">
+    <value>سيصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد لها.</value>
+  </data>
+  <data name="PositionEditedOverHeadcount" xml:space="preserve">
+    <value>تم تعديل الوظيفة. أصبح عدد شاغليها أكبر من العدد المعتمد.</value>
+  </data>
+  <data name="PositionHasHolders" xml:space="preserve">
+    <value>يشغل موظفون هذه الوظيفة. انقلهم إلى وظيفة أخرى أولًا.</value>
+  </data>
+  <data name="PositionHoldersStayInCompany" xml:space="preserve">
+    <value>يشغل موظفون هذه الوظيفة، فتبقى في شركتها.</value>
+  </data>
+  <data name="HeadNotAvailable" xml:space="preserve">
+    <value>اختر موظفًا في الخدمة تابعًا لهذه الشركة.</value>
+  </data>
+  <data name="LocationInUse" xml:space="preserve">
+    <value>هذا الفرع فيه موظفون. انقلهم أولًا.</value>
+  </data>
+  <data name="ImpactStepCompanyEmployees" xml:space="preserve">
+    <value>انقل موظفيها ({0}) إلى شركة أخرى أو أنهِ خدمتهم.</value>
+  </data>
+  <data name="ImpactStepSectorEmployees" xml:space="preserve">
+    <value>انقل موظفيه ({0}) إلى قطاع آخر بتغيير وظيفي.</value>
+  </data>
+  <data name="ImpactStepLocationEmployees" xml:space="preserve">
+    <value>انقل موظفيه ({0}) إلى فرع آخر.</value>
+  </data>
+  <data name="UserHasEmployee" xml:space="preserve">
+    <value>هذا المستخدم مرتبط بملف موظف آخر.</value>
+  </data>
+  <data name="EmployeeHasUser" xml:space="preserve">
+    <value>ملف الموظف هذا مرتبط بمستخدم آخر.</value>
+  </data>
+  <data name="Setting_Hiring.RequiredFields" xml:space="preserve">
+    <value>الحقول الإلزامية عند إنشاء موظف</value>
+  </data>
+  <data name="Setting_Hiring.AllowDrafts" xml:space="preserve">
+    <value>السماح بحفظ مسودة موظف</value>
+  </data>
+  <data name="Setting_Hiring.ProbationDays" xml:space="preserve">
+    <value>مدة التجربة الافتراضية بالأيام</value>
+  </data>
+  <data name="SettingOption_Phone" xml:space="preserve">
+    <value>الجوال</value>
+  </data>
+  <data name="SettingOption_LineManager" xml:space="preserve">
+    <value>المدير المباشر</value>
+  </data>
+  <data name="SettingOption_EmploymentType" xml:space="preserve">
+    <value>نوع التوظيف</value>
+  </data>
+  <data name="SettingOption_CostCenter" xml:space="preserve">
+    <value>مركز التكلفة</value>
+  </data>
+  <data name="SettingOption_FirstContract" xml:space="preserve">
+    <value>العقد الأولي</value>
+  </data>
+  <data name="ManagerIsReport" xml:space="preserve">
+    <value>لا يمكن أن يكون المدير المباشر أحد مرؤوسي الموظف.</value>
+  </data>
+  <data name="PersonHasEmployee" xml:space="preserve">
+    <value>لهذا الشخص ملف موظف بالفعل. افتح الملف الموجود بدل إنشاء ملف ثانٍ.</value>
+  </data>
+  <data name="EmailHasAccount" xml:space="preserve">
+    <value>هذا البريد لحساب موجود. اربط الموظف بهذا الحساب بدل إنشاء حساب جديد.</value>
+  </data>
+  <data name="AccountNotAvailable" xml:space="preserve">
+    <value>اختر حسابًا مفعّلًا.</value>
+  </data>
+  <data name="EmploymentTypeNotAvailable" xml:space="preserve">
+    <value>اختر نوع توظيف متاحًا.</value>
+  </data>
+  <data name="ContractTypeNotAvailable" xml:space="preserve">
+    <value>اختر نوع عقد متاحًا.</value>
+  </data>
+  <data name="ContractEndRequired" xml:space="preserve">
+    <value>العقد محدد المدة يحتاج تاريخ نهاية.</value>
+  </data>
+  <data name="ContractEndNotAllowed" xml:space="preserve">
+    <value>العقد غير محدد المدة ليس له تاريخ نهاية.</value>
+  </data>
+  <data name="ContractEndAfterStart" xml:space="preserve">
+    <value>يجب أن تكون نهاية العقد بعد تاريخ التعيين.</value>
+  </data>
+  <data name="ProbationEndAfterHire" xml:space="preserve">
+    <value>يجب أن تكون نهاية التجربة بعد تاريخ التعيين.</value>
+  </data>
+  <data name="InvalidStartStatus" xml:space="preserve">
+    <value>حالة بداية الخدمة: تهيئة أو تحت التجربة أو نشط فقط.</value>
+  </data>
+  <data name="NoSuggestedRole" xml:space="preserve">
+    <value>هذه الوظيفة ليس لها دور مقترح.</value>
+  </data>
+  <data name="UserIdOrEmail" xml:space="preserve">
+    <value>أرسل الحساب أو البريد، وليس الاثنين.</value>
+  </data>
+  <data name="EmployeeCreated" xml:space="preserve">
+    <value>تم إنشاء ملف الموظف.</value>
+  </data>
+  <data name="EmployeeCreatedOverHeadcount" xml:space="preserve">
+    <value>تم إنشاء ملف الموظف. أصبح عدد شاغلي الوظيفة أكبر من العدد المعتمد.</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>تم حفظ المسودة.</value>
+  </data>
+  <data name="DraftDeleted" xml:space="preserve">
+    <value>تم حذف المسودة.</value>
+  </data>
+  <data name="DraftsNotAllowed" xml:space="preserve">
+    <value>حفظ المسودات غير مسموح في الإعدادات.</value>
+  </data>
+  <data name="SectionSaved" xml:space="preserve">
+    <value>تم حفظ القسم.</value>
+  </data>
+  <data name="PhotoSaved" xml:space="preserve">
+    <value>تم حفظ الصورة.</value>
+  </data>
+  <data name="OwnFileThroughRequest" xml:space="preserve">
+    <value>لا يمكنك تعديل ملفك مباشرة. أرسل طلب تعديل بيانات بدلًا من ذلك.</value>
+  </data>
+  <data name="OnePrimaryEmergencyContact" xml:space="preserve">
+    <value>حدد جهة طوارئ واحدة فقط كجهة أساسية.</value>
+  </data>
+  <data name="BirthDateNotFuture" xml:space="preserve">
+    <value>تاريخ الميلاد لا يمكن أن يكون في المستقبل.</value>
+  </data>
+  <data name="IssueDateNotFuture" xml:space="preserve">
+    <value>تاريخ الإصدار لا يمكن أن يكون في المستقبل.</value>
+  </data>
+  <data name="ExpiryAfterIssue" xml:space="preserve">
+    <value>تاريخ الانتهاء يجب أن يكون بعد تاريخ الإصدار.</value>
+  </data>
+  <data name="EndAfterStart" xml:space="preserve">
+    <value>تاريخ النهاية يجب أن يكون بعد تاريخ البداية.</value>
+  </data>
+  <data name="InvalidIban" xml:space="preserve">
+    <value>رقم الحساب الدولي (IBAN) غير صحيح.</value>
+  </data>
+  <data name="IdentityNumberDigits" xml:space="preserve">
+    <value>يجب أن يكون عدد خانات الرقم {0}.</value>
+  </data>
+  <data name="IdentityNumberShape" xml:space="preserve">
+    <value>الرقم يجب أن يكون من 5 إلى 20 حرفًا أو رقمًا.</value>
+  </data>
+  <data name="Setting_Identity.NationalIdLength" xml:space="preserve">
+    <value>عدد أرقام الهوية الوطنية (0: حروف وأرقام من 5 إلى 20)</value>
+  </data>
+  <data name="Setting_Identity.ResidencePermitLength" xml:space="preserve">
+    <value>عدد أرقام الإقامة (0: حروف وأرقام من 5 إلى 20)</value>
+  </data>
+  <data name="JobChangeApplied" xml:space="preserve">
+    <value>تم حفظ التغيير في السجل الوظيفي.</value>
+  </data>
+  <data name="JobChangeScheduled" xml:space="preserve">
+    <value>تمت جدولة التغيير. يظهر في السجل «مجدول» ويسري في تاريخه.</value>
+  </data>
+  <data name="JobChangeCancelled" xml:space="preserve">
+    <value>تم إلغاء التغيير المجدول.</value>
+  </data>
+  <data name="JobChangeChangesNothing" xml:space="preserve">
+    <value>هذا التغيير لا يغيّر أي بيانات وظيفية.</value>
+  </data>
+  <data name="JobFieldNotForChange" xml:space="preserve">
+    <value>هذا الحقل لا يتغير بهذا النوع من التغيير.</value>
+  </data>
+  <data name="JobChangeBeforeLatest" xml:space="preserve">
+    <value>لا يمكن أن يسري التغيير قبل آخر تغيير للموظف، فالسجل الوظيفي لا يُعدَّل بأثر سابق.</value>
+  </data>
+  <data name="JobChangeSameDay" xml:space="preserve">
+    <value>يوجد تغيير آخر للموظف يسري في نفس اليوم. أكّده بذكر السبب لحفظه.</value>
+  </data>
+  <data name="JobChangeBackdated" xml:space="preserve">
+    <value>التغيير يسري بأثر رجعي. أكّده بذكر السبب لحفظه.</value>
+  </data>
+  <data name="JobChangeNotInService" xml:space="preserve">
+    <value>الموظف ليس في الخدمة.</value>
+  </data>
+  <data name="RehireOnlyEndedService" xml:space="preserve">
+    <value>إعادة التعيين متاحة فقط لموظف انتهت خدمته.</value>
+  </data>
+  <data name="ResumeOnlySuspended" xml:space="preserve">
+    <value>الاستئناف متاح فقط لموظف موقوف.</value>
+  </data>
+  <data name="EmployeeAlreadySuspended" xml:space="preserve">
+    <value>الموظف موقوف بالفعل.</value>
+  </data>
+  <data name="JobChangeNotScheduled" xml:space="preserve">
+    <value>يمكن إلغاء التغيير المجدول فقط.</value>
+  </data>
+  <data name="JobChangeDataNotAvailable" xml:space="preserve">
+    <value>بيانات التغيير الوظيفية لم تعد متاحة (إدارة أو وظيفة مغلقة، أو مدير غادر). ألغِه واحفظه من جديد.</value>
+  </data>
+  <data name="ImportUploaded" xml:space="preserve">
+    <value>تمت قراءة الملف. اربط أعمدته بحقول الموظف.</value>
+  </data>
+  <data name="ImportMapped" xml:space="preserve">
+    <value>تم ربط الأعمدة.</value>
+  </data>
+  <data name="ImportValidated" xml:space="preserve">
+    <value>تم فحص الصفوف.</value>
+  </data>
+  <data name="ImportCommitted" xml:space="preserve">
+    <value>انتهى الاستيراد. راجع الصفوف التي لم تُستورد.</value>
+  </data>
+  <data name="ImportFileUnreadable" xml:space="preserve">
+    <value>تعذرت قراءة الملف كملف Excel.</value>
+  </data>
+  <data name="ImportNoHeaders" xml:space="preserve">
+    <value>يجب أن يحتوي الصف الأول من الورقة الأولى على عناوين الأعمدة.</value>
+  </data>
+  <data name="ImportNoRows" xml:space="preserve">
+    <value>لا يحتوي الملف على صفوف بيانات.</value>
+  </data>
+  <data name="ImportTooManyRows" xml:space="preserve">
+    <value>الحد الأقصى للملف {0} صف. قسّمه إلى ملفات أصغر.</value>
+  </data>
+  <data name="ImportColumnUsedTwice" xml:space="preserve">
+    <value>هذا العمود مربوط بحقل آخر أيضًا.</value>
+  </data>
+  <data name="ImportNotMapped" xml:space="preserve">
+    <value>اربط الأعمدة أولًا.</value>
+  </data>
+  <data name="ImportNotValidated" xml:space="preserve">
+    <value>افحص الصفوف أولًا.</value>
+  </data>
+  <data name="ImportAlreadyCommitted" xml:space="preserve">
+    <value>تم استيراد هذا الملف بالفعل. ارفع ملفًا جديدًا لاستيراد موظفين آخرين.</value>
+  </data>
+  <data name="ImportInvalidDate" xml:space="preserve">
+    <value>اكتب التاريخ بالشكل yyyy-mm-dd أو dd/mm/yyyy.</value>
+  </data>
+  <data name="ImportSimilarValue" xml:space="preserve">
+    <value>ليست مطابقة تامة. هل تقصد "{0}" ({1})؟ صحح الملف وارفعه مرة أخرى.</value>
+  </data>
+  <data name="ImportDuplicateInFile" xml:space="preserve">
+    <value>القيمة نفسها موجودة في الصف {0} من الملف.</value>
+  </data>
+  <data name="ImportCodeGenerated" xml:space="preserve">
+    <value>لا يوجد كود: سيُعطى كود الموظف التالي.</value>
+  </data>
+  <data name="ImportCodeTaken" xml:space="preserve">
+    <value>هذا الكود لموظف آخر.</value>
+  </data>
+  <data name="ImportLinksAccount" xml:space="preserve">
+    <value>هذا البريد لحساب بدون ملف موظف: سيُربط الموظف به بأسماء الحساب.</value>
+  </data>
+  <data name="ImportManagerNotFound" xml:space="preserve">
+    <value>لا يوجد موظف ولا صف سابق في الملف بهذا الكود.</value>
+  </data>
+  <data name="ImportManagerRowNotValid" xml:space="preserve">
+    <value>صف المدير في الملف لن يُستورد.</value>
+  </data>
+  <data name="Setting_Import.MaxRows" xml:space="preserve">
+    <value>أقصى عدد صفوف في ملف الاستيراد</value>
+  </data>
+  <data name="ImportField_code" xml:space="preserve">
+    <value>كود الموظف</value>
+  </data>
+  <data name="ImportField_nameAr" xml:space="preserve">
+    <value>الاسم بالعربية</value>
+  </data>
+  <data name="ImportField_nameEn" xml:space="preserve">
+    <value>الاسم بالإنجليزية</value>
+  </data>
+  <data name="ImportField_email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="ImportField_userName" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="ImportField_phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="ImportField_company" xml:space="preserve">
+    <value>كود الشركة</value>
+  </data>
+  <data name="ImportField_branch" xml:space="preserve">
+    <value>الفرع</value>
+  </data>
+  <data name="ImportField_department" xml:space="preserve">
+    <value>كود الإدارة</value>
+  </data>
+  <data name="ImportField_position" xml:space="preserve">
+    <value>الوظيفة</value>
+  </data>
+  <data name="ImportField_grade" xml:space="preserve">
+    <value>كود الدرجة</value>
+  </data>
+  <data name="ImportField_costCenter" xml:space="preserve">
+    <value>كود مركز التكلفة</value>
+  </data>
+  <data name="ImportField_managerCode" xml:space="preserve">
+    <value>كود المدير المباشر</value>
+  </data>
+  <data name="ImportField_noManagerReason" xml:space="preserve">
+    <value>سبب عدم وجود مدير مباشر</value>
+  </data>
+  <data name="ImportField_employmentType" xml:space="preserve">
+    <value>نوع التوظيف</value>
+  </data>
+  <data name="ImportField_hireDate" xml:space="preserve">
+    <value>تاريخ التعيين</value>
+  </data>
+  <data name="ImportField_startStatus" xml:space="preserve">
+    <value>حالة بداية الخدمة</value>
+  </data>
+  <data name="ImportField_contractType" xml:space="preserve">
+    <value>نوع العقد</value>
+  </data>
+  <data name="ImportField_contractEndDate" xml:space="preserve">
+    <value>تاريخ انتهاء العقد</value>
+  </data>
+  <data name="DocumentAdded" xml:space="preserve">
+    <value>تمت إضافة الوثيقة.</value>
+  </data>
+  <data name="DocumentReplaced" xml:space="preserve">
+    <value>تم تجديد الوثيقة. تبقى الوثيقة السابقة في السجل.</value>
+  </data>
+  <data name="DocumentTypeNotAvailable" xml:space="preserve">
+    <value>اختر نوع وثيقة متاحًا.</value>
+  </data>
+  <data name="DocumentTypeHasCurrent" xml:space="preserve">
+    <value>للموظف وثيقة حالية من هذا النوع. جدّدها بدلًا من إضافة وثيقة أخرى.</value>
+  </data>
+  <data name="DocumentAlreadyReplaced" xml:space="preserve">
+    <value>تم تجديد هذه الوثيقة بالفعل. جدّد أحدث وثيقة.</value>
+  </data>
+  <data name="Notification_DocumentExpiring" xml:space="preserve">
+    <value>وثيقة للموظف {code} تنتهي في {date}.</value>
+  </data>
+  <data name="ContractAdded" xml:space="preserve">
+    <value>تمت إضافة العقد.</value>
+  </data>
+  <data name="ContractSaved" xml:space="preserve">
+    <value>تم حفظ العقد. العقد الموقّع يحتفظ بإصداره السابق في السجل.</value>
+  </data>
+  <data name="ContractRenewed" xml:space="preserve">
+    <value>تم تجديد العقد بإصدار جديد. يبقى الإصدار السابق في السجل.</value>
+  </data>
+  <data name="ContractNotInService" xml:space="preserve">
+    <value>الموظف ليس في الخدمة، فلا يمكن تعديل عقده.</value>
+  </data>
+  <data name="ContractNotLatest" xml:space="preserve">
+    <value>لا يمكن تعديل إلا آخر إصدار من العقد.</value>
+  </data>
+  <data name="ContractEnded" xml:space="preserve">
+    <value>انتهى العقد. جدّده بدلاً من تعديله.</value>
+  </data>
+  <data name="ContractNotSigned" xml:space="preserve">
+    <value>لا يُجدَّد إلا عقد موقّع. عدّل الإصدار الذي ينتظر التوقيع بدلاً من ذلك.</value>
+  </data>
+  <data name="ContractHasNoEnd" xml:space="preserve">
+    <value>العقد غير المحدد المدة لا يُجدَّد.</value>
+  </data>
+  <data name="ContractBeforeHire" xml:space="preserve">
+    <value>لا يمكن أن يبدأ العقد قبل تاريخ التعيين.</value>
+  </data>
+  <data name="ContractStartsAfterPrevious" xml:space="preserve">
+    <value>يبدأ التجديد بعد نهاية الإصدار السابق.</value>
+  </data>
+  <data name="ContractOverlaps" xml:space="preserve">
+    <value>الفترة تتعارض مع عقد آخر للموظف نفسه.</value>
+  </data>
+  <data name="Notification_ContractExpiring" xml:space="preserve">
+    <value>عقد الموظف {code} ينتهي في {date}.</value>
+  </data>
+  <data name="ContractEndAfterContractStart" xml:space="preserve">
+    <value>يجب أن تكون نهاية العقد بعد تاريخ بدايته.</value>
+  </data>
+  <data name="LetterTemplateSaved" xml:space="preserve">
+    <value>تم حفظ القالب.</value>
+  </data>
+  <data name="LetterIssued" xml:space="preserve">
+    <value>تم إصدار الخطاب وحفظه في وثائق الموظف.</value>
+  </data>
+  <data name="LetterMissingData" xml:space="preserve">
+    <value>أكمل البيانات الناقصة قبل إصدار الخطاب.</value>
+  </data>
+  <data name="LetterReferenceChanged" xml:space="preserve">
+    <value>أخذ خطاب آخر هذا المرجع. اعرض المعاينة مرة أخرى.</value>
+  </data>
+  <data name="LetterPlaceholderUnknown" xml:space="preserve">
+    <value>القالب يستخدم حقولاً غير معروفة: {0}.</value>
+  </data>
+  <data name="LetterHtmlNotAllowed" xml:space="preserve">
+    <value>القالب يقبل تنسيق النص فقط: الفقرات والعناوين والخط العريض والقوائم والجداول. لا يُسمح بالسكربتات والروابط والصور والإطارات والتعليقات.</value>
+  </data>
+  <data name="LetterField_employeeName" xml:space="preserve">
+    <value>اسم الموظف</value>
+  </data>
+  <data name="LetterField_employeeCode" xml:space="preserve">
+    <value>كود الموظف</value>
+  </data>
+  <data name="LetterField_position" xml:space="preserve">
+    <value>الوظيفة</value>
+  </data>
+  <data name="LetterField_department" xml:space="preserve">
+    <value>الإدارة</value>
+  </data>
+  <data name="LetterField_companyName" xml:space="preserve">
+    <value>الشركة</value>
+  </data>
+  <data name="LetterField_hireDate" xml:space="preserve">
+    <value>تاريخ التعيين</value>
+  </data>
+  <data name="LetterField_endDate" xml:space="preserve">
+    <value>تاريخ نهاية الخدمة</value>
+  </data>
+  <data name="LetterField_salary" xml:space="preserve">
+    <value>الراتب</value>
+  </data>
+  <data name="LetterField_recipient" xml:space="preserve">
+    <value>الجهة الموجه إليها</value>
+  </data>
+  <data name="LetterField_details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="LetterField_issueDate" xml:space="preserve">
+    <value>تاريخ الإصدار</value>
+  </data>
+  <data name="LetterField_reference" xml:space="preserve">
+    <value>المرجع</value>
+  </data>
+  <data name="AssetSaved" xml:space="preserve">
+    <value>تم حفظ الأصل.</value>
+  </data>
+  <data name="AssetAssigned" xml:space="preserve">
+    <value>تم تسليم الأصل للموظف.</value>
+  </data>
+  <data name="AssetReturned" xml:space="preserve">
+    <value>تم تسجيل استرداد الأصل.</value>
+  </data>
+  <data name="AssetTypeNotAvailable" xml:space="preserve">
+    <value>اختر نوع أصل متاحًا.</value>
+  </data>
+  <data name="AssetSerialTaken" xml:space="preserve">
+    <value>يوجد أصل آخر بهذا الرقم التسلسلي أو الرقم.</value>
+  </data>
+  <data name="AssetHanded" xml:space="preserve">
+    <value>الأصل مسلّم لموظف. سجّل استرداده أولاً.</value>
+  </data>
+  <data name="AssetInactive" xml:space="preserve">
+    <value>الأصل غير مفعّل.</value>
+  </data>
+  <data name="AssetAlreadyHanded" xml:space="preserve">
+    <value>الأصل مسلّم بالفعل لموظف. سجّل استرداده قبل تسليمه مرة أخرى.</value>
+  </data>
+  <data name="AssetAlreadyReturned" xml:space="preserve">
+    <value>تم استرداد هذا الأصل بالفعل.</value>
+  </data>
+  <data name="AssetEmployeeNotInService" xml:space="preserve">
+    <value>الموظف ليس في الخدمة، فلا يُسلَّم له أصل.</value>
+  </data>
+  <data name="AssetReturnBeforeHand" xml:space="preserve">
+    <value>لا يمكن أن يكون الاسترداد قبل تاريخ التسليم.</value>
+  </data>
+  <data name="AssetDateNotFuture" xml:space="preserve">
+    <value>لا يمكن أن يكون التاريخ في المستقبل.</value>
+  </data>
+  <data name="OnboardingTemplateSaved" xml:space="preserve">
+    <value>تم حفظ قالب التهيئة.</value>
+  </data>
+  <data name="OnboardingItemUpdated" xml:space="preserve">
+    <value>تم تحديث البند.</value>
+  </data>
+  <data name="OnboardingProofRequired" xml:space="preserve">
+    <value>هذا البند يحتاج ملف إثبات قبل اعتباره منجزًا.</value>
+  </data>
+  <data name="OnboardingOwnerUserNotFound" xml:space="preserve">
+    <value>اختر مستخدمًا نشطًا.</value>
+  </data>
+  <data name="OnboardingOwnerRoleNotFound" xml:space="preserve">
+    <value>اختر دورًا موجودًا.</value>
+  </data>
+  <data name="Notification_OnboardingItemsAssigned" xml:space="preserve">
+    <value>أُسند إليك {count} من بنود تهيئة الموظف {code}، وأولها مستحق في {date}.</value>
+  </data>
 </root>

@@ -1,3 +1,4 @@
+using BLL.Infrastructure.Employees;
 using BLL.Infrastructure.Organization;
 using BLL.Infrastructure.Persistence;
 using BLL.Infrastructure.Settings;
@@ -5,6 +6,7 @@ using BLL.MangmentOpreation;
 using BLL.Services;
 using BLL.ViewModels.Organization;
 using DAL.Config.Organization;
+using DAL.Entities.Employees;
 using DAL.Entities.Organization;
 using DAL.Seeder;
 using Helper.Exceptions;
@@ -29,19 +31,24 @@ namespace BLL.Business
         private readonly IUnitOfWork _uow;
         private readonly IOrgNames _names;
         private readonly IHrSettings _settings;
+        private readonly IHeadcountRule _headcount;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public BLL_PositionsService(IUnitOfWork uow, IOrgNames names, IHrSettings settings, IStringLocalizer<SharedResource> localizer)
+        public BLL_PositionsService(IUnitOfWork uow, IOrgNames names, IHrSettings settings, IHeadcountRule headcount, IStringLocalizer<SharedResource> localizer)
         {
             _uow = uow;
             _names = names;
             _settings = settings;
+            _headcount = headcount;
             _localizer = localizer;
         }
+
+        private IQueryable<EmployeeJobRecord> JobsInForce() => _uow.DbContext.EmployeeJobRecords.InForce(HrSettings.Today);
 
         public async Task<List<PositionVM>> GetPositionsAsync(GetPositionsVM model)
         {
             var arabic = OrgNames.IsArabicRequest();
+            var jobs = JobsInForce();
             var query = _uow.DbContext.Positions.AsQueryable();
             if (model.CompanyId != null)
                 query = query.Where(p => p.Department.Sector.CompanyId == model.CompanyId);
@@ -73,7 +80,8 @@ namespace BLL.Business
                     SuggestedRoleId = p.SuggestedRoleId,
                     SuggestedRoleName = p.SuggestedRole == null ? null : arabic ? p.SuggestedRole.NameAr : p.SuggestedRole.NameEn,
                     ApprovedHeadcount = p.ApprovedHeadcount,
-                    VacantCount = p.ApprovedHeadcount,
+                    CurrentHeadcount = jobs.Count(j => j.PositionId == p.Id),
+                    VacantCount = p.ApprovedHeadcount > jobs.Count(j => j.PositionId == p.Id) ? p.ApprovedHeadcount - jobs.Count(j => j.PositionId == p.Id) : 0,
                     IsActive = p.IsActive,
                 })
                 .OrderBy(p => p.CompanyName)
@@ -93,13 +101,28 @@ namespace BLL.Business
             return position.Id;
         }
 
-        public Task EditPositionAsync(EditPositionVM model) =>
-            SavePositionAsync(async () =>
+        /// <summary>
+        /// A position with holders stays in its company, and lowering its approved headcount below the holders
+        /// follows Org.HeadcountOverflow. True when the save went through over the headcount (Warn).
+        /// </summary>
+        public async Task<bool> EditPositionAsync(EditPositionVM model)
+        {
+            var overHeadcount = false;
+            await SavePositionAsync(async () =>
             {
-                var position = await _uow.DbContext.Positions.AsTracking().FirstOrDefaultAsync(p => p.Id == model.Id)
+                var position = await _uow.DbContext.Positions.AsTracking().Include(p => p.Department.Sector)
+                    .FirstOrDefaultAsync(p => p.Id == model.Id)
                     ?? throw new NotFoundException();
+                var holders = await JobsInForce().CountAsync(j => j.PositionId == position.Id);
+                if (holders > 0 && model.DepartmentId != position.DepartmentId
+                    && !await _uow.DbContext.Departments.AnyAsync(d => d.Id == model.DepartmentId && d.Sector.CompanyId == position.Department.Sector.CompanyId))
+                    throw new InputValidationException(new Dictionary<string, string[]> { [DepartmentIdField] = [_localizer["PositionHoldersStayInCompany"]] });
+                if (model.ApprovedHeadcount < position.ApprovedHeadcount)
+                    overHeadcount = await _headcount.CheckAsync(holders, model.ApprovedHeadcount);
                 await ApplyAsync(position, model);
             });
+            return overHeadcount;
+        }
 
         /// <summary>A position is activated only under an active department and grade.</summary>
         public Task SetPositionActiveAsync(SetPositionActiveVM model) =>
@@ -117,6 +140,8 @@ namespace BLL.Business
                     throw new ConflictException("PositionDepartmentInactive");
                 if (model.IsActive && !position.Grade.IsActive)
                     throw new ConflictException("PositionGradeInactive");
+                if (!model.IsActive && await JobsInForce().AnyAsync(j => j.PositionId == position.Id))
+                    throw new ConflictException("PositionHasHolders");
 
                 position.IsActive = model.IsActive;
                 await _uow.SaveChangesAsync();

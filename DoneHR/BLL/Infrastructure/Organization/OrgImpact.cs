@@ -1,5 +1,8 @@
+using BLL.Infrastructure.Employees;
+using BLL.Infrastructure.Settings;
 using BLL.MangmentOpreation;
 using BLL.ViewModels.Organization;
+using DAL.Entities.Employees;
 using Helper;
 using Helper.Exceptions;
 using Helper.Resources;
@@ -10,7 +13,8 @@ namespace BLL.Infrastructure.Organization
 {
     /// <summary>
     /// What still uses an organization record, and what must be handled before it is deactivated.
-    /// Each later part counts its own records here (employees, devices).
+    /// Employees count when they are in service with a job record in force today; each later part counts
+    /// its own records here (devices).
     /// </summary>
     public interface IOrgImpact : IScopedService
     {
@@ -22,6 +26,9 @@ namespace BLL.Infrastructure.Organization
 
         /// <summary>404 when the department does not exist.</summary>
         Task<DepartmentImpactVM> DepartmentAsync(int departmentId);
+
+        /// <summary>404 when the branch does not exist.</summary>
+        Task<LocationImpactVM> LocationAsync(int locationId);
     }
 
     public class OrgImpact : IOrgImpact
@@ -59,7 +66,9 @@ namespace BLL.Infrastructure.Organization
                 ActiveCostCenters = await costCenters.CountAsync(c => c.IsActive),
                 Locations = await locations.CountAsync(),
                 ActiveLocations = await locations.CountAsync(l => l.IsActive),
+                Employees = await JobsInForce().CountAsync(j => j.CompanyId == companyId),
             };
+            AddBlocker(impact.Blockers, Employees, impact.Employees, "ImpactStepCompanyEmployees");
             AddBlocker(impact.Blockers, Sectors, impact.ActiveSectors, "ImpactStepSectors");
             AddBlocker(impact.Blockers, CostCenters, impact.ActiveCostCenters, "ImpactStepCostCenters");
             AddBlocker(impact.Blockers, Locations, impact.ActiveLocations, "ImpactStepLocations");
@@ -77,7 +86,9 @@ namespace BLL.Infrastructure.Organization
             {
                 Departments = await departments.CountAsync(),
                 ActiveDepartments = await departments.CountAsync(d => d.IsActive),
+                Employees = await JobsInForce().CountAsync(j => j.Department.SectorId == sectorId),
             };
+            AddBlocker(impact.Blockers, Employees, impact.Employees, "ImpactStepSectorEmployees");
             AddBlocker(impact.Blockers, Departments, impact.ActiveDepartments, "ImpactStepDepartments");
             impact.CanDeactivate = impact.Blockers.Count == 0;
             return impact;
@@ -91,6 +102,7 @@ namespace BLL.Infrastructure.Organization
             var children = _uow.DbContext.Departments.Where(d => d.ParentDepartmentId == departmentId);
             var impact = new DepartmentImpactVM
             {
+                Employees = await JobsInForce().CountAsync(j => j.DepartmentId == departmentId),
                 Positions = await _uow.DbContext.Positions.CountAsync(p => p.DepartmentId == departmentId && p.IsActive),
                 SubDepartments = await children.CountAsync(),
                 ActiveSubDepartments = await children.CountAsync(d => d.IsActive),
@@ -101,6 +113,19 @@ namespace BLL.Infrastructure.Organization
             impact.CanDeactivate = impact.Blockers.Count == 0;
             return impact;
         }
+
+        public async Task<LocationImpactVM> LocationAsync(int locationId)
+        {
+            if (!await _uow.DbContext.Locations.AnyAsync(l => l.Id == locationId))
+                throw new NotFoundException();
+
+            var impact = new LocationImpactVM { Employees = await JobsInForce().CountAsync(j => j.LocationId == locationId) };
+            AddBlocker(impact.Blockers, Employees, impact.Employees, "ImpactStepLocationEmployees");
+            impact.CanDeactivate = impact.Blockers.Count == 0;
+            return impact;
+        }
+
+        private IQueryable<EmployeeJobRecord> JobsInForce() => _uow.DbContext.EmployeeJobRecords.InForce(HrSettings.Today);
 
         private void AddBlocker(List<ImpactBlockerVM> blockers, string type, int count, string stepKey)
         {
