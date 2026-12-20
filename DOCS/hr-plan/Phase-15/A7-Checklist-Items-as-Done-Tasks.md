@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P15-A2 |
-| Branch | `feature/hr-p15` |
+| Step | S22: Integration with Done (section 7) |
+| Branch | `feature/hr-s22` |
 | Screens | ش11, ش28 |
 | Sources | SRS FR-REC-04, FR-OFF-02 |
 

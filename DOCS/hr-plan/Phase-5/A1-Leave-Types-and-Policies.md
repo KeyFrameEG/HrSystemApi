@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phase 4 |
-| Branch | `feature/hr-p5` |
+| Depends on | P4-A1 |
+| Step | S1: My HR (section 7) |
+| Branch | `feature/hr-s1` |
 | Screens | ش19 |
 | Sources | SRS FR-LV-01; UI/UX section 12 |
 

@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P11-A3, Phase 9 |
-| Branch | `feature/hr-p11` |
+| Step | S14: Project cost (section 7) |
+| Branch | `feature/hr-s14` |
 | Screens | ش42 (تكلفة المشروعات) |
 | Sources | SRS FR-PAY-11, BR-06; UI/UX section 23 |
 

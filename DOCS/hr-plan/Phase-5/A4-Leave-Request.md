@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P5-A3 |
-| Branch | `feature/hr-p5` |
+| Step | S3: Leave request (section 7) |
+| Branch | `feature/hr-s3` |
 | Screens | ش21 |
 | Sources | SRS FR-LV-03, 04, BR-02, BR-03; UI/UX section 13; scenario 2 |
 

@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P9-A1 |
-| Branch | `feature/hr-p9` |
+| Step | S12: Timesheets (section 7) |
+| Branch | `feature/hr-s12` |
 | Screens | ش35 (مراجعة المشروع، سجل القرار) |
 | Sources | SRS FR-ATT-07, 08, BR-08; UI/UX section 20; scenario 6 |
 

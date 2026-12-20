@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P13-A2 |
-| Branch | `feature/hr-p13` |
+| Step | S19: Offers (section 7) |
+| Branch | `feature/hr-s19` |
 | Screens | ش47 |
 | Sources | SRS FR-REC-03; UI/UX section 25 |
 

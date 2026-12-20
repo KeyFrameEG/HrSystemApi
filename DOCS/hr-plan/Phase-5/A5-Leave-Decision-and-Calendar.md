@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P5-A4 |
-| Branch | `feature/hr-p5` |
+| Step | S3: Leave request (section 7) |
+| Branch | `feature/hr-s3` |
 | Screens | ش22, ش24 (طلب إجازة) |
 | Sources | SRS FR-LV-05, 06; UI/UX section 14 |
 

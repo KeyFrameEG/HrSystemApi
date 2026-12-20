@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phase 7 |
-| Branch | `feature/hr-p13` |
+| Depends on | P4-A1 |
+| Step | S17: Requisitions (section 7) |
+| Branch | `feature/hr-s17` |
 | Screens | ش45 |
 | Sources | SRS FR-REC-01; UI/UX section 25 |
 

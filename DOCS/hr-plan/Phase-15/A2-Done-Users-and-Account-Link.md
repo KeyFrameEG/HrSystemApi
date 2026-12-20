@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P15-A1 |
-| Branch | `feature/hr-p15` |
+| Step | S22: Integration with Done (section 7) |
+| Branch | `feature/hr-s22` |
 | Screens | Users, ش02 |
 | Sources | SRS 6.4 (migration), FR-EMP-01; general plan section 2.3 |
 

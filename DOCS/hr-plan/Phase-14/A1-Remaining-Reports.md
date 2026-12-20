@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phases 11, 12 |
-| Branch | `feature/hr-p14` |
+| Depends on | P7-A2, Phase 11, Phase 12 |
+| Step | S20: Reports (section 7) |
+| Branch | `feature/hr-s20` |
 | Screens | ش48 |
 | Sources | SRS FR-RPT-02, 05; UI/UX section 26 |
 

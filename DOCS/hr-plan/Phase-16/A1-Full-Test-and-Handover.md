@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | Phase 15 |
-| Branch | `feature/hr-p16` |
+| Step | S23: Full test and handover (section 7) |
+| Branch | `feature/hr-s23` |
 | Screens | - |
 | Sources | UI/UX sections 28, 30 |
 

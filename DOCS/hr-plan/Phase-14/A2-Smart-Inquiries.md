@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P14-A1 |
-| Branch | `feature/hr-p14` |
+| Step | S21: Smart inquiries (section 7) |
+| Branch | `feature/hr-s21` |
 | Screens | ش49 |
 | Sources | SRS FR-RPT-04, SEC-06; UI/UX section 26 |
 

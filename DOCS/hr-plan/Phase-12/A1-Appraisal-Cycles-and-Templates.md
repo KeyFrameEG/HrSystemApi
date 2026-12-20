@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phase 7 |
-| Branch | `feature/hr-p12` |
+| Depends on | Phase 3 |
+| Step | S15: Appraisal setup (section 7) |
+| Branch | `feature/hr-s15` |
 | Screens | ش43 |
 | Sources | SRS FR-PRF-01, 05; UI/UX section 24 |
 

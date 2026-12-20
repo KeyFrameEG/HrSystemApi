@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P8-A1 |
-| Branch | `feature/hr-p8` |
+| Step | S4: Check-in (section 7) |
+| Branch | `feature/hr-s4` |
 | Screens | ش32 |
 | Sources | SRS FR-ATT-03; UI/UX section 19; scenario 9; decisions of 2026-12-07 |
 

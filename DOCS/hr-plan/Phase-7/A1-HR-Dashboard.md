@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phase 6 |
-| Branch | `feature/hr-p7` |
+| Depends on | P6-A1, P8-A4, P10-A2 |
+| Step | S8: HR dashboard (section 7) |
+| Branch | `feature/hr-s8` |
 | Screens | ش01 |
 | Sources | SRS FR-RPT-01; UI/UX section 5 |
 

@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P13-A1 |
-| Branch | `feature/hr-p13` |
+| Step | S18: Candidates and interviews (section 7) |
+| Branch | `feature/hr-s18` |
 | Screens | ش46 |
 | Sources | SRS FR-REC-02; UI/UX section 25 |
 

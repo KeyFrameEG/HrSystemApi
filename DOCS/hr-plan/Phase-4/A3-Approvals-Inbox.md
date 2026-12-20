@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P4-A2 |
-| Branch | `feature/hr-p4` |
+| Step | S2: My requests (section 7) |
+| Branch | `feature/hr-s2` |
 | Screens | ش23, ش24 |
 | Sources | SRS FR-ESS-04; UI/UX section 15; scenario 3 |
 

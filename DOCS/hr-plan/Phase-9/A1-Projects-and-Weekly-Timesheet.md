@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phase 8 |
-| Branch | `feature/hr-p9` |
+| Depends on | P8-A4 |
+| Step | S12: Timesheets (section 7) |
+| Branch | `feature/hr-s12` |
 | Screens | ش35 |
 | Sources | SRS FR-ATT-07; UI/UX section 20 |
 

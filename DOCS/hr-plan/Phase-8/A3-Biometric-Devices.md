@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P8-A2 |
-| Branch | `feature/hr-p8` |
+| Step | S4: Check-in (section 7) |
+| Branch | `feature/hr-s4` |
 | Screens | أجهزة البصمة (الأجهزة، ربط الموظفين بالأجهزة، الحركات الخام), ش32 (تبويب جهاز البصمة) |
 | Sources | SRS FR-ATT-04; UI/UX section 18; decisions of 2026-12-07 (plan section 2.10) |
 

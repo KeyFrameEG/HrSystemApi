@@ -10,13 +10,13 @@ Read this file first, before any work on the HR System. It covers the whole busi
 | Stack | .NET 10, ASP.NET Core Web API, EF Core, ASP.NET Identity, JWT, SQL Server, SignalR, Hangfire |
 | Solution | `DoneHR_API/DoneHR.sln`, layers `DoneHR/API`, `DoneHR/BLL`, `DoneHR/DAL`, `DoneHR/Helper` (the same layers as Done) |
 | Base branch | `Main-Branch` |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-19 |
 
 ---
 
 ## 1. How we work
 
-1. Open the parts table (section 9) and take the first part whose status is `Not Started` and whose "Depends on" parts are all `Done`.
+1. Open the parts table (section 9), which lists the parts in delivery order (section 7), and take the first part whose status is `Not Started` and whose "Depends on" parts are all `Done`.
 2. Run `git pull` on the phase branch, put your name in "Owner" and set the status to `In Progress` in the table and in the part file, then commit and push that change alone, so the other person knows you took it.
 3. Read the part file and implement it. A part file can be used directly as a prompt: "Read `DOCS/hr-plan/00-General-Plan.md`, then `Phase-X/Ay-....md`, and implement that part".
 4. When the part is finished and every item in its checks is ticked: rename the part file with `git mv` to add `_DONE` at the end, set the status to `Done` in the table and in the part file, document every endpoint in `API-Contract.md`, then commit and push.
@@ -26,7 +26,7 @@ Read this file first, before any work on the HR System. It covers the whole busi
 
 **Statuses:** `Not Started`, `In Progress`, `Done`, `Blocked` (with the reason next to it).
 
-**Branches:** one branch per phase, `feature/hr-p<n>` (for example `feature/hr-p2`), from the latest `Main-Branch`. Both of us work on it, each on a different part, with `git pull` before every push. The phase is merged into `Main-Branch` when its checks (section 8) pass. `master` takes nothing until QA has tested it.
+**Branches:** one branch per delivery step, `feature/hr-s<n>` (for example `feature/hr-s1`), from the latest `Main-Branch` (Phases 1 to 3 used one branch per phase, `feature/hr-p<n>`). Both of us work on it, each on a different part, with `git pull` before every push. The step is merged into `Main-Branch` when its parts are done and the checks of every phase it finishes (section 8) pass; its screens then go to the server. `master` takes nothing until QA has tested it.
 
 **Commits:** Conventional Commits, with the part ID. For example: `feat(hr): P3-A2 add CreateEmployee endpoint`. No emojis, and no AI signature.
 
@@ -215,7 +215,7 @@ Screen IDs come from the UI/UX BA. The prototype shows each one; the endpoints a
 | ش13 Sectors and departments | Departments with hierarchy, head, cost center; tab "الشركات والفروع" (companies and their branches) | P2-A1, P2-A2, P2-A4 |
 | ش14 Positions and grades | Headcount budget, salary bands | P2-A3 |
 | ش15 Locations (branches) | Company, country, address, coordinates, geo-fence, devices count; edit form in a dialog. The time zone and adding a branch have no field or button in the prototype yet; the endpoints support both | P2-A4 |
-| ش16 My HR, My team | Self-service summary (with the provisional attendance deductions, P10-A5), team view | P4-A5, P10-A5 |
+| ش16 My HR, My team | Self-service summary (with the provisional attendance deductions, P10-A5), team view | P4-A5, P4-A6, P10-A5 |
 | ش17, ش18 My requests, request details | List, new request, details, resubmit | P4-A2 |
 | ش19 Leave types and policies | Company policies, eligibility, impact review | P5-A1 |
 | ش20 Leave balances | Opening, carried, accrued, used, pending, adjustments, available | P5-A3 |
@@ -495,7 +495,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | `Requests` | GetRequestTypes, SaveRequestType, Submit, GetMyRequests, GetRequestById, Resubmit, Withdraw, GetAll | Token + scope; `HrRequest.*` | P4-A2 |
 | `Approvals` | GetInbox, GetDecision, Approve, Reject, Return, BulkApprove | Step holder | P4-A3 |
 | `Delegations` | GetMine, Save, Cancel | Token | P4-A4 |
-| `SelfService` | GetMyHr, GetMyTeam | Token, relationship | P4-A5 |
+| `SelfService` | GetMyHr, GetMyTeam | Token, relationship | P4-A5, P4-A6 |
 | `Leave` | Types and policies, Holidays, Balances, Adjust, Calculate, Request, GetCalendar, Cancel, ConfirmReturn | `HrLeave*` + scope | Phase 5 |
 | `Offboarding` | GetCases, Open, ApproveLastDay, Handover, Clearance, Settlement, Close, ExitInterview | `HrOffboarding.Manage`, item owner | Phase 6 |
 | `Dashboard` | GetHrDashboard | `HrDashboard.View` + scope | P7-A1 |
@@ -521,23 +521,56 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | 1 | Foundation: solution, infrastructure, login, permissions, users, lookups, files, notifications, audit, settings and jobs | R1 | `feature/hr-p1` | A1 to A10 |
 | 2 | Organization structure, several companies | R1 | `feature/hr-p2` | A1 to A4 |
 | 3 | Employees: scope, create, directory, file, job changes, import, documents, contracts, letters, assets, onboarding | R1 | `feature/hr-p3` | A1 to A11 |
-| 4 | Requests, approval workflows, inbox, delegation, self-service | R1 | `feature/hr-p4` | A1 to A5 |
-| 5 | Leave | R1 | `feature/hr-p5` | A1 to A6 |
-| 6 | Offboarding | R1 | `feature/hr-p6` | A1 to A3 |
-| 7 | HR dashboard, core reports, release 1 test | R1 | `feature/hr-p7` | A1 to A3 |
-| 8 | Shifts, attendance, and biometric devices | R2 | `feature/hr-p8` | A1 to A7 |
-| 9 | Timesheets | R2 | `feature/hr-p9` | A1, A2 |
-| 10 | Payroll setup: components, packages, cost rate, payroll rules, loans, attendance deductions | R2 | `feature/hr-p10` | A1 to A5 |
-| 11 | Payroll runs, payslips, exports, end of service, project cost | R2 | `feature/hr-p11` | A1 to A7 |
-| 12 | Performance | R2 | `feature/hr-p12` | A1 to A3 |
-| 13 | Recruitment | R3 | `feature/hr-p13` | A1 to A3 |
-| 14 | Remaining reports and smart inquiries | R3 | `feature/hr-p14` | A1, A2 |
-| 15 | Integration with Done (last step) | After R3 | `feature/hr-p15` (and a branch in `PixelDone_API` for the Done side) | A1 to A8 |
-| 16 | Full test and handover | After R3 | `feature/hr-p16` | A1 |
+| 4 | Requests, approval workflows, inbox, delegation, self-service | R1 | by step | A1 to A6 |
+| 5 | Leave | R1 | by step | A1 to A6 |
+| 6 | Offboarding | R1 | by step | A1 to A3 |
+| 7 | HR dashboard, core reports, release 1 test | R1 | by step | A1 to A3 |
+| 8 | Shifts, attendance, and biometric devices | R2 | by step | A1 to A7 |
+| 9 | Timesheets | R2 | by step | A1, A2 |
+| 10 | Payroll setup: components, packages, cost rate, payroll rules, loans, attendance deductions | R2 | by step | A1 to A5 |
+| 11 | Payroll runs, payslips, exports, end of service, project cost | R2 | by step | A1 to A7 |
+| 12 | Performance | R2 | by step | A1 to A3 |
+| 13 | Recruitment | R3 | by step | A1 to A3 |
+| 14 | Remaining reports and smart inquiries | R3 | by step | A1, A2 |
+| 15 | Integration with Done (last step) | After R3 | by step (and a branch in `PixelDone_API` for the Done side) | A1 to A8 |
+| 16 | Full test and handover | After R3 | by step | A1 |
 
-**Order:** Phase 1 comes first. Phases 2 to 7 follow in order (each needs the one before), but inside a phase the parts with no dependency between them can run in parallel, one per person. From Phase 8 on, Phase 12 (performance) and Phase 13 (recruitment) can run in parallel with Phases 8 to 11. Phase 15 starts only after the Done side endpoints are agreed with the Done team (P15-A1). P10-A5 needs Phase 8 as well.
+**Delivery order (2026-12-19):** the work is delivered screen by screen, and a screen goes to the server when every endpoint it needs is done. Two rules set the order:
 
-**Release cut:** R1 (Phases 1 to 7) is a working HR system without attendance or payroll: the phase flags hide the later screens (UI/UX: "لا تُعرض شاشات الرواتب أو الحضور بوصفها جاهزة").
+1. **The code first:** a screen comes only after everything it needs to work completely. If a part it needs has its own needs, those come before it, and a screen that this work completes is delivered at that point.
+2. **Then the prototype:** among what the code allows, the screen higher in the prototype sidebar comes first ("حسابي" first: My HR, My requests, Leave request, Check-in, My payslip, My team, My approvals; then the HR dashboard, employees, organization, leave, time, payroll, performance and recruitment, reports and administration).
+
+A screen is complete in the form the prototype shows for the modules that are switched on: a card of a module that is not built yet (the payslip in My HR before payroll) is hidden by its phase flag, never shown empty or as "under review". Phases 1 to 3 are done and give the screens of users and permissions, settings, organization (ش12 to ش15), employees (ش02 to ش05), contracts, letters, documents, assets, onboarding (ش06 to ش11) and the notifications bell. The phases stay as modules (their numbers are the phase flags `[Phase(n)]`, `Features.*`); the steps below are the order of work:
+
+| Step | Screen | Parts, in order | Screens delivered |
+|---|---|---|---|
+| S1 | My HR | P4-A1, P4-A2, P5-A1, P5-A2, P5-A3, P4-A5 | ش16 My HR; with it ش25 approval workflows, ش19 leave types and policies, ش20 leave balances, the work calendar tab of ش26, and sending a job change for approval in ش05 |
+| S2 | My requests | P4-A3 | ش17 My requests, ش18 request details |
+| S3 | Leave request | P5-A4, P5-A5, P5-A6 | ش21 leave request; with it ش22 leave calendar |
+| S4 | Check-in | P8-A1, P8-A2, P8-A3 | ش32 check-in (web and device tabs); with it ش29, ش30 shifts and holidays |
+| S5 | My payslip | P8-A4, P8-A6, P10-A1, P10-A2, P10-A3, P10-A4, P10-A5, P11-A1, P11-A2, P11-A3, P11-A4 | ش41 My payslip; with it ش31 daily attendance, ش34 overtime, ش36 pay components, ش37 packages and cost rate, ش38 loans, the attendance deductions screen, ش39, ش40 payroll runs, the pay change of ش05, and the payroll tab of ش26 |
+| S6 | My team | P4-A6 | ش16 My team |
+| S7 | My approvals | P4-A4 | ش23, ش24 approvals inbox and decision, with delegation |
+| S8 | HR dashboard | P6-A1, P7-A1 | ش01 HR dashboard |
+| S9 | Offboarding | P6-A2, P6-A3, P11-A6, P7-A3 | ش27, ش28 offboarding and the departure file with its settlement; then the release 1 scenario test |
+| S10 | Biometric devices | P8-A7 | the biometric devices screen (its connector waits for the device type) |
+| S11 | Attendance correction | P8-A5 | ش33 attendance correction |
+| S12 | Timesheets | P9-A1, P9-A2 | ش35 timesheets |
+| S13 | Bank transfer and journal | P11-A5 | ش42 bank file and journal |
+| S14 | Project cost | P11-A7 | ش42 project cost |
+| S15 | Appraisal setup | P12-A1 | ش43 appraisal setup |
+| S16 | Appraisal | P12-A2, P12-A3 | ش44 appraisal; with it the warnings and disciplinary tab of ش04 |
+| S17 | Requisitions | P13-A1 | ش45 requisitions |
+| S18 | Candidates and interviews | P13-A2 | ش46 candidates and interviews |
+| S19 | Offers | P13-A3 | ش47 offers and conversion to employee |
+| S20 | Reports | P7-A2, P14-A1 | ش48 reports, all of them |
+| S21 | Smart inquiries | P14-A2 | ش49 smart inquiries |
+| S22 | Integration with Done | P15-A1, P15-A2, P15-A3, P15-A4, P15-A5, P15-A6, P15-A7, P15-A8 | the Done integration (last step) |
+| S23 | Full test and handover | P16-A1 | full test and handover |
+
+**Order:** Phases 1 to 3 came first, in order. From then on the steps above set the order; inside a step the parts with no dependency between them can run in parallel, one per person. Phase 15 starts only after the Done side endpoints are agreed with the Done team (P15-A1).
+
+**Releases and phase flags:** the releases of SRS 11 (R1 Phases 1 to 7, R2 Phases 8 to 12, R3 Phases 13 and 14) say which release each module belongs to; the delivery order follows the steps. A module's screens are shown only when its phase flag is on (UI/UX: "لا تُعرض شاشات الرواتب أو الحضور بوصفها جاهزة").
 
 ---
 
@@ -576,7 +609,7 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 
 ## 9. Parts and status
 
-**Updated whenever a part starts or finishes.** Part `Pn-Am` is the file starting with `Am-` in the `Phase-n` folder (with `_DONE` at the end of the name once finished). Owners are set when the work is split.
+**Updated whenever a part starts or finishes.** Part `Pn-Am` is the file starting with `Am-` in the `Phase-n` folder (with `_DONE` at the end of the name once finished). Owners are set when the work is split. The done parts of Phases 1 to 3 come first; the rest are in delivery order, each with its step (section 7).
 
 | Part | Work | Depends on | Owner | Status |
 |---|---|---|---|---|
@@ -605,61 +638,62 @@ All under `api/{Controller}/{Action}`, with a token, `Accept-Language`, the stan
 | P3-A9 | Letters and templates, PDF (ش08) | P3-A8 | Mustafa | Done |
 | P3-A10 | Assets (ش10) | P3-A4 | Mustafa | Done |
 | P3-A11 | Onboarding checklists (ش11) | P3-A2 | Mustafa | Done |
-| P4-A1 | Workflow engine and workflow setup (ش25) | Phase 3 | - | Not Started |
-| P4-A2 | Request types and HR requests (ش17, ش18) | P4-A1 | - | Not Started |
-| P4-A3 | Approvals inbox, decision, bulk approval (ش23, ش24) | P4-A2 | - | Not Started |
-| P4-A4 | Delegation and escalation | P4-A3 | - | Not Started |
-| P4-A5 | My HR and My team (ش16) | P4-A2 | - | Not Started |
-| P5-A1 | Leave types and policies (ش19) | Phase 4 | - | Not Started |
-| P5-A2 | Work calendar, weekly off days, public holidays (ش30) | P5-A1 | - | Not Started |
-| P5-A3 | Leave balances, accrual, carry-forward, adjustments (ش20) | P5-A2 | - | Not Started |
-| P5-A4 | Leave request (ش21) | P5-A3 | - | Not Started |
-| P5-A5 | Leave decision, task coverage setting, team calendar (ش22, ش24) | P5-A4 | - | Not Started |
-| P5-A6 | Leave cancellation and return from leave | P5-A5 | - | Not Started |
-| P6-A1 | Offboarding cases and last day (ش27, ش28) | Phase 5 | - | Not Started |
-| P6-A2 | Handover, clearance, exit interview | P6-A1 | - | Not Started |
-| P6-A3 | Settlement referral, closing, last-day deactivation, data retention | P6-A2 | - | Not Started |
-| P7-A1 | HR dashboard (ش01) | Phase 6 | - | Not Started |
-| P7-A2 | Core reports and KPI definitions (ش48, release 1 set) | P7-A1 | - | Not Started |
-| P7-A3 | Release 1 full test | P7-A2 | - | Not Started |
-| P8-A1 | Shifts and assignments (ش29) | Phase 7 | - | Not Started |
-| P8-A2 | Check-in and check-out (ش32) | P8-A1 | - | Not Started |
-| P8-A3 | Biometric devices: devices, employee mapping, raw punches, sync job, push endpoint, file import | P8-A2 | - | Not Started |
-| P8-A4 | Daily attendance processing and board (ش31) | P8-A2 | - | Not Started |
-| P8-A5 | Attendance corrections (ش33) | P8-A4 | - | Not Started |
-| P8-A6 | Overtime (ش34) | P8-A4 | - | Not Started |
-| P8-A7 | Device connector for the chosen device type | P8-A3 | - | Blocked (the device type and connection method are not decided) |
-| P9-A1 | Local projects and the weekly timesheet (ش35) | Phase 8 | - | Not Started |
-| P9-A2 | Timesheet submit, approvals, variance and tolerance | P9-A1 | - | Not Started |
-| P10-A1 | Pay components (ش36) | Phase 7 | - | Not Started |
-| P10-A2 | Salary packages, pay change, cost rate (ش37) | P10-A1 | - | Not Started |
-| P10-A3 | Payroll rules per country (insurance, tax, end of service, overtime, cut-off) | P10-A1 | - | Not Started |
-| P10-A4 | Loans and advances (ش38) | P10-A2 | - | Not Started |
-| P10-A5 | Attendance deductions and the month-end review | P10-A2, Phase 8 | - | Not Started |
-| P11-A1 | Payroll run lifecycle (ش39, ش40) | Phase 10, Phase 8 | - | Not Started |
-| P11-A2 | Payroll calculation engine | P11-A1 | - | Not Started |
-| P11-A3 | Review, approval, publish and lock, adjustments | P11-A2 | - | Not Started |
-| P11-A4 | Payslips (ش41) | P11-A3 | - | Not Started |
-| P11-A5 | Bank file and journal export (ش42) | P11-A3 | - | Not Started |
-| P11-A6 | End of service and final settlement | P11-A2 | - | Not Started |
-| P11-A7 | Project labour cost (ش42) | P11-A3, Phase 9 | - | Not Started |
-| P12-A1 | Appraisal cycles and templates, probation review (ش43) | Phase 7 | - | Not Started |
-| P12-A2 | Appraisal flow (ش44) | P12-A1 | - | Not Started |
-| P12-A3 | Goals and disciplinary actions | P12-A2 | - | Not Started |
-| P13-A1 | Requisitions (ش45) | Phase 7 | - | Not Started |
-| P13-A2 | Vacancies, candidates, interviews (ش46) | P13-A1 | - | Not Started |
-| P13-A3 | Offers and conversion to employee (ش47) | P13-A2 | - | Not Started |
-| P14-A1 | Remaining reports (ش48) | Phases 11, 12 | - | Not Started |
-| P14-A2 | Smart inquiries (ش49) | P14-A1 | - | Not Started |
-| P15-A1 | Integration contract and the Done side endpoints | Phase 14 | - | Not Started |
-| P15-A2 | Done users in HR and the account link | P15-A1 | - | Not Started |
-| P15-A3 | Tasks during leave and their reassignment | P15-A2 | - | Not Started |
-| P15-A4 | Projects and task hours into timesheets | P15-A2 | - | Not Started |
-| P15-A5 | Performance metrics into appraisals | P15-A2 | - | Not Started |
-| P15-A6 | Offboarding: handover in Done and Done account stop | P15-A2 | - | Not Started |
-| P15-A7 | Onboarding and clearance items as Done tasks | P15-A2 | - | Not Started |
-| P15-A8 | Cost rate and availability pushed to Done | P15-A2 | - | Not Started |
-| P16-A1 | Full test of the 10 scenarios and handover | Phase 15 | - | Not Started |
+| P4-A1 | S1: Workflow engine and workflow setup (ش25) | Phase 3 | - | Not Started |
+| P4-A2 | S1: Request types and HR requests (ش17, ش18) | P4-A1 | - | Not Started |
+| P5-A1 | S1: Leave types and policies (ش19) | P4-A1 | - | Not Started |
+| P5-A2 | S1: Work calendar, weekly off days, public holidays (ش30) | P5-A1 | - | Not Started |
+| P5-A3 | S1: Leave balances, accrual, carry-forward, adjustments (ش20) | P5-A2 | - | Not Started |
+| P4-A5 | S1: My HR (ش16) | P4-A2, P5-A3 | - | Not Started |
+| P4-A3 | S2: Approvals inbox, decision, bulk approval (ش23, ش24) | P4-A2 | - | Not Started |
+| P5-A4 | S3: Leave request (ش21) | P5-A3 | - | Not Started |
+| P5-A5 | S3: Leave decision, task coverage setting, team calendar (ش22, ش24) | P5-A4 | - | Not Started |
+| P5-A6 | S3: Leave cancellation and return from leave | P5-A5 | - | Not Started |
+| P8-A1 | S4: Shifts and assignments (ش29) | P5-A2 | - | Not Started |
+| P8-A2 | S4: Check-in and check-out (ش32) | P8-A1 | - | Not Started |
+| P8-A3 | S4: Biometric devices: devices, employee mapping, raw punches, sync job, push endpoint, file import | P8-A2 | - | Not Started |
+| P8-A4 | S5: Daily attendance processing and board (ش31) | P8-A2, P5-A5 | - | Not Started |
+| P8-A6 | S5: Overtime (ش34) | P8-A4, P4-A3 | - | Not Started |
+| P10-A1 | S5: Pay components (ش36) | Phase 3 | - | Not Started |
+| P10-A2 | S5: Salary packages, pay change, cost rate (ش37) | P10-A1 | - | Not Started |
+| P10-A3 | S5: Payroll rules per country (insurance, tax, end of service, overtime, cut-off) | P10-A1 | - | Not Started |
+| P10-A4 | S5: Loans and advances (ش38) | P10-A2, P4-A3 | - | Not Started |
+| P10-A5 | S5: Attendance deductions and the month-end review | P10-A2, P8-A4 | - | Not Started |
+| P11-A1 | S5: Payroll run lifecycle (ش39, ش40) | Phase 10, P8-A4, P8-A6, P5-A5 | - | Not Started |
+| P11-A2 | S5: Payroll calculation engine | P11-A1 | - | Not Started |
+| P11-A3 | S5: Review, approval, publish and lock, adjustments | P11-A2 | - | Not Started |
+| P11-A4 | S5: Payslips (ش41) | P11-A3 | - | Not Started |
+| P4-A6 | S6: My team (ش16) | P4-A3, P5-A5 | - | Not Started |
+| P4-A4 | S7: Delegation and escalation | P4-A3 | - | Not Started |
+| P6-A1 | S8: Offboarding cases and last day (ش27, ش28) | P4-A3, P5-A5 | - | Not Started |
+| P7-A1 | S8: HR dashboard (ش01) | P6-A1, P8-A4, P10-A2 | - | Not Started |
+| P6-A2 | S9: Handover, clearance, exit interview | P6-A1, P4-A4 | - | Not Started |
+| P6-A3 | S9: Settlement referral, closing, last-day deactivation, data retention | P6-A2 | - | Not Started |
+| P11-A6 | S9: End of service and final settlement | P11-A2, P6-A1 | - | Not Started |
+| P7-A3 | S9: Release 1 full test | P6-A3 | - | Not Started |
+| P8-A7 | S10: Device connector for the chosen device type | P8-A3 | - | Blocked (the device type and connection method are not decided) |
+| P8-A5 | S11: Attendance corrections (ش33) | P8-A4, P4-A3 | - | Not Started |
+| P9-A1 | S12: Local projects and the weekly timesheet (ش35) | P8-A4 | - | Not Started |
+| P9-A2 | S12: Timesheet submit, approvals, variance and tolerance | P9-A1 | - | Not Started |
+| P11-A5 | S13: Bank file and journal export (ش42) | P11-A3 | - | Not Started |
+| P11-A7 | S14: Project labour cost (ش42) | P11-A3, Phase 9 | - | Not Started |
+| P12-A1 | S15: Appraisal cycles and templates, probation review (ش43) | Phase 3 | - | Not Started |
+| P12-A2 | S16: Appraisal flow (ش44) | P12-A1 | - | Not Started |
+| P12-A3 | S16: Goals and disciplinary actions | P12-A2 | - | Not Started |
+| P13-A1 | S17: Requisitions (ش45) | P4-A1 | - | Not Started |
+| P13-A2 | S18: Vacancies, candidates, interviews (ش46) | P13-A1 | - | Not Started |
+| P13-A3 | S19: Offers and conversion to employee (ش47) | P13-A2 | - | Not Started |
+| P7-A2 | S20: Core reports and KPI definitions (ش48, release 1 set) | P7-A1 | - | Not Started |
+| P14-A1 | S20: Remaining reports (ش48) | P7-A2, Phase 11, Phase 12 | - | Not Started |
+| P14-A2 | S21: Smart inquiries (ش49) | P14-A1 | - | Not Started |
+| P15-A1 | S22: Integration contract and the Done side endpoints | Phase 14 | - | Not Started |
+| P15-A2 | S22: Done users in HR and the account link | P15-A1 | - | Not Started |
+| P15-A3 | S22: Tasks during leave and their reassignment | P15-A2 | - | Not Started |
+| P15-A4 | S22: Projects and task hours into timesheets | P15-A2 | - | Not Started |
+| P15-A5 | S22: Performance metrics into appraisals | P15-A2 | - | Not Started |
+| P15-A6 | S22: Offboarding: handover in Done and Done account stop | P15-A2 | - | Not Started |
+| P15-A7 | S22: Onboarding and clearance items as Done tasks | P15-A2 | - | Not Started |
+| P15-A8 | S22: Cost rate and availability pushed to Done | P15-A2 | - | Not Started |
+| P16-A1 | S23: Full test of the 10 scenarios and handover | Phase 15 | - | Not Started |
 
 ---
 

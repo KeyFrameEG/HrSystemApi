@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | P8-A4 |
-| Branch | `feature/hr-p8` |
+| Depends on | P8-A4, P4-A3 |
+| Step | S11: Attendance correction (section 7) |
+| Branch | `feature/hr-s11` |
 | Screens | ش33 |
 | Sources | SRS FR-ATT-06; UI/UX section 19 |
 

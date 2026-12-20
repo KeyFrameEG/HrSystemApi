@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | P7-A2 |
-| Branch | `feature/hr-p7` |
+| Depends on | P6-A3 |
+| Step | S9: Offboarding (section 7) |
+| Branch | `feature/hr-s9` |
 | Screens | - |
 | Sources | UI/UX section 28 (scenarios 1 to 5, 8, 10) |
 

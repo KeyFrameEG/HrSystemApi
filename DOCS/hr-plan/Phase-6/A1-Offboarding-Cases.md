@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phase 5 |
-| Branch | `feature/hr-p6` |
+| Depends on | P4-A3, P5-A5 |
+| Step | S8: HR dashboard (section 7) |
+| Branch | `feature/hr-s8` |
 | Screens | ش27, ش28 (تفاصيل المغادرة) |
 | Sources | SRS FR-OFF-01; UI/UX section 17 |
 

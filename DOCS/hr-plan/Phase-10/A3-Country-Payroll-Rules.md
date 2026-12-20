@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P10-A1 |
-| Branch | `feature/hr-p10` |
+| Step | S5: My payslip (section 7) |
+| Branch | `feature/hr-s5` |
 | Screens | ش26 (الرواتب، الشركات والدول) |
 | Sources | SRS FR-PAY-05, 07; UI/UX section 21; plan section 2.11 |
 

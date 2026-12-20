@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | P11-A2 |
-| Branch | `feature/hr-p11` |
+| Depends on | P11-A2, P6-A1 |
+| Step | S9: Offboarding (section 7) |
+| Branch | `feature/hr-s9` |
 | Screens | ش28 (التسوية) |
 | Sources | SRS FR-PAY-07, FR-OFF-05; UI/UX section 17 |
 

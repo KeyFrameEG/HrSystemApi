@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P7-A1 |
-| Branch | `feature/hr-p7` |
+| Step | S20: Reports (section 7) |
+| Branch | `feature/hr-s20` |
 | Screens | ش48 |
 | Sources | SRS FR-RPT-02, 03; UI/UX section 26 |
 

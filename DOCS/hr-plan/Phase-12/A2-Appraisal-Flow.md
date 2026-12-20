@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P12-A1 |
-| Branch | `feature/hr-p12` |
+| Step | S16: Appraisal (section 7) |
+| Branch | `feature/hr-s16` |
 | Screens | ش44 |
 | Sources | SRS FR-PRF-02, 03; UI/UX section 24 |
 

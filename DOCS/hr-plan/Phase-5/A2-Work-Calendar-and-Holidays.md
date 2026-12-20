@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P5-A1 |
-| Branch | `feature/hr-p5` |
+| Step | S1: My HR (section 7) |
+| Branch | `feature/hr-s1` |
 | Screens | ش30 (العطلات الرسمية) |
 | Sources | SRS FR-ATT-02, BR-02; UI/UX section 18 |
 

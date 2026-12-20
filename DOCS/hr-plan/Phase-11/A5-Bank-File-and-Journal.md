@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P11-A3 |
-| Branch | `feature/hr-p11` |
+| Step | S13: Bank transfer and journal (section 7) |
+| Branch | `feature/hr-s13` |
 | Screens | ش42 (ملف التحويل، تصدير القيود) |
 | Sources | SRS FR-PAY-09, 10; UI/UX section 23 |
 

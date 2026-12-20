@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | Phase 14 |
-| Branch | `feature/hr-p15` |
+| Step | S22: Integration with Done (section 7) |
+| Branch | `feature/hr-s22` |
 | Screens | - |
 | Sources | SRS section 4, 8.3; general plan section 2.2 |
 

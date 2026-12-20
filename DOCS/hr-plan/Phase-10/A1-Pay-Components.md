@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phase 7 |
-| Branch | `feature/hr-p10` |
+| Depends on | Phase 3 |
+| Step | S5: My payslip (section 7) |
+| Branch | `feature/hr-s5` |
 | Screens | ش36 |
 | Sources | SRS FR-PAY-01; UI/UX section 21 |
 

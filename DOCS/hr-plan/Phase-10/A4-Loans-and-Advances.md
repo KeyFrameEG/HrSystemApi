@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | P10-A2 |
-| Branch | `feature/hr-p10` |
+| Depends on | P10-A2, P4-A3 |
+| Step | S5: My payslip (section 7) |
+| Branch | `feature/hr-s5` |
 | Screens | ش38 |
 | Sources | SRS FR-PAY-06; UI/UX section 21 |
 

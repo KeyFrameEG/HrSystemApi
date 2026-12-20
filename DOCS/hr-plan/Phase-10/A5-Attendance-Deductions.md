@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | P10-A2, Phase 8 |
-| Branch | `feature/hr-p10` |
+| Depends on | P10-A2, P8-A4 |
+| Step | S5: My payslip (section 7) |
+| Branch | `feature/hr-s5` |
 | Screens | خصومات الحضور, ش26 (الحضور: قواعد الخصم التلقائي), ش31 (عمود الخصم), ش16 (خصوماتي المبدئية) |
 | Sources | Decisions of 2026-12-07 (plan section 2.10); prototype v3 |
 

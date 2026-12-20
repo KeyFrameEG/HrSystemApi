@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P4-A3 |
-| Branch | `feature/hr-p4` |
+| Step | S7: My approvals (section 7) |
+| Branch | `feature/hr-s7` |
 | Screens | ش23 (التفويض) |
 | Sources | SRS FR-ESS-03, BR-07; UI/UX section 15; scenario 4 |
 

@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P6-A2 |
-| Branch | `feature/hr-p6` |
+| Step | S9: Offboarding (section 7) |
+| Branch | `feature/hr-s9` |
 | Screens | ش28 (التسوية، الإغلاق) |
 | Sources | SRS FR-OFF-04, 05, NFR-07; UI/UX section 17; scenario 8 |
 

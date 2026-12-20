@@ -4,8 +4,9 @@
 |---|---|
 | Status | Not Started |
 | Owner | - |
-| Depends on | Phase 7 |
-| Branch | `feature/hr-p8` |
+| Depends on | P5-A2 |
+| Step | S4: Check-in (section 7) |
+| Branch | `feature/hr-s4` |
 | Screens | ش29 |
 | Sources | SRS FR-ATT-01, 02; UI/UX section 18 |
 

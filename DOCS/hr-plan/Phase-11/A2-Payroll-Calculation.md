@@ -5,7 +5,8 @@
 | Status | Not Started |
 | Owner | - |
 | Depends on | P11-A1 |
-| Branch | `feature/hr-p11` |
+| Step | S5: My payslip (section 7) |
+| Branch | `feature/hr-s5` |
 | Screens | ش40 (احتساب) |
 | Sources | SRS FR-PAY-03, 04, 05; NFR-01, NFR-11 |
 

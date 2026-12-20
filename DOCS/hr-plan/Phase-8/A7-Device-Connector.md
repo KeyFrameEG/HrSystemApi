@@ -5,7 +5,8 @@
 | Status | Blocked (the device type and connection method are not decided) |
 | Owner | - |
 | Depends on | P8-A3 |
-| Branch | `feature/hr-p8` |
+| Step | S10: Biometric devices (section 7) |
+| Branch | `feature/hr-s10` |
 | Screens | أجهزة البصمة (إضافة جهاز، مزامنة الآن) |
 | Sources | Decisions of 2026-12-07 (plan section 2.10, section 11 point 12) |
 
